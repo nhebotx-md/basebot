@@ -463,6 +463,24 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     }
   }
 
+  // Kirim menu sebagai media (gambar/dokumen/video); bila upload media ke
+  // CDN WhatsApp gagal — mis. rantai sertifikat TLS perantara ditolak di
+  // jaringan ini — kirim teks yang sama supaya menu tetap sampai dan plugin
+  // tidak berakhir sebagai error. Mengembalikan true bila menu terkirim.
+  async function sendMenuMediaOrText(ctx, sendMedia, text, contextInfo) {
+    if (typeof ctx.sendMessage !== 'function') {
+      await ctx.reply(text);
+      return true;
+    }
+    try {
+      await sendMedia();
+      return true;
+    } catch {
+      await ctx.sendMessage(ctx.chat, { text, contextInfo });
+      return true;
+    }
+  }
+
   async function deliverMenu(ctx) {
     const text = renderMenu(ctx);
     const variant = preferences.menuTheme;
@@ -478,34 +496,40 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       await ctx.reply(text);
     } else if (variant === 'v1') {
       if (imageBuffer) {
-        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text });
-        deliveredViaSend = true;
+        deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text }), text);
       } else await ctx.reply(text);
     } else if (variant === 'v3') {
       if (imageBuffer) {
-        await ctx.sendMessage(ctx.chat, {
+        const docContextInfo = menuContextInfo(ctx, { thumbBuffer, title: getBotName(), body: 'BOT WHATSAPP MULTI DEVICE', renderLargerThumbnail: true });
+        deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, {
           document: imageBuffer,
           mimetype: 'image/png',
           fileName: 'ɴᴏ ᴘᴀɪɴ ɴᴏ ɢᴀɪɴ',
           caption: text,
           jpegThumbnail: thumbBuffer,
-          contextInfo: menuContextInfo(ctx, { thumbBuffer, title: getBotName(), body: 'BOT WHATSAPP MULTI DEVICE', renderLargerThumbnail: true })
-        });
-        deliveredViaSend = true;
+          contextInfo: docContextInfo
+        }), text, docContextInfo);
       } else await ctx.reply(text);
     } else if (variant === 'v4') {
       if (videoBuffer) {
-        await ctx.sendMessage(ctx.chat, { video: videoBuffer, caption: text, gifPlayback: true, contextInfo });
-        deliveredViaSend = true;
+        try {
+          await ctx.sendMessage(ctx.chat, { video: videoBuffer, caption: text, gifPlayback: true, contextInfo });
+          deliveredViaSend = true;
+        } catch {
+          if (imageBuffer) {
+            deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
+          } else {
+            await ctx.sendMessage(ctx.chat, { text, contextInfo });
+            deliveredViaSend = true;
+          }
+        }
       } else if (imageBuffer) {
-        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
-        deliveredViaSend = true;
+        deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       } else await ctx.reply(text);
     } else {
       // v2 Standard (default): gambar + contextInfo lengkap.
       if (imageBuffer) {
-        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
-        deliveredViaSend = true;
+        deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       } else {
         await ctx.sendMessage(ctx.chat, { text, contextInfo });
         deliveredViaSend = true;
@@ -525,7 +549,7 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     } else if (variant === 'v1' || !canSend) {
       await ctx.reply(text);
     } else if (variant === 'v3') {
-      if (imageBuffer) await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+      if (imageBuffer) await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       else await ctx.reply(text);
     } else {
       // v2 (default): teks + contextInfo.
@@ -559,20 +583,20 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       await ctx.reply(text);
     } else if (variant === 'v3') {
       if (imageBuffer) {
-        await ctx.sendMessage(ctx.chat, {
+        await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, {
           document: imageBuffer,
           mimetype: 'application/pdf',
           fileName: `${toSmallCaps(getBotName())} — allmenu`,
           caption: text,
           jpegThumbnail: thumb,
           contextInfo
-        });
+        }), text, contextInfo);
       } else await ctx.reply(text);
     } else if (variant === 'v5') {
       await ctx.sendMessage(ctx.chat, { text, contextInfo });
     } else {
       // v2 (default): gambar + contextInfo lengkap.
-      if (imageBuffer) await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+      if (imageBuffer) await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       else await ctx.sendMessage(ctx.chat, { text, contextInfo });
     }
   }

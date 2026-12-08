@@ -212,6 +212,42 @@ test('.menu v2 remains usable when no interactive-list transport is available', 
   assert.match(replies[0], /ᴍᴇɴᴜᴄᴀᴛ ᴅᴏᴡɴʟᴏᴀᴅ/);
 });
 
+test('.menu v2 falls back to text when media upload to WhatsApp CDN fails', async () => {
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v2' } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const sends = [];
+  const failingSend = async (_chat, content) => {
+    if (content && (content.image || content.document || content.video || content.audio)) {
+      throw new Error('Media upload failed on all hosts');
+    }
+    sends.push(content);
+  };
+  const { ctx } = createContext({ command: 'menu', sendMessage: failingSend });
+  await service.execute(ctx);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0].text, /ʙᴏᴛ ɪɴꜰᴏ/);
+  assert.match(sends[0].text, /ᴍᴇɴᴜᴄᴀᴛ ᴅᴏᴡɴʟᴏᴀᴅ/);
+  assert.ok(sends[0].contextInfo);
+});
+
+test('.allmenu v2 falls back to text when media upload to WhatsApp CDN fails', async () => {
+  const database = { read: () => ({ menuPreferences: { allmenuVariant: 'v2' } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const sends = [];
+  const failingSend = async (_chat, content) => {
+    if (content && (content.image || content.document || content.video || content.audio)) {
+      throw new Error('Media upload failed on all hosts');
+    }
+    sends.push(content);
+  };
+  const { ctx } = createContext({ command: 'allmenu', sendMessage: failingSend });
+  await service.execute(ctx);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0].text, /KETERANGAN/);
+  assert.match(sends[0].text, /\.ping/);
+  assert.ok(sends[0].contextInfo);
+});
+
 test('.catmenu v2 sends text + contextInfo', async () => {
   const database = { read: () => ({ menuPreferences: { categoryTheme: 'v2' } }) };
   const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
