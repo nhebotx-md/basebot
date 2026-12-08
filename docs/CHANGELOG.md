@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hapus seluruh sistem varian/pemilihan versi menu (`.setmenu`, `.setcatmenu`, `.setallmenu`, varian poll/dokumen/kontak, plugin `menu-poll-vote`): `.menu`, `.menucat`, dan `.allmenu` kini masing-masing hanya punya satu tampilan standar dengan fallback teks bila upload media gagal.
 - Centralize user-facing bot configuration in root `settings.js`; `.env` is reserved for provider API keys (`TTS_API_KEY`, `SOCLIP_API_KEY`).
 - Rapikan dashboard startup agar mendeteksi Android/Termux, nama terminal, lebar layar, dan mode warna.
 - Sesuaikan panel startup/plugin/koneksi/shutdown serta log metadata dengan terminal sempit; hormati `TERM=dumb` dan lebar kolom aktual.

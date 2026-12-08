@@ -4,7 +4,9 @@
 // Modul ini murni: semua teks dirender dari data kategori registry basebot
 // ({ slug, label, plugins }) — tidak ada daftar command yang di-hardcode.
 // Sumber tampilan: plugins/main/menu.js, allmenu.js, dan menucat.js dari
-// repo nhebotx-md/ShooNhee-md (varian default v2 di masing-masing file).
+// repo nhebotx-md/ShooNhee-md (tampilan standar di masing-masing file).
+// Sistem varian/pemilihan versi sudah dihapus (2026-12-09): modul ini hanya
+// merender satu tampilan standar per perintah.
 
 const fs = require('node:fs');
 const path = require('node:path');

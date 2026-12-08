@@ -121,46 +121,23 @@ test('allmenu inserts WhatsApp read-more marker when the directory is long', () 
   assert.match(output, /\.longcommand179/);
 });
 
-test('menu variants v1-v5 persist independently and share the ShooNhee text', async () => {
+test('.menu, .catmenu and .allmenu each render one fixed standard display', () => {
   const { service, ctx } = fixture();
-  ctx.isOwner = true;
-  const texts = [];
-  for (const variant of ['v1', 'v2', 'v3', 'v4', 'v5']) {
-    ctx.args = [variant];
-    await service.setTheme(ctx, 'menu');
-    assert.equal(service.preferences.menuTheme, variant);
-    texts.push(service.renderMenu(ctx));
-  }
-  assert.equal(new Set(texts).size, 1);
-  assert.match(texts[0], /ʙᴏᴛ ɪɴꜰᴏ/);
-});
+  // Tidak ada lagi sistem varian: ketiganya selalu memakai tampilan standar
+  // yang sama di setiap pemanggilan.
+  const menuText = service.renderMenu(ctx);
+  assert.match(menuText, /ʙᴏᴛ ɪɴꜰᴏ/);
+  assert.equal(service.renderMenu(ctx), menuText);
 
-test('setcatmenu v1-v4 persist independently and share the category text', async () => {
-  const { service, ctx } = fixture();
-  ctx.isOwner = true;
   ctx.command = 'catmenu';
-  const texts = [];
-  for (const variant of ['v1', 'v2', 'v3', 'v4']) {
-    ctx.args = [variant];
-    await service.setTheme(ctx, 'category');
-    assert.equal(service.preferences.categoryTheme, variant);
-    ctx.args = ['tools'];
-    texts.push(service.renderCategory(ctx));
-  }
-  assert.equal(new Set(texts).size, 1);
-  assert.match(texts[0], /TOOLS/);
-});
+  ctx.args = ['tools'];
+  const categoryText = service.renderCategory(ctx);
+  assert.match(categoryText, /TOOLS/);
+  assert.equal(service.renderCategory(ctx), categoryText);
 
-test('setmenu, setcatmenu and setallmenu preferences remain independent', async () => {
-  const { service, ctx } = fixture();
-  ctx.isOwner = true;
-  ctx.args = ['v2'];
-  await service.setTheme(ctx, 'menu');
-  ctx.args = ['v4'];
-  await service.setTheme(ctx, 'category');
-  ctx.args = ['v5'];
-  await service.setTheme(ctx, 'allmenu');
-  assert.equal(service.preferences.menuTheme, 'v2');
-  assert.equal(service.preferences.categoryTheme, 'v4');
-  assert.equal(service.preferences.allmenuVariant, 'v5');
+  ctx.command = 'allmenu';
+  ctx.args = [];
+  const allmenuText = service.renderAllMenu(ctx);
+  assert.match(allmenuText, /TOOLS/);
+  assert.equal(service.renderAllMenu(ctx), allmenuText);
 });

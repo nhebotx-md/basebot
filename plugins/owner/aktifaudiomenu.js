@@ -12,7 +12,7 @@ module.exports = {
   async execute(ctx) {
     const service = ctx.registry?.menuService;
     if (!service || typeof service.setAudioMenu !== 'function') {
-      await ctx.reply('Menu theme service belum tersedia. Periksa bootstrap MUSE-MD.');
+      await ctx.reply('Menu service belum tersedia. Periksa bootstrap MUSE-MD.');
       return;
     }
     await ctx.reply(await service.setAudioMenu(ctx));

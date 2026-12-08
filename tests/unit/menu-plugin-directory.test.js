@@ -41,7 +41,7 @@ function createFixture() {
     }
   };
   const database = {
-    read() { return { menuPreferences: { menuTheme: 'v2', categoryTheme: 'v2' } }; }
+    read() { return { menuPreferences: {} }; }
   };
   const service = createMenuService({
     registry,
