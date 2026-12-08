@@ -36,7 +36,7 @@ const MENU_VARIANTS = Object.freeze({
 });
 const CATEGORY_VARIANTS = Object.freeze({
   v1: Object.freeze({ name: 'Simple Text', desc: 'Teks biasa tanpa contextInfo' }),
-  v2: Object.freeze({ name: 'Context + Newsletter', desc: 'Teks + contextInfo + externalAdReply (default)' }),
+  v2: Object.freeze({ name: 'Context + Newsletter', desc: 'Teks + contextInfo (default)' }),
   v3: Object.freeze({ name: 'Image + Caption', desc: 'Gambar + caption + contextInfo' }),
   v4: Object.freeze({ name: 'Interactive Button', desc: 'Daftar interaktif pilih command' })
 });

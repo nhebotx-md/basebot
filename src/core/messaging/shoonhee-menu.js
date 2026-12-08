@@ -288,23 +288,18 @@ function renderEmptyCategory({ category, symbolSetIndex = 0 } = {}) {
   );
 }
 
-// ── Context info ala ShooNhee-md (externalAdReply + thumbnail) ──────────────
-// basebot tidak punya saluran/newsletter terkonfigurasi, jadi bagian
-// forwardedNewsletterMessageInfo dihilangkan; sisanya dipertahankan.
-function buildContextInfo({ botName, sender, thumbBuffer, title, body, renderLargerThumbnail = false } = {}) {
-  const info = {
-    mentionedJid: sender ? [sender] : [],
-    forwardingScore: 9999,
-    isForwarded: true,
-    externalAdReply: {
-      title: title || botName || 'MUSE-MD',
-      body: body || 'BOT WHATSAPP MULTI DEVICE',
-      mediaType: 1,
-      renderLargerThumbnail
-    }
+// ── Context info menu ───────────────────────────────────────────────────────
+// Dulu ala ShooNhee-md: isForwarded + forwardingScore 9999 + externalAdReply
+// tanpa sourceUrl. Kombinasi itu dirender WhatsApp secara tidak konsisten:
+// di WhatsApp Business muncul sebagai kartu "Diteruskan berkali-kali" dengan
+// preview, di WhatsApp biasa pesannya tidak tampil. Karena itu contextInfo
+// kini hanya berisi mention pengirim — menu tampil sebagai teks biasa yang
+// sama di semua klien WhatsApp. Parameter title/body/thumb dipertahankan
+// di signature supaya pemanggil lama tidak perlu diubah.
+function buildContextInfo({ sender } = {}) {
+  return {
+    mentionedJid: sender ? [sender] : []
   };
-  if (thumbBuffer) info.externalAdReply.thumbnail = thumbBuffer;
-  return info;
 }
 
 // ── Aset menu ───────────────────────────────────────────────────────────────
