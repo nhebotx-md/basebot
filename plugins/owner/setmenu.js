@@ -4,8 +4,8 @@ module.exports = {
   name: 'setmenu',
   commands: ['setmenu'],
   category: 'owner',
-  description: 'Mengatur variant tampilan menu (gaya ShooNhee).',
-  usage: '.setmenu v1|v2|v3|v4|v5',
+  description: 'Mengatur variant tampilan menu utama — picker teks bernomor (v1-v8).',
+  usage: '.setmenu [nomor 1-8 | v1-v8 | nama varian]',
   permissions: { ownerOnly: true },
   async execute(ctx) {
     const service = ctx.registry?.menuService;

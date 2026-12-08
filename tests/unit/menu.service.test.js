@@ -69,7 +69,7 @@ test('.menu keeps the manually selected variant and never rotates automatically'
   assert.equal(service.preferences.menuTheme, 'v4');
 });
 
-test('menu variants v1-v5 deliver the same ShooNhee text through different transports', async () => {
+test('menu variants v1-v8 deliver the same ShooNhee text through different transports', async () => {
   const texts = new Set();
   for (const variant of MENU_THEMES) {
     const database = { read: () => ({ menuPreferences: { menuTheme: variant } }) };
@@ -158,6 +158,204 @@ test('menu variant settings are owner-only, independent, and persistent', async 
 
   const invalid = createContext({ args: ['v9'], isOwner: true });
   assert.match(await service.setTheme(invalid.ctx, 'menu'), /Variant tidak valid/);
+});
+
+test('setmenu, setcatmenu and setallmenu pickers look different from each other', async () => {
+  const service = createMenuService({ registry: createRegistry(), config, version: '2.0.0' });
+  const menuPicker = await service.setTheme(createContext({ args: [], isOwner: true }).ctx, 'menu');
+  const catPicker = await service.setTheme(createContext({ args: [], isOwner: true }).ctx, 'category');
+  const allPicker = await service.setTheme(createContext({ args: [], isOwner: true }).ctx, 'allmenu');
+  assert.notEqual(menuPicker, catPicker);
+  assert.notEqual(menuPicker, allPicker);
+  assert.notEqual(catPicker, allPicker);
+  // Masing-masing punya bingkai, emoji, penomoran, dan intro sendiri.
+  assert.match(menuPicker, /╭━━━〔 🎨 \*sᴇᴛ ᴍᴇɴᴜ\* 〕━━━╮/);
+  assert.match(menuPicker, /1\. 🖼️ \*V1 — Simple\*/);
+  assert.match(menuPicker, /V6 — Poll/);
+  assert.match(menuPicker, /Ketik \*\.setmenu <nomor>\*/);
+  assert.match(catPicker, /┏━━━〔 📂 \*sᴇᴛ ᴍᴇɴᴜᴄᴀᴛ\* 〕━━━┓/);
+  assert.match(catPicker, /1️⃣ 📝 \*V1 — Simple Text\*/);
+  assert.match(catPicker, /V5 — Poll/);
+  assert.match(catPicker, /Ketik \*\.setcatmenu <nomor>\*/);
+  assert.match(allPicker, /╔═══〔 📋 \*sᴇᴛ ᴀʟʟᴍᴇɴᴜ\* 〕═══╗/);
+  assert.match(allPicker, /⓵ 📝 \*V1 — Simple Text\*/);
+  assert.match(allPicker, /V6 — Poll/);
+  assert.match(allPicker, /Ketik \*\.setallmenu <nomor>\*/);
+  // Tidak ada daftar interaktif di picker mana pun.
+  for (const picker of [menuPicker, catPicker, allPicker]) {
+    assert.doesNotMatch(picker, /single_select|nativeFlow|viewOnce/i);
+  }
+});
+
+test('setTheme accepts numbers and variant names, with distinct confirmations', async () => {
+  const state = { plugins: {} };
+  const database = {
+    read: () => structuredClone(state.plugins),
+    update: async (_collection, updater) => { await updater(state.plugins); }
+  };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const byNumber = await service.setTheme(createContext({ args: ['6'], isOwner: true }).ctx, 'menu');
+  assert.match(byNumber, /ᴍᴇɴᴜ ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ/);
+  assert.match(byNumber, /V6 — Poll/);
+  assert.match(byNumber, /Coba: \*\.menu\*/);
+  assert.equal(service.preferences.menuTheme, 'v6');
+  const byName = await service.setTheme(createContext({ args: ['poll'], isOwner: true }).ctx, 'category');
+  assert.match(byName, /ᴍᴇɴᴜᴄᴀᴛ ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ/);
+  assert.match(byName, /V5 — Poll/);
+  assert.match(byName, /Coba: \*\.menucat tools\*/);
+  assert.equal(service.preferences.categoryTheme, 'v5');
+  const byNumberAll = await service.setTheme(createContext({ args: ['7'], isOwner: true }).ctx, 'allmenu');
+  assert.match(byNumberAll, /ᴀʟʟᴍᴇɴᴜ ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ/);
+  assert.match(byNumberAll, /V7 — Dokumen Teks/);
+  assert.match(byNumberAll, /Coba: \*\.allmenu\*/);
+  assert.equal(service.preferences.allmenuVariant, 'v7');
+  const invalid = await service.setTheme(createContext({ args: ['v99'], isOwner: true }).ctx, 'menu');
+  assert.match(invalid, /Variant tidak valid/);
+  assert.match(invalid, /v1, v2, v3, v4, v5, v6, v7, v8/);
+});
+
+test('menu v6 sends a category poll and registers it for vote replies', async () => {
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v6', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const client = {};
+  const sends = [];
+  const sentMessage = {
+    key: { id: 'POLL1', remoteJid: 'user@s.whatsapp.net' },
+    message: { pollCreationMessage: { name: 'Pilih kategori', options: [] } }
+  };
+  const ctx = {
+    command: 'menu', args: [], prefix: '.', pushname: 'Pengguna Uji',
+    isOwner: false, isGroupAdmin: false, isGroup: false, isPrivate: true,
+    publicMode: true, sender: 'user@s.whatsapp.net', chat: 'user@s.whatsapp.net',
+    client,
+    reply: async () => {},
+    sendMessage: async (...args) => { sends.push(args); return sentMessage; }
+  };
+  await service.execute(ctx);
+  assert.equal(sends.length, 1);
+  const poll = sends[0][1].poll;
+  assert.ok(poll);
+  assert.equal(poll.selectableCount, 1);
+  assert.match(poll.name, /Pilih kategori/);
+  assert.ok(poll.values.some(value => value.includes('download')));
+  assert.ok(poll.values.length <= 12);
+  const stored = client.__museMenuPolls.get('user@s.whatsapp.net:POLL1');
+  assert.ok(stored);
+  assert.equal(stored.menuPoll.kind, 'menu');
+  assert.equal(stored.menuPoll.options[0].action.type, 'category');
+});
+
+test('menu v6 falls back to text when there is no client to track the poll', async () => {
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v6', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const { ctx, sends } = createContext({ command: 'menu' });
+  await service.execute(ctx);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0][1].text, /ʙᴏᴛ ɪɴꜰᴏ/);
+});
+
+test('menu v7 sends the menu as a .txt document and falls back to text on upload failure', async () => {
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v7', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const ok = createContext({ command: 'menu' });
+  await service.execute(ok.ctx);
+  assert.equal(ok.sends.length, 1);
+  assert.ok(Buffer.isBuffer(ok.sends[0][1].document));
+  assert.equal(ok.sends[0][1].mimetype, 'text/plain');
+  assert.match(ok.sends[0][1].fileName, /-menu\.txt$/);
+  assert.match(ok.sends[0][1].document.toString('utf8'), /ʙᴏᴛ ɪɴꜰᴏ/);
+
+  const fallback = [];
+  const failing = createContext({
+    command: 'menu',
+    sendMessage: async (_chat, content) => {
+      if (content?.document) throw new Error('Media upload failed on all hosts');
+      fallback.push(content);
+    }
+  });
+  await service.execute(failing.ctx);
+  assert.equal(fallback.length, 1);
+  assert.match(fallback[0].text, /ʙᴏᴛ ɪɴꜰᴏ/);
+});
+
+test('menu v8 sends text plus the owner contact card when an owner number is configured', async () => {
+  const ownerConfig = { ...config, owners: ['6281234567890'] };
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v8', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config: ownerConfig, database, version: '2.0.0' });
+  const { ctx, sends } = createContext({ command: 'menu' });
+  await service.execute(ctx);
+  assert.equal(sends.length, 2);
+  assert.match(sends[0][1].text, /ʙᴏᴛ ɪɴꜰᴏ/);
+  const vcard = sends[1][1].contacts.contacts[0].vcard;
+  assert.match(vcard, /6281234567890/);
+  assert.match(vcard, /BEGIN:VCARD/);
+  assert.equal(sends[1][1].contacts.displayName, 'Owner MUSE-MD');
+});
+
+test('menu v8 sends only text when no owner number is configured', async () => {
+  const database = { read: () => ({ menuPreferences: { menuTheme: 'v8', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const { ctx, sends } = createContext({ command: 'menu' });
+  await service.execute(ctx);
+  assert.equal(sends.length, 1);
+  assert.match(sends[0][1].text, /ʙᴏᴛ ɪɴꜰᴏ/);
+});
+
+test('catmenu v5 polls commands of a category and v6 sends a .txt document', async () => {
+  const database = { read: () => ({ menuPreferences: { categoryTheme: 'v5', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const client = {};
+  const sends = [];
+  const sentMessage = {
+    key: { id: 'POLL2', remoteJid: 'user@s.whatsapp.net' },
+    message: { pollCreationMessage: { name: 'Pilih command', options: [] } }
+  };
+  const pollCtx = createContext({
+    command: 'catmenu', args: ['download'], client,
+    sendMessage: async (...args) => { sends.push(args); return sentMessage; }
+  });
+  await service.execute(pollCtx.ctx);
+  assert.equal(sends.length, 1);
+  assert.ok(sends[0][1].poll);
+  assert.ok(sends[0][1].poll.values.includes('.ytmp4'));
+  assert.ok(sends[0][1].poll.values.includes('.ytv'));
+  const stored = client.__museMenuPolls.get('user@s.whatsapp.net:POLL2');
+  assert.equal(stored.menuPoll.kind, 'category');
+
+  const docDb = { read: () => ({ menuPreferences: { categoryTheme: 'v6', audioMenu: false } }) };
+  const docService = createMenuService({ registry: createRegistry(), config, database: docDb, version: '2.0.0' });
+  const doc = createContext({ command: 'catmenu', args: ['download'] });
+  await docService.execute(doc.ctx);
+  assert.equal(doc.sends.length, 1);
+  assert.equal(doc.sends[0][1].mimetype, 'text/plain');
+  assert.match(doc.sends[0][1].fileName, /menucat-download\.txt$/);
+});
+
+test('allmenu v6 polls categories and v7 sends a .txt document', async () => {
+  const database = { read: () => ({ menuPreferences: { allmenuVariant: 'v6', audioMenu: false } }) };
+  const service = createMenuService({ registry: createRegistry(), config, database, version: '2.0.0' });
+  const client = {};
+  const sends = [];
+  const sentMessage = {
+    key: { id: 'POLL3', remoteJid: 'user@s.whatsapp.net' },
+    message: { pollCreationMessage: { name: 'Pilih kategori', options: [] } }
+  };
+  const pollCtx = createContext({
+    command: 'allmenu', client,
+    sendMessage: async (...args) => { sends.push(args); return sentMessage; }
+  });
+  await service.execute(pollCtx.ctx);
+  assert.equal(sends.length, 1);
+  assert.ok(sends[0][1].poll);
+  assert.ok(sends[0][1].poll.values.some(value => value.includes('download')));
+
+  const docDb = { read: () => ({ menuPreferences: { allmenuVariant: 'v7', audioMenu: false } }) };
+  const docService = createMenuService({ registry: createRegistry(), config, database: docDb, version: '2.0.0' });
+  const doc = createContext({ command: 'allmenu' });
+  await docService.execute(doc.ctx);
+  assert.equal(doc.sends.length, 1);
+  assert.equal(doc.sends[0][1].mimetype, 'text/plain');
+  assert.match(doc.sends[0][1].fileName, /-allmenu\.txt$/);
 });
 
 test('setmenu, setcatmenu and setallmenu are standalone owner plugins routed through the registry', async () => {

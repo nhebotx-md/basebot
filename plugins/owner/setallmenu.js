@@ -4,8 +4,8 @@ module.exports = {
   name: 'setallmenu',
   commands: ['setallmenu'],
   category: 'owner',
-  description: 'Mengatur variant tampilan allmenu',
-  usage: '.setallmenu v1|v2|v3|v4|v5',
+  description: 'Mengatur variant tampilan allmenu — picker teks bernomor (v1-v7).',
+  usage: '.setallmenu [nomor 1-7 | v1-v7 | nama varian]',
   permissions: { ownerOnly: true },
   async execute(ctx) {
     const service = ctx.registry?.menuService;

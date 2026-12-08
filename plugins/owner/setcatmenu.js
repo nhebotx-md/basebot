@@ -4,8 +4,8 @@ module.exports = {
   name: 'setcatmenu',
   commands: ['setcatmenu'],
   category: 'owner',
-  description: 'Mengatur variant tampilan menucat (gaya ShooNhee).',
-  usage: '.setcatmenu v1|v2|v3|v4',
+  description: 'Mengatur variant tampilan menucat — picker teks bernomor (v1-v6).',
+  usage: '.setcatmenu [nomor 1-6 | v1-v6 | nama varian]',
   permissions: { ownerOnly: true },
   async execute(ctx) {
     const service = ctx.registry?.menuService;

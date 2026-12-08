@@ -16,6 +16,7 @@ const {
   buildContextInfo, loadMenuAssets, pickSymbolSet,
   getTimeGreeting, toSmallCaps
 } = require('./shoonhee-menu');
+const { getMenuPollMap, registerMenuPoll } = require('./menu-poll');
 
 const CATEGORY_LAYOUTS = Object.freeze({
   owner: 'control', system: 'control', panel: 'control', vps: 'control', tools: 'directory',
@@ -27,28 +28,44 @@ const CATEGORY_LAYOUTS = Object.freeze({
 
 // Varian tampilan ala setmenu/setmenucat/setallmenu ShooNhee-md.
 // v2 adalah default di ketiga perintah (sesuai label "default" di ShooNhee).
+// v1-v5 mengikuti ShooNhee; v6+ adalah kreasi basebot yang HANYA memakai
+// tipe pesan yang terbukti andal di WhatsApp biasa (riset kompatibilitas
+// 2026-12-08): teks, gambar+caption, dokumen, video/GIF, poll, kartu
+// kontak. Varian interaktif ShooNhee (single_select/nativeFlow/carousel/
+// viewOnce, v5 menu / v4 kategori / v4-v5 allmenu) dipertahankan apa adanya
+// demi kompatibilitas, tapi deskripsinya jujur menyebut tidak andal di
+// WhatsApp biasa — dan pengirimannya selalu fallback ke teks.
+// v5 allmenu di ShooNhee bernama "NativeFlow", tapi transport basebot
+// untuk v5 itu teks polos + contextInfo, jadi namanya diluruskan.
 const MENU_VARIANTS = Object.freeze({
-  v1: Object.freeze({ name: 'Simple', desc: 'Gambar biasa tanpa contextInfo' }),
-  v2: Object.freeze({ name: 'Standard', desc: 'Gambar + contextInfo lengkap (default)' }),
-  v3: Object.freeze({ name: 'Document', desc: 'Dokumen + thumbnail + contextInfo' }),
-  v4: Object.freeze({ name: 'Video', desc: 'Video + contextInfo (fallback gambar bila video tidak ada)' }),
-  v5: Object.freeze({ name: 'Button', desc: 'Daftar interaktif pilih kategori' })
+  v1: Object.freeze({ name: 'Simple', emoji: '🖼️', desc: 'Gambar biasa tanpa contextInfo' }),
+  v2: Object.freeze({ name: 'Standard', emoji: '⭐', desc: 'Gambar + contextInfo lengkap (default)' }),
+  v3: Object.freeze({ name: 'Document', emoji: '📄', desc: 'Dokumen + thumbnail + contextInfo' }),
+  v4: Object.freeze({ name: 'Video', emoji: '🎬', desc: 'Video + contextInfo (fallback gambar bila video tidak ada)' }),
+  v5: Object.freeze({ name: 'Button', emoji: '🔘', desc: 'Daftar interaktif pilih kategori — tidak andal di WA biasa, otomatis jadi teks' }),
+  v6: Object.freeze({ name: 'Poll', emoji: '🗳️', desc: 'Poll pilih kategori — vote, bot balas detail kategori' }),
+  v7: Object.freeze({ name: 'Dokumen Teks', emoji: '📝', desc: 'Menu sebagai file .txt + caption' }),
+  v8: Object.freeze({ name: 'Kontak Owner', emoji: '📇', desc: 'Teks menu + kartu kontak owner' })
 });
 const CATEGORY_VARIANTS = Object.freeze({
-  v1: Object.freeze({ name: 'Simple Text', desc: 'Teks biasa tanpa contextInfo' }),
-  v2: Object.freeze({ name: 'Context + Newsletter', desc: 'Teks + contextInfo (default)' }),
-  v3: Object.freeze({ name: 'Image + Caption', desc: 'Gambar + caption + contextInfo' }),
-  v4: Object.freeze({ name: 'Interactive Button', desc: 'Daftar interaktif pilih command' })
+  v1: Object.freeze({ name: 'Simple Text', emoji: '📝', desc: 'Teks biasa tanpa contextInfo' }),
+  v2: Object.freeze({ name: 'Context + Newsletter', emoji: '🖼️', desc: 'Teks + contextInfo (default)' }),
+  v3: Object.freeze({ name: 'Image + Caption', emoji: '📸', desc: 'Gambar + caption + contextInfo' }),
+  v4: Object.freeze({ name: 'Interactive Button', emoji: '🔘', desc: 'Daftar interaktif pilih command — tidak andal di WA biasa, otomatis jadi teks' }),
+  v5: Object.freeze({ name: 'Poll', emoji: '🗳️', desc: 'Poll pilih command — vote, bot balas panduan fitur' }),
+  v6: Object.freeze({ name: 'Dokumen Teks', emoji: '📝', desc: 'Detail kategori sebagai file .txt' })
 });
 const ALLMENU_VARIANTS = Object.freeze({
-  v1: Object.freeze({ name: 'Simple Text', desc: 'Teks biasa tanpa gambar/contextInfo' }),
-  v2: Object.freeze({ name: 'Image + Context', desc: 'Gambar + contextInfo lengkap (default)' }),
-  v3: Object.freeze({ name: 'Document', desc: 'Dokumen + thumbnail + contextInfo' }),
-  v4: Object.freeze({ name: 'Interactive Button', desc: 'Daftar interaktif pilih kategori' }),
-  v5: Object.freeze({ name: 'NativeFlow', desc: 'Teks + contextInfo thumbnail besar' })
+  v1: Object.freeze({ name: 'Simple Text', emoji: '📝', desc: 'Teks biasa tanpa gambar/contextInfo' }),
+  v2: Object.freeze({ name: 'Image + Context', emoji: '🖼️', desc: 'Gambar + contextInfo lengkap (default)' }),
+  v3: Object.freeze({ name: 'Document', emoji: '📄', desc: 'Dokumen + thumbnail + contextInfo' }),
+  v4: Object.freeze({ name: 'Interactive Button', emoji: '🔘', desc: 'Daftar interaktif pilih kategori — tidak andal di WA biasa, otomatis jadi teks' }),
+  v5: Object.freeze({ name: 'Teks + Thumbnail', emoji: '✨', desc: 'Teks + contextInfo thumbnail besar' }),
+  v6: Object.freeze({ name: 'Poll', emoji: '🗳️', desc: 'Poll pilih kategori — vote, bot balas detail kategori' }),
+  v7: Object.freeze({ name: 'Dokumen Teks', emoji: '📝', desc: 'Allmenu sebagai file .txt' })
 });
-const MENU_THEMES = Object.freeze(['v1', 'v2', 'v3', 'v4', 'v5']);
-const themeVersions = Object.freeze({ v1: 'simple', v2: 'standard', v3: 'document', v4: 'video', v5: 'button' });
+const MENU_THEMES = Object.freeze(['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']);
+const themeVersions = Object.freeze({ v1: 'simple', v2: 'standard', v3: 'document', v4: 'video', v5: 'button', v6: 'poll', v7: 'text-document', v8: 'owner-contact' });
 
 function normalizeCategory(value) {
   return String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g, '-');
@@ -145,7 +162,7 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
   };
 
   function getVisiblePlugins(ctx) {
-    const internalMenuPlugins = new Set(['muse-menu', 'muse-catmenu', 'muse-allmenu']);
+    const internalMenuPlugins = new Set(['muse-menu', 'muse-catmenu', 'muse-allmenu', 'menu-poll-vote']);
     return registry.list({ includeDisabled: false })
       .filter(plugin => !internalMenuPlugins.has(plugin.name))
       .filter(plugin => validatePermission(plugin, ctx).allowed);
@@ -190,35 +207,106 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     Object.assign(preferences, patch);
   }
 
-  const VARIANT_SETS = Object.freeze({
-    menu: Object.freeze({ key: 'menuTheme', label: 'MENU', command: 'setmenu', variants: MENU_VARIANTS }),
-    category: Object.freeze({ key: 'categoryTheme', label: 'MENUCAT', command: 'setcatmenu', variants: CATEGORY_VARIANTS }),
-    allmenu: Object.freeze({ key: 'allmenuVariant', label: 'ALLMENU', command: 'setallmenu', variants: ALLMENU_VARIANTS })
+  // Ketiga picker .setmenu/.setcatmenu/.setallmenu sengaja dibuat BERBEDA
+  // visualnya (bingkai, emoji, penomoran, intro, contoh coba) karena keluhan
+  // sebelumnya: ketiganya tampil identik. Picker WAJIB teks bernomor —
+  // daftar interaktif (single_select/nativeFlow/viewOnce) terbukti tidak
+  // tampil andal di WhatsApp biasa (riset kompatibilitas 2026-12-08).
+  // Pemilihan bisa dengan nama varian (.setmenu v3), nomor (.setmenu 3),
+  // atau nama tampilannya (.setmenu poll).
+  const NUMBER_GLYPHS = Object.freeze({
+    plain: ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.'],
+    keycap: ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'],
+    circled: ['⓵', '⓶', '⓷', '⓸', '⓹', '⓺', '⓻', '⓼']
   });
+  const VARIANT_SETS = Object.freeze({
+    menu: Object.freeze({
+      key: 'menuTheme', label: 'ᴍᴇɴᴜ', command: 'setmenu', variants: MENU_VARIANTS,
+      picker: Object.freeze({
+        emoji: '🎨', title: 'sᴇᴛ ᴍᴇɴᴜ', frame: 'box', numbers: 'plain',
+        intro: 'Atur tampilan menu utama (.menu)',
+        tryCommand: '.menu'
+      })
+    }),
+    category: Object.freeze({
+      key: 'categoryTheme', label: 'ᴍᴇɴᴜᴄᴀᴛ', command: 'setcatmenu', variants: CATEGORY_VARIANTS,
+      picker: Object.freeze({
+        emoji: '📂', title: 'sᴇᴛ ᴍᴇɴᴜᴄᴀᴛ', frame: 'double', numbers: 'keycap',
+        intro: 'Atur tampilan detail kategori (.menucat <kategori>)',
+        tryCommand: '.menucat tools'
+      })
+    }),
+    allmenu: Object.freeze({
+      key: 'allmenuVariant', label: 'ᴀʟʟᴍᴇɴᴜ', command: 'setallmenu', variants: ALLMENU_VARIANTS,
+      picker: Object.freeze({
+        emoji: '📋', title: 'sᴇᴛ ᴀʟʟᴍᴇɴᴜ', frame: 'heavy', numbers: 'circled',
+        intro: 'Atur tampilan daftar semua command (.allmenu)',
+        tryCommand: '.allmenu'
+      })
+    })
+  });
+  const PICKER_FRAMES = Object.freeze({
+    box: Object.freeze({ tl: '╭━━━〔 ', tr: ' 〕━━━╮', v: '│', bl: '╰', br: '╯', h: '━' }),
+    double: Object.freeze({ tl: '┏━━━〔 ', tr: ' 〕━━━┓', v: '┃', bl: '┗', br: '┛', h: '━' }),
+    heavy: Object.freeze({ tl: '╔═══〔 ', tr: ' 〕═══╗', v: '║', bl: '╚', br: '╝', h: '═' })
+  });
+
+  function renderVariantPicker(set) {
+    const picker = set.picker;
+    const frame = PICKER_FRAMES[picker.frame];
+    const current = preferences[set.key];
+    const prefix = getPrefix({});
+    const entries = Object.entries(set.variants);
+    const nameExample = entries.map(([, info]) => info.name.toLowerCase()).find(name => !name.includes(' ')) || entries[0][1].name.toLowerCase();
+    const width = 24;
+    const lines = [
+      `${frame.tl}${picker.emoji} *${picker.title}*${frame.tr}`,
+      `${frame.v} ${picker.intro}`,
+      `${frame.v}`,
+      `${frame.v} Varian aktif: *${current.toUpperCase()} — ${set.variants[current].name}* ${set.variants[current].emoji}`,
+      `${frame.v}`
+    ];
+    const glyphs = NUMBER_GLYPHS[picker.numbers];
+    entries.forEach(([key, info], index) => {
+      const active = key === current ? ' ✓ AKTIF' : '';
+      lines.push(`${frame.v} ${glyphs[index]} ${info.emoji} *${key.toUpperCase()} — ${info.name}*${active}`);
+      lines.push(`${frame.v}    _${info.desc}_`);
+    });
+    lines.push(`${frame.v}`);
+    lines.push(`${frame.bl}${frame.h.repeat(width)}${frame.br}`);
+    lines.push(`Ketik *${prefix}${set.command} <nomor>* — contoh: *${prefix}${set.command} ${entries.length > 5 ? '6' : '2'}*`);
+    lines.push(`Atau pakai nama varian: *${prefix}${set.command} ${nameExample}*`);
+    return lines.join('\n');
+  }
+
+  function renderVariantConfirmation(set, key, info) {
+    return [
+      `✅ *${set.label} ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ*`,
+      '',
+      `> ${info.emoji} *${key.toUpperCase()} — ${info.name}*`,
+      `> _${info.desc}_`,
+      '',
+      `> Coba: *${set.picker.tryCommand}*`
+    ].join('\n');
+  }
 
   async function setTheme(ctx, type) {
     const set = VARIANT_SETS[type] || VARIANT_SETS.menu;
     if (!ctx.isOwner) return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.' + set.command + '* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
-    const requested = String((ctx.args || [])[0] || '').trim().toLowerCase();
+    let requested = String((ctx.args || [])[0] || '').trim().toLowerCase();
     const current = preferences[set.key];
-    if (!requested) {
-      const lines = [
-        `🎨 *sᴇᴛ ${set.label} ᴠᴀʀɪᴀɴᴛ*`, '',
-        `> Variant aktif: *${current.toUpperCase()}*`,
-        `> _${set.variants[current].name}_`, ''
-      ];
-      for (const [key, info] of Object.entries(set.variants)) {
-        lines.push(`> *${key.toUpperCase()}*${key === current ? ' ✓' : ''} — _${info.desc}_`);
-      }
-      lines.push('', `Gunakan *${getPrefix(ctx)}${set.command} v1* dst.`);
-      return lines.join('\n');
+    if (!requested) return renderVariantPicker(set);
+    if (/^\d+$/.test(requested)) requested = 'v' + requested;
+    let selectedKey = Object.hasOwn(set.variants, requested) ? requested : null;
+    if (!selectedKey) {
+      selectedKey = Object.keys(set.variants).find(key => set.variants[key].name.toLowerCase() === requested) || null;
     }
-    const selected = set.variants[requested];
-    if (!selected) {
-      return 'Variant tidak valid. Pilihan tersedia: *' + Object.keys(set.variants).join(', ') + '*.\nContoh: *' + getPrefix(ctx) + set.command + ' ' + Object.keys(set.variants)[0] + '*';
+    if (!selectedKey) {
+      const keys = Object.keys(set.variants);
+      return `${set.picker.emoji} Variant tidak valid. Pilihan tersedia: *${keys.join(', ')}*.\nContoh: *${getPrefix(ctx)}${set.command} ${keys[1]}* atau *${getPrefix(ctx)}${set.command} 2*.`;
     }
-    await persistPreferences({ [set.key]: requested });
-    return `✅ *${set.label} ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ*\n\n> *${requested.toUpperCase()} — ${selected.name}*\n> _${selected.desc}_`;
+    await persistPreferences({ [set.key]: selectedKey });
+    return renderVariantConfirmation(set, selectedKey, set.variants[selectedKey]);
   }
 
   // Toggle audio menu ala aktifaudiomenu ShooNhee-md.
@@ -463,6 +551,77 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     }
   }
 
+  // Kirim poll pilih-kategori / pilih-command. Poll adalah pengganti
+  // interaktif yang andal di WhatsApp biasa (riset 2026-12-08): vote masuk
+  // lewat event 'messages.update' dan dijawab plugins/main/menu-poll.js.
+  // Mengembalikan true bila poll terkirim dan terdaftar; false bila tidak
+  // bisa (tanpa client, opsi > 12, atau pengiriman gagal) — pemanggil lalu
+  // fallback ke teks biasa.
+  async function sendMenuPoll(ctx, { kind, question, options }) {
+    const map = getMenuPollMap(ctx.client);
+    if (!map || !options.length || options.length > 12) return false;
+    if (typeof ctx.sendMessage !== 'function') return false;
+    const values = options.map(option => String(option.label || '').slice(0, 100));
+    if (values.some(value => !value)) return false;
+    try {
+      const sent = await ctx.sendMessage(ctx.chat, {
+        poll: { name: String(question || 'Pilih salah satu').slice(0, 300), values, selectableCount: 1 }
+      });
+      const messageId = sent?.key?.id;
+      if (!messageId || !sent?.message) return false;
+      return registerMenuPoll(map, {
+        chat: sent.key.remoteJid || ctx.chat,
+        id: messageId,
+        message: sent,
+        menuPoll: { kind, options, prefix: getPrefix(ctx) }
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  function categoryPollOptions(ctx) {
+    return getCategories(ctx).map(category => ({
+      label: `${category.emoji || '📁'} ${cleanLabel(category.label, category.slug)}`.slice(0, 100),
+      action: { type: 'category', slug: category.slug }
+    }));
+  }
+
+  // Kirim teks menu sebagai file .txt (dokumen). Upload dokumen memakai
+  // jalur yang sama dengan media lain, jadi tetap lewat sendMenuMediaOrText
+  // agar gagal upload jatuh ke teks biasa.
+  async function sendMenuTextDocument(ctx, { text, fileName, caption, contextInfo, thumbBuffer }) {
+    return sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, {
+      document: Buffer.from(text, 'utf8'),
+      mimetype: 'text/plain',
+      fileName,
+      caption,
+      ...(thumbBuffer ? { jpegThumbnail: thumbBuffer } : {}),
+      contextInfo
+    }), text, contextInfo);
+  }
+
+  // Kirim kartu kontak owner (vCard). Opsi tambahan varian Kontak Owner;
+  // kegagalan mengirim kartu tidak boleh menggagalkan menu teks.
+  async function sendOwnerContactCard(ctx) {
+    const ownerNumber = (config.owners || [])[0];
+    if (!ownerNumber || typeof ctx.sendMessage !== 'function') return false;
+    const ownerName = getOwnerName();
+    const vcard = [
+      'BEGIN:VCARD', 'VERSION:3.0',
+      `N:${ownerName};;;;`,
+      `FN:${ownerName}`,
+      `TEL;TYPE=CELL;waid=${ownerNumber}:+${ownerNumber}`,
+      'END:VCARD'
+    ].join('\n');
+    try {
+      await ctx.sendMessage(ctx.chat, { contacts: { displayName: ownerName, contacts: [{ vcard }] } });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // Kirim menu sebagai media (gambar/dokumen/video); bila upload media ke
   // CDN WhatsApp gagal — mis. rantai sertifikat TLS perantara ditolak di
   // jaringan ini — kirim teks yang sama supaya menu tetap sampai dan plugin
@@ -526,6 +685,29 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       } else if (imageBuffer) {
         deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       } else await ctx.reply(text);
+    } else if (variant === 'v6') {
+      const sent = await sendMenuPoll(ctx, {
+        kind: 'menu',
+        question: `Pilih kategori — ${getBotName()}`,
+        options: categoryPollOptions(ctx)
+      });
+      if (sent) {
+        deliveredViaSend = true;
+      } else {
+        await ctx.sendMessage(ctx.chat, { text, contextInfo });
+        deliveredViaSend = true;
+      }
+    } else if (variant === 'v7') {
+      deliveredViaSend = await sendMenuTextDocument(ctx, {
+        text,
+        fileName: `${toSmallCaps(getBotName())}-menu.txt`,
+        caption: `Daftar menu ${getBotName()} — buka file untuk melihat semua kategori dan command.`,
+        contextInfo, thumbBuffer
+      });
+    } else if (variant === 'v8') {
+      await ctx.sendMessage(ctx.chat, { text, contextInfo });
+      deliveredViaSend = true;
+      await sendOwnerContactCard(ctx);
     } else {
       // v2 Standard (default): gambar + contextInfo lengkap.
       if (imageBuffer) {
@@ -551,6 +733,47 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     } else if (variant === 'v3') {
       if (imageBuffer) await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
       else await ctx.reply(text);
+    } else if (variant === 'v5') {
+      const requested = normalizeCategory((ctx.args || [])[0]);
+      const categories = getCategories(ctx);
+      let options;
+      let kind;
+      let question;
+      if (!requested) {
+        options = categoryPollOptions(ctx);
+        kind = 'menu';
+        question = `Pilih kategori — ${getBotName()}`;
+      } else {
+        const category = categories.find(item => item.slug === requested);
+        if (!category) {
+          await ctx.reply(text);
+          return;
+        }
+        const prefix = getPrefix(ctx);
+        const seen = new Set();
+        options = [];
+        for (const plugin of category.plugins) {
+          for (const command of (plugin.commands || [])) {
+            if (!command || seen.has(command)) continue;
+            seen.add(command);
+            options.push({ label: `${prefix}${command}`, action: { type: 'command', command } });
+          }
+        }
+        kind = 'category';
+        question = `Pilih command — ${requested}`;
+      }
+      const sent = await sendMenuPoll(ctx, { kind, question, options });
+      if (!sent) await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    } else if (variant === 'v6') {
+      const requested = normalizeCategory((ctx.args || [])[0]);
+      const fileName = requested
+        ? `${toSmallCaps(getBotName())}-menucat-${requested}.txt`
+        : `${toSmallCaps(getBotName())}-menucat.txt`;
+      await sendMenuTextDocument(ctx, {
+        text, fileName,
+        caption: `Detail kategori ${getBotName()} — buka file untuk melihat daftar command.`,
+        contextInfo, thumbBuffer
+      });
     } else {
       // v2 (default): teks + contextInfo.
       await ctx.sendMessage(ctx.chat, { text, contextInfo });
@@ -594,6 +817,20 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       } else await ctx.reply(text);
     } else if (variant === 'v5') {
       await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    } else if (variant === 'v6') {
+      const sent = await sendMenuPoll(ctx, {
+        kind: 'menu',
+        question: `Pilih kategori — ${getBotName()}`,
+        options: categoryPollOptions(ctx)
+      });
+      if (!sent) await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    } else if (variant === 'v7') {
+      await sendMenuTextDocument(ctx, {
+        text,
+        fileName: `${toSmallCaps(getBotName())}-allmenu.txt`,
+        caption: `Daftar semua command ${getBotName()} — buka file untuk melihat semuanya.`,
+        contextInfo, thumbBuffer: thumb
+      });
     } else {
       // v2 (default): gambar + contextInfo lengkap.
       if (imageBuffer) await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
