@@ -322,10 +322,10 @@ function loadMenuAsset(...segments) {
 
 function loadMenuAssets() {
   return {
-    imageBuffer: loadMenuAsset('assets', 'images', 'ShooNhee.jpg'),
-    thumbBuffer: loadMenuAsset('assets', 'images', 'ShooNhee2.jpg'),
+    imageBuffer: loadMenuAsset('assets', 'images', 'MuseBot.jpg'),
+    thumbBuffer: loadMenuAsset('assets', 'images', 'MuseBot-thumb.jpg'),
     // Thumbnail cadangan allmenu (dipakai ShooNhee-md di varian menu 11/12).
-    allmenuThumbBuffer: loadMenuAsset('assets', 'images', 'ShoNhe-allmenu.jpg'),
+    allmenuThumbBuffer: loadMenuAsset('assets', 'images', 'MuseBot-allmenu.jpg'),
     audioBuffer: loadMenuAsset('assets', 'audio', 'ShooNhee.mp3'),
     videoBuffer: loadMenuAsset('assets', 'video', 'ShooNhee.mp4')
   };
