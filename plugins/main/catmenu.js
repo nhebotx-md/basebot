@@ -2,9 +2,11 @@
 
 module.exports = {
   name: 'muse-catmenu',
+  // Alias ShooNhee-md (menucat, mc, cat, category) ditangani menu service
+  // lewat canHandle, bukan didaftarkan di sini.
   commands: ['catmenu'],
   category: 'main',
-  description: 'Menampilkan daftar fitur berdasarkan kategori yang dipilih.',
+  description: 'Menampilkan commands dalam kategori tertentu',
   usage: '.catmenu <kategori>',
   permissions: {},
   async execute(ctx) {

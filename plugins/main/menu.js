@@ -2,9 +2,11 @@
 
 module.exports = {
   name: 'muse-menu',
+  // Alias ShooNhee-md (help, bantuan, commands, m) ditangani menu service
+  // lewat canHandle, bukan didaftarkan di sini (satu command per plugin).
   commands: ['menu'],
   category: 'main',
-  description: 'Menampilkan dashboard utama dan direktori kategori MUSE-MD.',
+  description: 'Menampilkan menu utama bot',
   usage: '.menu',
   permissions: {},
   async execute(ctx) {

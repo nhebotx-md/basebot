@@ -1,18 +1,22 @@
 'use strict';
 
+// Menu service basebot dengan tampilan gaya ShooNhee-md.
+// Teks menu dirender modul shoonhee-menu.js (port dari plugins/main/menu.js,
+// allmenu.js, dan menucat.js repo nhebotx-md/ShooNhee-md, varian default v2);
+// data kategori/command selalu diambil dari registry plugin basebot.
+// Varian tampilan dipilih owner lewat .setmenu / .setcatmenu / .setallmenu
+// dan disimpan di database (plugins.menuPreferences).
+
 const os = require('node:os');
 const { validatePermission } = require('../security/permission-manager');
+const {
+  sortCategories, buildMenuText, renderAllMenuText,
+  renderCategoryIndexText, renderCategoryDetailText,
+  renderCategoryNotFound, renderAccessDenied, renderEmptyCategory,
+  buildContextInfo, loadMenuAssets, pickSymbolSet,
+  getTimeGreeting, toSmallCaps
+} = require('./shoonhee-menu');
 
-const CATEGORY_ICONS = Object.freeze({
-  owner: '👑', main: '⌂', system: '◈', utility: '⌘', tools: '⚙', image: '▧', account: '♙',
-  fun: '✦', game: '◇', download: '⇩', downloader: '⇩', search: '⌕',
-  sticker: '▧', media: '▣', ai: '✧', group: '◎', religi: '☾',
-  islamic: '☾', info: 'ⓘ', user: '♙', canvas: '▤', random: '⁕',
-  panel: '▦', vps: '⌁', anime: '✿', finance: '＄', news: '▤',
-  convert: '⇄', rpg: '⚔', tts: '♫'
-});
-const MENU_THEMES = Object.freeze(['showcase', 'terminal', 'minimal', 'premium', 'editorial']);
-const MENU_THEME_VERSIONS = Object.freeze({ v1: 'showcase', v2: 'terminal', v3: 'minimal', v4: 'premium', v5: 'editorial' });
 const CATEGORY_LAYOUTS = Object.freeze({
   owner: 'control', system: 'control', panel: 'control', vps: 'control', tools: 'directory',
   download: 'media', downloader: 'media', media: 'media', sticker: 'media',
@@ -21,145 +25,30 @@ const CATEGORY_LAYOUTS = Object.freeze({
   religi: 'editorial', islamic: 'editorial', news: 'editorial', anime: 'editorial'
 });
 
-// Lebar isi kotak (di luar spasi pembatas). Semua tema berbagi struktur yang
-// sama — header, profil, status sistem, daftar, panduan — hanya bahasanya
-// yang berbeda, sehingga lebar garis selalu rata di tiap tema.
-const CONTENT_WIDTH = 46;
-
-function displayWidth(text) {
-  return [...String(text)].length;
-}
-function truncateTo(text, width) {
-  const chars = [...String(text)];
-  if (chars.length <= width) return String(text);
-  return chars.slice(0, Math.max(0, width - 1)).join('') + '…';
-}
-function padTo(text, width) {
-  const len = displayWidth(text);
-  return len >= width ? String(text) : String(text) + ' '.repeat(width - len);
-}
-// Bungkus teks per kata agar tidak ada baris yang melewati tepi kotak.
-// Baris yang sudah muat dikembalikan apa adanya supaya spasi perata
-// (label profil, indentasi) tidak ikut diratakan.
-function wrapText(text, width) {
-  if (displayWidth(text) <= width) return [String(text)];
-  const words = [];
-  for (const word of String(text).split(/\s+/).filter(Boolean)) {
-    let rest = word;
-    while (displayWidth(rest) > width) {
-      words.push([...rest].slice(0, width).join(''));
-      rest = [...rest].slice(width).join('');
-    }
-    words.push(rest);
-  }
-  const lines = [];
-  let current = '';
-  for (const word of words) {
-    if (!current) { current = word; continue; }
-    if (displayWidth(current) + 1 + displayWidth(word) <= width) current += ' ' + word;
-    else { lines.push(current); current = word; }
-  }
-  if (current) lines.push(current);
-  return lines.length ? lines : [''];
-}
-
-const BOX_FRAMES = Object.freeze({
-  showcase: Object.freeze({ topLeft: '╭', topRight: '╮', bottomLeft: '╰', bottomRight: '╯', horizontal: '━', vertical: '│', teeLeft: '├', teeRight: '┤', sectionHorizontal: '─' }),
-  terminal: Object.freeze({ topLeft: '┌', topRight: '┐', bottomLeft: '└', bottomRight: '┘', horizontal: '─', vertical: '┃', teeLeft: '┣', teeRight: '┫', sectionHorizontal: '─' }),
-  premium: Object.freeze({ topLeft: '╔', topRight: '╗', bottomLeft: '╚', bottomRight: '╝', horizontal: '═', vertical: '║', teeLeft: '╠', teeRight: '╣', sectionHorizontal: '═' })
+// Varian tampilan ala setmenu/setmenucat/setallmenu ShooNhee-md.
+// v2 adalah default di ketiga perintah (sesuai label "default" di ShooNhee).
+const MENU_VARIANTS = Object.freeze({
+  v1: Object.freeze({ name: 'Simple', desc: 'Gambar biasa tanpa contextInfo' }),
+  v2: Object.freeze({ name: 'Standard', desc: 'Gambar + contextInfo lengkap (default)' }),
+  v3: Object.freeze({ name: 'Document', desc: 'Dokumen + thumbnail + contextInfo' }),
+  v4: Object.freeze({ name: 'Video', desc: 'Video + contextInfo (fallback gambar bila video tidak ada)' }),
+  v5: Object.freeze({ name: 'Button', desc: 'Daftar interaktif pilih kategori' })
 });
-
-// Nama bab untuk tema editorial, mengikuti gaya panduan/majalah.
-const EDITORIAL_SECTIONS = Object.freeze({
-  PROFILE: 'PROFILE',
-  'SYSTEM STATUS': 'SYSTEM SNAPSHOT',
-  CATEGORY: 'CONTENTS',
-  PANDUAN: 'GUIDE',
-  'CATEGORY PROFILE': 'CATEGORY PROFILE',
-  'PLUGIN DIRECTORY': 'FEATURE NOTES'
+const CATEGORY_VARIANTS = Object.freeze({
+  v1: Object.freeze({ name: 'Simple Text', desc: 'Teks biasa tanpa contextInfo' }),
+  v2: Object.freeze({ name: 'Context + Newsletter', desc: 'Teks + contextInfo + externalAdReply (default)' }),
+  v3: Object.freeze({ name: 'Image + Caption', desc: 'Gambar + caption + contextInfo' }),
+  v4: Object.freeze({ name: 'Interactive Button', desc: 'Daftar interaktif pilih command' })
 });
-
-// Satu mesin frame untuk kelima tema: top(title), section(title),
-// line(text), blank() dan bottom(). Tema kotak (showcase/terminal/premium)
-// memakai bingkai tertutup dengan lebar yang dihitung, sedangkan minimal
-// dan editorial memakai garis tipis tanpa kotak.
-function makeFrame(theme) {
-  if (theme === 'minimal') {
-    return {
-      theme,
-      top: title => [title],
-      section: title => ['── ' + title],
-      line: text => [text],
-      blank: () => [''],
-      bottom: () => ['─'.repeat(28)]
-    };
-  }
-  if (theme === 'editorial') {
-    let sectionIndex = 0;
-    return {
-      theme,
-      top: title => [title, '─'.repeat(40)],
-      section: title => {
-        sectionIndex += 1;
-        const label = EDITORIAL_SECTIONS[title] || title;
-        return [String(sectionIndex).padStart(2, '0') + ' / ' + label];
-      },
-      line: text => ['   ' + text],
-      blank: () => [''],
-      bottom: () => ['─'.repeat(40)]
-    };
-  }
-  const frame = BOX_FRAMES[theme] || BOX_FRAMES.showcase;
-  const inner = CONTENT_WIDTH + 2;
-  return {
-    theme,
-    top(title) {
-      const clean = truncateTo(title, inner - 8);
-      if (theme === 'premium') {
-        const label = ' ' + clean + ' ';
-        const fill = Math.max(2, inner - 2 - displayWidth(label));
-        return [frame.topLeft + frame.horizontal.repeat(2) + label + frame.horizontal.repeat(fill) + frame.topRight];
-      }
-      const label = frame.horizontal + '〔 ' + clean + ' 〕';
-      const fill = Math.max(2, inner - displayWidth(label));
-      return [frame.topLeft + label + frame.horizontal.repeat(fill) + frame.topRight];
-    },
-    section(title) {
-      const clean = truncateTo(title, inner - 8);
-      const label = frame.sectionHorizontal + '〔 ' + clean + ' 〕';
-      const fill = Math.max(2, inner - displayWidth(label));
-      return [frame.teeLeft + label + frame.sectionHorizontal.repeat(fill) + frame.teeRight];
-    },
-    line(text) {
-      return wrapText(text, CONTENT_WIDTH)
-        .map(chunk => frame.vertical + ' ' + padTo(chunk, CONTENT_WIDTH) + ' ' + frame.vertical);
-    },
-    blank() {
-      return [frame.vertical + ' '.repeat(CONTENT_WIDTH + 2) + frame.vertical];
-    },
-    bottom() {
-      return [frame.bottomLeft + frame.horizontal.repeat(inner) + frame.bottomRight];
-    }
-  };
-}
-
-// Merakit satu tampilan dari blok-blok yang sama untuk semua tema:
-// judul, baris pembuka, lalu tiap seksi (nama + baris isi), lalu panduan.
-function assembleMenu(frame, { title, lead = [], sections = [], footer = [] }) {
-  const lines = [];
-  lines.push(...frame.top(title));
-  for (const text of lead) lines.push(...frame.line(text));
-  for (const section of sections) {
-    lines.push(...frame.section(section.name));
-    for (const text of section.lines) lines.push(...frame.line(text));
-  }
-  if (footer.length) {
-    lines.push(...frame.section('PANDUAN'));
-    for (const text of footer) lines.push(...frame.line(text));
-  }
-  lines.push(...frame.bottom());
-  return lines.join('\n');
-}
+const ALLMENU_VARIANTS = Object.freeze({
+  v1: Object.freeze({ name: 'Simple Text', desc: 'Teks biasa tanpa gambar/contextInfo' }),
+  v2: Object.freeze({ name: 'Image + Context', desc: 'Gambar + contextInfo lengkap (default)' }),
+  v3: Object.freeze({ name: 'Document', desc: 'Dokumen + thumbnail + contextInfo' }),
+  v4: Object.freeze({ name: 'Interactive Button', desc: 'Daftar interaktif pilih kategori' }),
+  v5: Object.freeze({ name: 'NativeFlow', desc: 'Teks + contextInfo thumbnail besar' })
+});
+const MENU_THEMES = Object.freeze(['v1', 'v2', 'v3', 'v4', 'v5']);
+const themeVersions = Object.freeze({ v1: 'simple', v2: 'standard', v3: 'document', v4: 'video', v5: 'button' });
 
 function normalizeCategory(value) {
   return String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g, '-');
@@ -187,6 +76,13 @@ function dateParts(timeZone, now = new Date()) {
     return { time: now.toISOString().slice(11, 16), date: now.toISOString().slice(0, 10) };
   }
 }
+function hourAt(timeZone, now) {
+  try {
+    return Number(new Intl.DateTimeFormat('id-ID', { timeZone: timeZone || 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(now));
+  } catch {
+    return now.getHours();
+  }
+}
 function titleCase(value) {
   return String(value || '').toLocaleUpperCase('id-ID');
 }
@@ -202,7 +98,6 @@ function formatMemory(bytes) {
   const value = Math.max(0, Number(bytes) || 0) / (1024 ** 3);
   return value.toFixed(2) + ' GB';
 }
-
 function clockAt(timeZone, now) {
   try {
     return new Intl.DateTimeFormat('id-ID', {
@@ -216,11 +111,9 @@ function clockAt(timeZone, now) {
     return '--:--:--';
   }
 }
-
 function countCommands(categories) {
   return categories.reduce((total, category) => total + category.plugins.reduce((count, plugin) => count + Math.max(1, (plugin.commands || []).length), 0), 0);
 }
-
 function getSystemInfo(now, timeZone, uptime, featureCount) {
   const totalMemory = os.totalmem();
   const usedMemory = Math.max(0, totalMemory - os.freemem());
@@ -238,51 +131,17 @@ function getSystemInfo(now, timeZone, uptime, featureCount) {
   };
 }
 
-// Baris kategori bernomor dengan jumlah plugin/command dan perintah pembuka.
-// Formatnya sama di semua tema; hanya penanda nomor dan ikon yang menyesuaikan.
-function categoryRow(theme, category, index, commandPrefix) {
-  const num = String(index + 1).padStart(2, '0');
-  const icon = CATEGORY_ICONS[category.slug] || '▣';
-  const pluginCount = category.plugins.length;
-  const commandCount = category.plugins.reduce((total, plugin) => total + Math.max(1, (plugin.commands || []).length), 0);
-  const counts = pluginCount + ' plugin / ' + commandCount + ' command';
-  let main;
-  if (theme === 'editorial') main = num + '   ' + category.label.toUpperCase() + ' — ' + counts;
-  else if (theme === 'minimal') main = num + '. ' + icon + ' ' + category.label + ' — ' + counts;
-  else if (theme === 'terminal') main = '[' + num + '] ' + icon + ' ' + category.label + '  ·  ' + counts;
-  else if (theme === 'premium') main = num + '  ' + icon + '  *' + category.label + '*  ·  ' + counts;
-  else main = num + '  ' + icon + '  ' + category.label + '  ·  ' + counts;
-  return { main, sub: '     ' + commandPrefix + 'catmenu ' + category.slug };
-}
-
-// Satu baris fitur di dalam direktori kategori (tampilan ringkas: nama saja,
-// tanpa alias command atau deskripsi, supaya daftar tetap mudah dipindai).
-function categoryPluginLine(theme, plugin, index) {
-  const num = String(index + 1).padStart(2, '0');
-  const name = cleanLabel(plugin.name);
-  if (theme === 'terminal') return '[' + num + '] ' + name;
-  if (theme === 'minimal') return num + '. ' + name;
-  if (theme === 'premium') return num + '  ◇  *' + name + '*';
-  if (theme === 'editorial') return num + ' / ' + name.toUpperCase();
-  return num + '  ◆  *' + name + '*';
-}
-
-// Cuplikan kecil tiap tema untuk pemilih tema (.setmenu / .setcatmenu).
-function themePreview(theme, botName) {
-  if (theme === 'terminal') return '┌─ TERMINAL';
-  if (theme === 'minimal') return botName + ' / MENU';
-  if (theme === 'premium') return '╔═ THE FEATURE LOUNGE';
-  if (theme === 'editorial') return botName + ' / FIELD GUIDE';
-  return '╭━ FEATURE MENU';
-}
-
 function createMenuService({ registry, config, database = null, version = '0.0.0', startedAt = Date.now(), clock = () => new Date() }) {
   if (!registry || typeof registry.list !== 'function') throw new TypeError('MenuService membutuhkan PluginRegistry.');
   if (!config) throw new TypeError('MenuService membutuhkan konfigurasi.');
   const savedPreferences = database?.read?.('plugins')?.menuPreferences || {};
+  const validVariant = (value, variants, fallback) =>
+    Object.hasOwn(variants, value) ? value : fallback;
   const preferences = {
-    menuTheme: MENU_THEMES.includes(savedPreferences.menuTheme) ? savedPreferences.menuTheme : 'showcase',
-    categoryTheme: MENU_THEMES.includes(savedPreferences.categoryTheme) ? savedPreferences.categoryTheme : 'premium'
+    menuTheme: validVariant(savedPreferences.menuTheme, MENU_VARIANTS, 'v2'),
+    categoryTheme: validVariant(savedPreferences.categoryTheme, CATEGORY_VARIANTS, 'v2'),
+    allmenuVariant: validVariant(savedPreferences.allmenuVariant, ALLMENU_VARIANTS, 'v2'),
+    audioMenu: savedPreferences.audioMenu !== false
   };
 
   function getVisiblePlugins(ctx) {
@@ -299,88 +158,109 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       if (!groups.has(slug)) groups.set(slug, { slug, label: cleanLabel(plugin.category), plugins: [] });
       groups.get(slug).plugins.push(plugin);
     }
-    return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label, 'id'));
+    return sortCategories([...groups.values()], { isOwner: Boolean(ctx.isOwner) });
   }
   function getNextTheme() { return preferences.menuTheme; }
 
-  async function setTheme(ctx, type) {
-    const isCategory = type === 'category';
-    const command = isCategory ? 'setcatmenu' : 'setmenu';
-    const requested = String((ctx.args || [])[0] || '').trim().toLowerCase();
-    if (!ctx.isOwner) return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.' + command + '* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
-    if (!requested) {
-      const current = isCategory ? preferences.categoryTheme : preferences.menuTheme;
-      const currentVersion = Object.keys(MENU_THEME_VERSIONS).find(key => MENU_THEME_VERSIONS[key] === current) || 'v1';
-      const botName = cleanLabel(config.botName, 'MUSE-MD');
-      return ['╭━━━━━━━━〔 MENU THEME SETTINGS 〕', '│ Pengaturan: *' + (isCategory ? 'CATEGORY MENU' : 'MAIN MENU') + '*', '│ Tema aktif: *' + currentVersion + '* (' + current + ')', '┣━━━━━━━━━━━━━━━━━━━━━━━━', ...Object.entries(MENU_THEME_VERSIONS).map(([v, theme]) => '│ ' + v.toUpperCase() + '  •  ' + theme.toUpperCase() + '  —  ' + themePreview(theme, botName)), '╰━━━━━━━━━━━━━━━━━━━━━━━━', 'Gunakan *' + (ctx.prefix || '.') + command + ' v1-v5* untuk memilih tema.'].join('\n');
-    }
-    const selected = MENU_THEME_VERSIONS[requested];
-    if (!selected) return 'Versi tidak valid. Pilihan tersedia: *v1, v2, v3, v4, v5*.\nContoh: *' + (ctx.prefix || '.') + command + ' v3*';
-    const key = isCategory ? 'categoryTheme' : 'menuTheme';
-    if (database?.update) await database.update('plugins', state => {
-      state.menuPreferences = { ...(state.menuPreferences || {}), [key]: selected };
+  function getRole(ctx) {
+    if (ctx.isOwner) return { role: 'Owner', emoji: '👑' };
+    if (ctx.userRole === 'premium') return { role: 'Premium', emoji: '💎' };
+    return { role: 'User', emoji: '👤' };
+  }
+  function getPrefix(ctx) {
+    if (typeof ctx.prefix === 'string' && ctx.prefix) return ctx.prefix;
+    return Array.isArray(config.prefix) ? (config.prefix[0] || '.') : String(config.prefix || '.');
+  }
+  function getBotName() { return cleanLabel(config.botName, 'MUSE-MD'); }
+  function getOwnerName() { return cleanLabel(config.ownerName, '-'); }
+
+  function menuContextInfo(ctx, { thumbBuffer, title, body, renderLargerThumbnail = false } = {}) {
+    return buildContextInfo({
+      botName: getBotName(), sender: ctx.sender, thumbBuffer,
+      title, body, renderLargerThumbnail
     });
-    preferences[key] = selected;
-    return '╭━━━━━━━━〔 THEME UPDATED 〕\n│ ' + (isCategory ? 'CATEGORY MENU' : 'MAIN MENU') + ' berhasil diubah.\n│ Versi: *' + requested.toUpperCase() + '*\n│ Tema: *' + selected + '*\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
   }
 
-  function renderMenu(ctx, selectedTheme = preferences.menuTheme) {
-    const theme = MENU_THEMES.includes(selectedTheme) ? selectedTheme : MENU_THEMES[0];
+  async function persistPreferences(patch) {
+    if (database?.update) {
+      await database.update('plugins', state => {
+        state.menuPreferences = { ...(state.menuPreferences || {}), ...patch };
+      });
+    }
+    Object.assign(preferences, patch);
+  }
+
+  const VARIANT_SETS = Object.freeze({
+    menu: Object.freeze({ key: 'menuTheme', label: 'MENU', command: 'setmenu', variants: MENU_VARIANTS }),
+    category: Object.freeze({ key: 'categoryTheme', label: 'MENUCAT', command: 'setcatmenu', variants: CATEGORY_VARIANTS }),
+    allmenu: Object.freeze({ key: 'allmenuVariant', label: 'ALLMENU', command: 'setallmenu', variants: ALLMENU_VARIANTS })
+  });
+
+  async function setTheme(ctx, type) {
+    const set = VARIANT_SETS[type] || VARIANT_SETS.menu;
+    if (!ctx.isOwner) return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.' + set.command + '* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
+    const requested = String((ctx.args || [])[0] || '').trim().toLowerCase();
+    const current = preferences[set.key];
+    if (!requested) {
+      const lines = [
+        `🎨 *sᴇᴛ ${set.label} ᴠᴀʀɪᴀɴᴛ*`, '',
+        `> Variant aktif: *${current.toUpperCase()}*`,
+        `> _${set.variants[current].name}_`, ''
+      ];
+      for (const [key, info] of Object.entries(set.variants)) {
+        lines.push(`> *${key.toUpperCase()}*${key === current ? ' ✓' : ''} — _${info.desc}_`);
+      }
+      lines.push('', `Gunakan *${getPrefix(ctx)}${set.command} v1* dst.`);
+      return lines.join('\n');
+    }
+    const selected = set.variants[requested];
+    if (!selected) {
+      return 'Variant tidak valid. Pilihan tersedia: *' + Object.keys(set.variants).join(', ') + '*.\nContoh: *' + getPrefix(ctx) + set.command + ' ' + Object.keys(set.variants)[0] + '*';
+    }
+    await persistPreferences({ [set.key]: requested });
+    return `✅ *${set.label} ᴠᴀʀɪᴀɴᴛ ᴅɪᴜʙᴀʜ*\n\n> *${requested.toUpperCase()} — ${selected.name}*\n> _${selected.desc}_`;
+  }
+
+  // Toggle audio menu ala aktifaudiomenu ShooNhee-md.
+  async function setAudioMenu(ctx) {
+    if (!ctx.isOwner) return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.aktifaudiomenu* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
+    const option = String((ctx.args || [])[0] || '').trim().toLowerCase();
+    const prefix = getPrefix(ctx);
+    if (!option) {
+      return `🔊 *ᴀᴜᴅɪᴏ ᴍᴇɴᴜ sᴇᴛᴛɪɴɢ*\n\n> Status: *${preferences.audioMenu ? '✅ Aktif' : '❌ Nonaktif'}*\n\n*Cara pakai:*\n> \`${prefix}aktifaudiomenu ya\` - Aktifkan audio\n> \`${prefix}aktifaudiomenu gak\` - Nonaktifkan audio`;
+    }
+    if (['ya', 'on', '1', 'aktif'].includes(option)) {
+      if (preferences.audioMenu) return '⚠️ Audio menu sudah aktif!';
+      await persistPreferences({ audioMenu: true });
+      return '✅ Audio menu *diaktifkan*!\n\n> Sekarang ketika ada yang ketik `.menu`, audio akan muncul.';
+    }
+    if (['gak', 'off', '0', 'nonaktif'].includes(option)) {
+      if (!preferences.audioMenu) return '⚠️ Audio menu sudah nonaktif!';
+      await persistPreferences({ audioMenu: false });
+      return '❌ Audio menu *dinonaktifkan*!\n\n> Sekarang `.menu` tidak akan ada audio.';
+    }
+    return '❌ Opsi tidak valid!\n\nGunakan: `ya` atau `gak`';
+  }
+
+  function renderMenu(ctx) {
     const categories = getCategories(ctx);
     const now = clock();
-    const role = ctx.isOwner ? 'OWNER' : ctx.isGroupAdmin ? 'GROUP ADMIN' : ({ user: 'USER', premium: 'PREMIUM', moderator: 'MODERATOR', guest: 'GUEST' }[ctx.userRole] || 'MEMBER');
-    const userName = cleanLabel(ctx.pushname, 'Pengguna');
-    const botName = cleanLabel(config.botName, 'MUSE-MD');
-    const mode = config.publicMode ? 'PUBLIC' : 'SELF';
-    const commandPrefix = Array.isArray(config.prefix) ? (config.prefix[0] || '.') : String(config.prefix || '.');
-    const prefixLabel = Array.isArray(config.prefix) ? config.prefix.join(' / ') : commandPrefix;
-    const uptime = formatUptime((now.getTime() - startedAt) / 1000);
-    const system = getSystemInfo(now, config.timezone, uptime, countCommands(categories));
-    const pluginCount = categories.reduce((sum, category) => sum + category.plugins.length, 0);
-    const rows = categories.map((category, index) => categoryRow(theme, category, index, commandPrefix));
-    const profile = ['USER     ' + userName, 'ROLE     ' + role, 'MODE     ' + mode, 'VERSION  v' + cleanLabel(version), 'PREFIX   ' + prefixLabel];
-    const systemLines = [
-      'WIB ' + system.wib + '  ·  WITA ' + system.wita,
-      'WIT ' + system.wit,
-      'DATE ' + system.date,
-      'UPTIME ' + uptime,
-      'RAM ' + system.ram,
-      'PLUGINS ' + pluginCount + '  ·  COMMANDS ' + system.featureCount,
-      'KATEGORI ' + categories.length
-    ];
-    const categoryLines = [];
-    if (!rows.length) categoryLines.push('Belum ada kategori aktif.');
-    for (const row of rows) {
-      categoryLines.push(row.main);
-      categoryLines.push(row.sub);
-    }
-    const footer = [
-      'Buka kategori: ' + commandPrefix + 'catmenu <kategori>',
-      'Panduan fitur: ' + commandPrefix + 'help <command>',
-      'Daftar lengkap: ' + commandPrefix + 'allmenu',
-      botName + ' v' + cleanLabel(version)
-    ];
-    const frame = makeFrame(theme);
-    const titles = {
-      showcase: botName + ' / FEATURE MENU',
-      terminal: botName + ' :: TERMINAL',
-      minimal: botName + '  /  MENU',
-      premium: botName,
-      editorial: botName + ' / FIELD GUIDE'
-    };
-    const lead = [];
-    if (theme === 'premium') lead.push('✦  THE FEATURE LOUNGE  ✦');
-    if (theme === 'editorial') lead.push('A directory of tools available in this session');
-    if (theme === 'showcase' || theme === 'terminal' || theme === 'premium') lead.push(system.date + '  •  ' + system.wib + ' WIB');
-    return assembleMenu(frame, {
-      title: titles[theme],
-      lead,
-      sections: [
-        { name: 'PROFILE', lines: profile },
-        { name: 'SYSTEM STATUS', lines: systemLines },
-        { name: 'CATEGORY', lines: categoryLines }
-      ],
-      footer
+    const { time, date } = dateParts(config.timezone, now);
+    const { role, emoji } = getRole(ctx);
+    const prefix = getPrefix(ctx);
+    return buildMenuText({
+      botName: getBotName(),
+      version: cleanLabel(version),
+      mode: config.publicMode ? 'PUBLIC' : 'SELF',
+      prefix,
+      uptime: formatUptime((now.getTime() - startedAt) / 1000),
+      ownerName: getOwnerName(),
+      pushname: cleanLabel(ctx.pushname, 'Pengguna'),
+      role, roleEmoji: emoji,
+      time, date,
+      greeting: getTimeGreeting(hourAt(config.timezone, now)),
+      categories,
+      totalCommands: countCommands(categories)
     });
   }
 
@@ -388,288 +268,355 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     const requested = String(command || '').trim().toLocaleLowerCase('id-ID');
     const plugin = registry.getByCommand?.(requested);
     if (!plugin || !validatePermission(plugin, ctx).allowed) return null;
-    const prefix = ctx.prefix || (Array.isArray(config.prefix) ? config.prefix[0] : config.prefix) || '.';
+    const prefix = getPrefix(ctx);
     const commands = (plugin.commands || []).map(item => prefix + item);
-    const frame = makeFrame('showcase');
+    const s = pickSymbolSet(0);
     return [
-      ...frame.top('FEATURE GUIDE'),
-      ...frame.line('FEATURE : *' + cleanLabel(plugin.name) + '*'),
-      ...frame.line('CATEGORY: *' + cleanLabel(plugin.category) + '*'),
-      ...frame.line('COMMAND : ' + commands.map(item => '*' + item + '*').join(' · ')),
-      ...frame.blank(),
-      ...frame.line(cleanLabel(plugin.description, 'Tidak ada deskripsi tambahan.')),
-      ...frame.line('USAGE   : ' + cleanLabel(plugin.usage, prefix + requested)),
-      ...frame.bottom()
+      `${s.tl}${s.h}${s.h}〔 FEATURE GUIDE 〕${s.h}${s.h}${s.tr}`,
+      `${s.v} FEATURE : *${cleanLabel(plugin.name)}*`,
+      `${s.v} CATEGORY: *${cleanLabel(plugin.category)}*`,
+      `${s.v} COMMAND : ${commands.map(item => '*' + item + '*').join(' · ')}`,
+      `${s.v}`,
+      `${s.v} ${cleanLabel(plugin.description, 'Tidak ada deskripsi tambahan.')}`,
+      `${s.v} USAGE   : ${cleanLabel(plugin.usage, prefix + requested)}`,
+      `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}`
     ].join('\n');
   }
 
-function renderCategory(ctx, { detailed = false, categoryAlias = false} = {}) {
-const commandPrefix = typeof ctx.prefix === 'string'? ctx.prefix: Array.isArray(config.prefix)? (config.prefix[0] || '.'): String(config.prefix || '.');
-const requested = normalizeCategory((ctx.args || [])[0] || (categoryAlias? ctx.command: ''));
-const categories = getCategories(ctx);
-const theme = preferences.categoryTheme;
-const frame = makeFrame(theme);
-if (!requested) {
-const titles = {
-showcase: 'CATEGORY MENU',
-terminal: 'CATEGORY CONSOLE',
-minimal: 'CATEGORY INDEX',
-premium: '✦ CATEGORY COLLECTION ✦',
-editorial: 'THE CATEGORY INDEX'
+  function renderCategory(ctx, { detailed = false, categoryAlias = false } = {}) {
+    const prefix = getPrefix(ctx);
+    const requested = normalizeCategory((ctx.args || [])[0] || (categoryAlias ? ctx.command : ''));
+    const categories = getCategories(ctx);
+    if (!requested) {
+      return renderCategoryIndexText({ categories, prefix, symbolSetIndex: 0 });
+    }
+    const category = categories.find(item => item.slug === requested);
+    if (!category) {
+      if (requested === 'owner' && !ctx.isOwner) return renderAccessDenied({ symbolSetIndex: 0 });
+      return renderCategoryNotFound({ prefix, categoryArg: requested, symbolSetIndex: 0 });
+    }
+    const selectedCommand = String((ctx.args || [])[1] || '').trim().toLowerCase();
+    if (selectedCommand) {
+      const selectedPlugin = category.plugins.find(plugin => (plugin.commands || []).includes(selectedCommand) || plugin.name === selectedCommand);
+      if (!selectedPlugin) return 'Fitur *' + selectedCommand + '* tidak ditemukan di kategori *' + category.slug + '*.';
+      return renderPluginHelp(ctx, (selectedPlugin.commands || [])[0]) || 'Panduan fitur tidak tersedia.';
+    }
+    if (detailed) {
+      const s = pickSymbolSet(0);
+      const plugins = [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      const lines = [`${s.tl}${s.h}${s.h}〔 ${category.emoji} *${categoryTitle(category)}* 〕${s.h}${s.h}${s.tr}`];
+      for (const plugin of plugins) {
+        const commands = (plugin.commands || []).filter(Boolean);
+        lines.push(` ${s.v} *${cleanLabel(plugin.name)}*`);
+        if (commands.length) lines.push(` ${s.v} Command: ${commands.map(item => prefix + item).join(' | ')}`);
+        if (plugin.description) lines.push(` ${s.v} Fungsi: ${cleanLabel(plugin.description)}`);
+        if (plugin.usage) lines.push(` ${s.v} Pakai: ${cleanLabel(plugin.usage)}`);
+      }
+      if (!plugins.length) lines.push(` ${s.v} Belum ada plugin aktif di kategori ini.`);
+      lines.push(`${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}`);
+      return lines.join('\n');
+    }
+    if (!category.commands.length) return renderEmptyCategory({ category: category.slug, symbolSetIndex: 0 });
+    return renderCategoryDetailText({ category, prefix, symbolSetIndex: 0 });
+  }
+
+  async function sendInteractiveList(ctx, { text, buttonText, sectionTitle, rows, fallback }) {
+    if (typeof ctx.sendMessage !== 'function' || !rows.length || rows.length > 10) {
+      await ctx.reply(fallback);
+      return false;
+    }
+    try {
+      await ctx.sendMessage(ctx.chat, {
+        text,
+        footer: getBotName(),
+        buttons: [{
+          text: buttonText,
+          sections: [{ title: sectionTitle, rows }]
+        }]
+      });
+      return true;
+    } catch {
+      await ctx.reply(fallback);
+      return false;
+    }
+  }
+
+  async function sendInteractiveMainMenu(ctx) {
+    const categories = getCategories(ctx);
+    const prefix = getPrefix(ctx);
+    const rows = categories.map(category => ({
+      title: cleanLabel(category.label, 'Kategori').slice(0, 24),
+      description: cleanLabel(category.plugins.length + ' plugin / ' + category.plugins.reduce((total, plugin) => total + Math.max(1, (plugin.commands || []).length), 0) + ' command', 'Buka kategori'),
+      id: prefix + 'menucat ' + category.slug
+    }));
+    const now = clock();
+    const uptime = formatUptime((now.getTime() - startedAt) / 1000);
+    const featureCount = countCommands(categories);
+    const system = getSystemInfo(now, config.timezone, uptime, featureCount);
+    const text = [
+      '┌─ [ 👤 USER INFO]',
+      '│ ◈ Nama: ' + cleanLabel(ctx.pushname, 'Pengguna'),
+      '│ ◈ Status: ' + (ctx.isOwner ? 'OWNER' : ctx.isGroupAdmin ? 'GROUP ADMIN' : 'MEMBER'),
+      '│ ◈ Mode: ' + (config.publicMode ? 'PUBLIC' : 'SELF'),
+      '│ ◈ Prefix: ' + prefix,
+      '│ ◈ Versi: v' + cleanLabel(version),
+      '└──────────────',
+      '',
+      '┌─ [ SYSTEM INFO]',
+      '│ ◈ WIB: ' + system.wib,
+      '│ ◈ WITA: ' + system.wita,
+      '│ ◈ WIT: ' + system.wit,
+      '│ ◈ Tanggal: ' + system.date,
+      '│ ◈ Uptime: ' + system.uptime,
+      '│ ◈ OS: ' + system.os,
+      '│ ◈ RAM: ' + system.ram,
+      '│ ◈ Fitur: ' + system.featureCount + ' Command',
+      '└──────────────',
+      '',
+      '',
+      getBotName() + ' SYSTEM DASHBOARD',
+      'Pilih kategori melalui daftar interaktif di bawah.'
+    ].join('\n');
+    return sendInteractiveList(ctx, {
+      text,
+      buttonText: 'Pilih kategori',
+      sectionTitle: 'Kategori fitur',
+      rows,
+      fallback: renderMenu(ctx)
+    });
+  }
+
+  async function sendInteractiveCategoryMenu(ctx) {
+    const prefix = getPrefix(ctx);
+    const categories = getCategories(ctx);
+    const requested = normalizeCategory((ctx.args || [])[0]);
+    if (!requested) {
+      const rows = categories.map(category => ({
+        title: cleanLabel(category.label, 'Kategori').slice(0, 24),
+        description: cleanLabel(category.plugins.length + ' fitur tersedia', 'Buka kategori', 72),
+        id: prefix + 'menucat ' + category.slug
+      }));
+      return sendInteractiveList(ctx, {
+        text: '┌─ CATEGORY DIRECTORY\n├─ SELECT CATEGORY\nPilih kategori yang ingin dibuka.',
+        buttonText: 'Pilih kategori',
+        sectionTitle: 'Kategori',
+        rows,
+        fallback: renderCategory(ctx)
+      });
+    }
+    const category = categories.find(item => item.slug === requested);
+    if (!category) {
+      await ctx.reply(renderCategory(ctx));
+      return false;
+    }
+    const plugins = [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+    const rows = plugins.map(plugin => ({
+      title: cleanLabel(plugin.name, 'Fitur').slice(0, 24),
+      id: prefix + ((plugin.commands || [])[0] || plugin.name)
+    }));
+    return sendInteractiveList(ctx, {
+      text: '┌─ ' + categoryTitle(category) + '\n├─ FEATURE DIRECTORY\nPilih fitur untuk menjalankannya.',
+      buttonText: 'Pilih fitur',
+      sectionTitle: cleanLabel(category.label, 'Fitur'),
+      rows,
+      fallback: renderCategory(ctx)
+    });
+  }
+
+  function renderAllMenu(ctx) {
+    const categories = getCategories(ctx);
+    const prefix = getPrefix(ctx);
+    const { role, emoji } = getRole(ctx);
+    const now = clock();
+    const totalFeatures = countCommands(categories);
+    const output = renderAllMenuText({
+      botName: getBotName(),
+      ownerName: getOwnerName(),
+      pushname: cleanLabel(ctx.pushname, 'Pengguna'),
+      role, roleEmoji: emoji,
+      greeting: getTimeGreeting(hourAt(config.timezone, now)),
+      totalFeatures,
+      categories,
+      prefix,
+      symbolSetIndex: 0
+    });
+    if (output.length <= 1800) return output;
+    const READ_MORE_THRESHOLD = 1800;
+    const READ_MORE_MARKER = '\u200e'.repeat(4001);
+    let splitAt = output.indexOf('\n\n', READ_MORE_THRESHOLD);
+    let separatorLength = 2;
+    if (splitAt < 0) {
+      splitAt = output.indexOf('\n', READ_MORE_THRESHOLD);
+      separatorLength = 1;
+    }
+    if (splitAt < 0) return output;
+    return output.slice(0, splitAt) + '\n' + READ_MORE_MARKER + '\n' + output.slice(splitAt + separatorLength);
+  }
+
+  async function maybePlayMenuAudio(ctx, deliveredViaSend, audioBuffer) {
+    if (!deliveredViaSend || !preferences.audioMenu || !audioBuffer) return;
+    if (typeof ctx.sendMessage !== 'function') return;
+    try {
+      await ctx.sendMessage(ctx.chat, { audio: audioBuffer, mimetype: 'audio/mpeg' });
+    } catch {
+      // Audio menu bersifat kosmetik; kegagalan tidak boleh menggagalkan menu.
+    }
+  }
+
+  async function deliverMenu(ctx) {
+    const text = renderMenu(ctx);
+    const variant = preferences.menuTheme;
+    const { imageBuffer, thumbBuffer, audioBuffer, videoBuffer } = loadMenuAssets();
+    const contextInfo = menuContextInfo(ctx, {
+      thumbBuffer, title: getBotName(), body: 'BOT WHATSAPP MULTI DEVICE'
+    });
+    const canSend = typeof ctx.sendMessage === 'function';
+    let deliveredViaSend = false;
+    if (variant === 'v5') {
+      deliveredViaSend = await sendInteractiveMainMenu(ctx);
+    } else if (!canSend) {
+      await ctx.reply(text);
+    } else if (variant === 'v1') {
+      if (imageBuffer) {
+        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text });
+        deliveredViaSend = true;
+      } else await ctx.reply(text);
+    } else if (variant === 'v3') {
+      if (imageBuffer) {
+        await ctx.sendMessage(ctx.chat, {
+          document: imageBuffer,
+          mimetype: 'image/png',
+          fileName: 'ɴᴏ ᴘᴀɪɴ ɴᴏ ɢᴀɪɴ',
+          caption: text,
+          jpegThumbnail: thumbBuffer,
+          contextInfo: menuContextInfo(ctx, { thumbBuffer, title: getBotName(), body: 'BOT WHATSAPP MULTI DEVICE', renderLargerThumbnail: true })
+        });
+        deliveredViaSend = true;
+      } else await ctx.reply(text);
+    } else if (variant === 'v4') {
+      if (videoBuffer) {
+        await ctx.sendMessage(ctx.chat, { video: videoBuffer, caption: text, gifPlayback: true, contextInfo });
+        deliveredViaSend = true;
+      } else if (imageBuffer) {
+        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+        deliveredViaSend = true;
+      } else await ctx.reply(text);
+    } else {
+      // v2 Standard (default): gambar + contextInfo lengkap.
+      if (imageBuffer) {
+        await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+        deliveredViaSend = true;
+      } else {
+        await ctx.sendMessage(ctx.chat, { text, contextInfo });
+        deliveredViaSend = true;
+      }
+    }
+    await maybePlayMenuAudio(ctx, deliveredViaSend, audioBuffer);
+  }
+
+  async function deliverCategory(ctx) {
+    const text = renderCategory(ctx);
+    const variant = preferences.categoryTheme;
+    const { imageBuffer, thumbBuffer } = loadMenuAssets();
+    const contextInfo = menuContextInfo(ctx, { thumbBuffer, title: 'Kategori Menu', body: getBotName() });
+    const canSend = typeof ctx.sendMessage === 'function';
+    if (variant === 'v4') {
+      await sendInteractiveCategoryMenu(ctx);
+    } else if (variant === 'v1' || !canSend) {
+      await ctx.reply(text);
+    } else if (variant === 'v3') {
+      if (imageBuffer) await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+      else await ctx.reply(text);
+    } else {
+      // v2 (default): teks + contextInfo.
+      await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    }
+  }
+
+  async function sendAllMenu(ctx) {
+    const text = renderAllMenu(ctx);
+    const variant = preferences.allmenuVariant;
+    const { imageBuffer, thumbBuffer, allmenuThumbBuffer } = loadMenuAssets();
+    const thumb = thumbBuffer || allmenuThumbBuffer;
+    const contextInfo = menuContextInfo(ctx, {
+      thumbBuffer: thumb, title: getBotName(),
+      body: 'Owner: ' + getOwnerName(), renderLargerThumbnail: true
+    });
+    const canSend = typeof ctx.sendMessage === 'function';
+    if (variant === 'v4') {
+      const categories = getCategories(ctx);
+      const prefix = getPrefix(ctx);
+      const rows = categories.map(category => ({
+        title: `${category.emoji} ${String(category.label || category.slug).toUpperCase()}`,
+        description: `${category.commands.length} commands`,
+        id: `${prefix}menucat ${category.slug}`
+      }));
+      await sendInteractiveList(ctx, {
+        text, buttonText: '◈ ᴘɪʟɪʜ ᴋᴀᴛᴇɢᴏʀɪ', sectionTitle: '❰ DAFTAR KATEGORI ❱',
+        rows, fallback: text
+      });
+    } else if (variant === 'v1' || !canSend) {
+      await ctx.reply(text);
+    } else if (variant === 'v3') {
+      if (imageBuffer) {
+        await ctx.sendMessage(ctx.chat, {
+          document: imageBuffer,
+          mimetype: 'application/pdf',
+          fileName: `${toSmallCaps(getBotName())} — allmenu`,
+          caption: text,
+          jpegThumbnail: thumb,
+          contextInfo
+        });
+      } else await ctx.reply(text);
+    } else if (variant === 'v5') {
+      await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    } else {
+      // v2 (default): gambar + contextInfo lengkap.
+      if (imageBuffer) await ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo });
+      else await ctx.sendMessage(ctx.chat, { text, contextInfo });
+    }
+  }
+
+  // Alias command menu ala ShooNhee-md. Alias-alias ini TIDAK didaftarkan
+  // di plugin (basebot mewajibkan satu command per plugin), melainkan
+  // ditangani di sini lewat canHandle — dispatcher memeriksa menu service
+  // sebelum lookup plugin, jadi .menucat/.mc/.m/.am/dll tetap jalan.
+  const MENU_COMMANDS = ['menu', 'help', 'bantuan', 'commands', 'm'];
+  const CATMENU_COMMANDS = ['catmenu', 'menucat', 'mc', 'cat', 'category'];
+  const ALLMENU_COMMANDS = ['allmenu', 'fullmenu', 'am', 'allcommand', 'semua'];
+
+  return Object.freeze({
+    canHandle(command) {
+      if (registry.getByCommand?.(command)) return false;
+      if (MENU_COMMANDS.includes(command)) return true;
+      if (CATMENU_COMMANDS.includes(command)) return true;
+      if (ALLMENU_COMMANDS.includes(command)) return true;
+      return registry.list({ includeDisabled: true }).some(plugin => normalizeCategory(plugin.category) === command);
+    },
+    async execute(ctx) {
+      const categoryAlias = ![...MENU_COMMANDS, ...CATMENU_COMMANDS, ...ALLMENU_COMMANDS].includes(ctx.command);
+      if (categoryAlias) {
+        await ctx.reply(renderCategory(ctx, { detailed: true, categoryAlias: true }));
+      } else if (CATMENU_COMMANDS.includes(ctx.command)) {
+        await deliverCategory(ctx);
+      } else if (ALLMENU_COMMANDS.includes(ctx.command)) {
+        await sendAllMenu(ctx);
+      } else if (['help', 'bantuan', 'commands', 'm'].includes(ctx.command) && (ctx.args || []).length) {
+        await ctx.reply(renderPluginHelp(ctx, ctx.args[0]) || 'Fitur tidak ditemukan atau tidak tersedia untuk akun ini.');
+      } else {
+        await deliverMenu(ctx);
+      }
+      return { handled: true, command: ctx.command };
+    },
+    renderMenu, renderCategory, renderAllMenu, renderPluginHelp,
+    getCategories, getNextTheme, setTheme, setAudioMenu, sendAllMenu,
+    deliverMenu, deliverCategory,
+    themes: MENU_THEMES, themeVersions, preferences
+  });
+}
+
+module.exports = {
+  createMenuService, normalizeCategory, formatUptime,
+  MENU_THEMES, MENU_VARIANTS, CATEGORY_VARIANTS, ALLMENU_VARIANTS,
+  themeVersions, CATEGORY_LAYOUTS
 };
-const lead = [];
-if (theme === 'showcase') lead.push('Pilih kategori untuk melihat daftar fitur');
-if (theme === 'editorial') lead.push('A guide to the available feature collections');
-if (theme === 'premium') lead.push('CHOOSE YOUR WORKSPACE');
-const rows = categories.map((category, index) => categoryRow(theme, category, index, commandPrefix));
-const lines = [];
-if (!rows.length) lines.push('Belum ada kategori aktif.');
-for (const row of rows) {
-lines.push(row.main);
-lines.push(row.sub);
-}
-return assembleMenu(frame, {
-title: titles[theme],
-lead,
-sections: [{ name: 'CATEGORY', lines}],
-footer: ['Gunakan *' + commandPrefix + 'catmenu <kategori>* untuk membuka kategori.']
-});
-}
-const category = categories.find(item => item.slug === requested);
-if (!category) {
-const available = categories.map(item => item.slug).join(', ') || 'belum ada';
-if (theme === 'premium') {
-return ['╭━━━━━━━━〔 CATEGORY NOT FOUND 〕', '│ Kategori *' + requested + '* tidak ditemukan.', '│ Tersedia: ' + available, '╰━━━━━━━━━━━━━━━━━━━━━━━━', 'Ketik *' + commandPrefix + 'menu* untuk kembali.'].join('\n');
-}
-if (theme === 'terminal') {
-return ['╔══ CATEGORY NOT FOUND ═════════════', '║ Kategori *' + requested + '* tidak ditemukan.', '║ Tersedia: ' + available, '╚════════════════════════════════════', 'Ketik *' + commandPrefix + 'menu* untuk kembali.'].join('\n');
-}
-if (theme === 'editorial') {
-return ['CATEGORY NOT FOUND', 'Kategori *' + requested + '* tidak ditemukan.', 'Tersedia: ' + available, '────────────────────────────────────────', 'Ketik *' + commandPrefix + 'menu* untuk kembali.'].join('\n');
-}
-return ['╭─〔 CATEGORY NOT FOUND 〕', '│ Kategori *' + requested + '* tidak ditemukan.', '│ Tersedia: ' + available, '╰────────────────────────', 'Ketik *' + commandPrefix + 'menu* untuk kembali.'].join('\n');
-}
-const selectedCommand = String((ctx.args || [])[1] || '').trim().toLowerCase();
-if (selectedCommand) {
-const selectedPlugin = category.plugins.find(plugin => (plugin.commands || []).includes(selectedCommand) || plugin.name === selectedCommand);
-if (!selectedPlugin) return 'Fitur *' + selectedCommand + '* tidak ditemukan di kategori *' + category.slug + '*.';
-return renderPluginHelp(ctx, (selectedPlugin.commands || [])[0]) || 'Panduan fitur tidak tersedia.';
-}
-const plugins = [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-const commandCount = plugins.reduce((total, plugin) => total + Math.max(1, (plugin.commands || []).length), 0);
-const heading = categoryTitle(category);
-const profileLines = {
-showcase: ['Kategori: ' + cleanLabel(category.label), 'Plugin: ' + plugins.length, 'Perintah: ' + commandCount],
-terminal: ['PLUGIN: ' + plugins.length, 'PERINTAH: ' + commandCount],
-minimal: ['Kategori: ' + cleanLabel(category.label), 'Plugin: ' + plugins.length, 'Perintah: ' + commandCount],
-premium: ['PLUGINS ' + plugins.length, 'PERINTAH ' + commandCount],
-editorial: ['PLUGINS ' + plugins.length, 'PERINTAH ' + commandCount]
-}[theme];
-const pluginLines = [];
-for (const [index, plugin] of plugins.entries()) {
-pluginLines.push(categoryPluginLine(theme, plugin, index));
-if (detailed) {
-const commands = (plugin.commands || []).filter(Boolean);
-if (commands.length) pluginLines.push(' Command: ' + commands.map(item => commandPrefix + item).join(' | '));
-if (plugin.description) pluginLines.push(' Fungsi: ' + cleanLabel(plugin.description));
-if (plugin.usage) pluginLines.push(' Pakai: ' + cleanLabel(plugin.usage));
-}
-}
-if (!plugins.length) pluginLines.push('Belum ada plugin aktif di kategori ini.');
-const listSection = {
-showcase: 'PLUGIN DIRECTORY',
-terminal: 'AVAILABLE MODULES',
-minimal: 'PLUGIN DIRECTORY',
-premium: 'FEATURE COLLECTION',
-editorial: 'FEATURE NOTES'
-}[theme];
-const lead = [];
-if (theme === 'editorial') lead.push('A categorized list of available plugins');
-if (theme === 'premium') lead.push('✦ FEATURE COLLECTION ✦');
-return assembleMenu(frame, {
-title: heading,
-lead,
-sections: [
-{ name: 'CATEGORY PROFILE', lines: profileLines},
-{ name: listSection, lines: pluginLines}
-],
-footer: [detailed? 'Ketik *' + commandPrefix + 'menu* untuk kembali.': 'Ketik *' + commandPrefix + category.slug + '* untuk panduan lengkap.']
-});
-}
-
-async function sendInteractiveList(ctx, { text, buttonText, sectionTitle, rows, fallback}) {
-if (typeof ctx.sendMessage!== 'function' ||!rows.length || rows.length > 10) {
-await ctx.reply(fallback);
-return false;
-}
-try {
-await ctx.sendMessage(ctx.chat, {
-text,
-footer: 'MUSE-MD',
-buttons: [{
-text: buttonText,
-sections: [{ title: sectionTitle, rows}]
-}]
-});
-return true;
-} catch {
-await ctx.reply(fallback);
-return false;
-}
-}
-
-async function sendInteractiveMainMenu(ctx) {
-const categories = getCategories(ctx);
-const prefix = typeof ctx.prefix === 'string'? ctx.prefix: Array.isArray(config.prefix)? (config.prefix[0] || '.'): String(config.prefix || '.');
-const rows = categories.map(category => ({
-title: cleanLabel(category.label, 'Kategori').slice(0, 24),
-description: cleanLabel(category.plugins.length + ' plugin / ' + category.plugins.reduce((total, plugin) => total + Math.max(1, (plugin.commands || []).length), 0) + ' command', 'Buka kategori'),
-id: prefix + 'catmenu ' + category.slug
-}));
-const now = clock();
-const uptime = formatUptime((now.getTime() - startedAt) / 1000);
-const featureCount = countCommands(categories);
-const system = getSystemInfo(now, config.timezone, uptime, featureCount);
-const text = [
-'┌─ [ 👤 USER INFO]',
-'│ ◈ Nama: ' + cleanLabel(ctx.pushname, 'Pengguna'),
-'│ ◈ Status: ' + (ctx.isOwner? 'OWNER': ctx.isGroupAdmin? 'GROUP ADMIN': 'MEMBER'),
-'│ ◈ Mode: ' + (config.publicMode? 'PUBLIC': 'SELF'),
-'│ ◈ Prefix: ' + prefix,
-'│ ◈ Versi: v' + cleanLabel(version),
-'└──────────────',
-'',
-'┌─ [ SYSTEM INFO]',
-'│ ◈ WIB: ' + system.wib,
-'│ ◈ WITA: ' + system.wita,
-'│ ◈ WIT: ' + system.wit,
-'│ ◈ Tanggal: ' + system.date,
-'│ ◈ Uptime: ' + system.uptime,
-'│ ◈ OS: ' + system.os,
-'│ ◈ RAM: ' + system.ram,
-'│ ◈ Fitur: ' + system.featureCount + ' Command',
-'└──────────────',
-'',
-'',
-'MUSE-MD SYSTEM DASHBOARD',
-'Pilih kategori melalui daftar interaktif di bawah.'
-].join('\n');
-return sendInteractiveList(ctx, {
-text,
-buttonText: 'Pilih kategori',
-sectionTitle: 'Kategori fitur',
-rows,
-fallback: renderMenu(ctx)
-});
-}
-
-async function sendInteractiveCategoryMenu(ctx) {
-const prefix = typeof ctx.prefix === 'string'? ctx.prefix: Array.isArray(config.prefix)? (config.prefix[0] || '.'): String(config.prefix || '.');
-const categories = getCategories(ctx);
-const requested = normalizeCategory((ctx.args || [])[0]);
-if (!requested) {
-const rows = categories.map(category => ({
-title: cleanLabel(category.label, 'Kategori').slice(0, 24),
-description: cleanLabel(category.plugins.length + ' fitur tersedia', 'Buka kategori', 72),
-id: prefix + 'catmenu ' + category.slug
-}));
-return sendInteractiveList(ctx, {
-text: '┌─ CATEGORY DIRECTORY\n├─ SELECT CATEGORY\nPilih kategori yang ingin dibuka.',
-buttonText: 'Pilih kategori',
-sectionTitle: 'Kategori',
-rows,
-fallback: renderCategory(ctx)
-});
-}
-
-const category = categories.find(item => item.slug === requested);
-if (!category) {
-await ctx.reply(renderCategory(ctx));
-return false;
-}
-const plugins = [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-const rows = plugins.map(plugin => ({
-title: cleanLabel(plugin.name, 'Fitur').slice(0, 24),
-id: prefix + ((plugin.commands || [])[0] || plugin.name)
-}));
-return sendInteractiveList(ctx, {
-text: '┌─ ' + categoryTitle(category) + '\n├─ FEATURE DIRECTORY\nPilih fitur untuk menjalankannya.',
-buttonText: 'Pilih fitur',
-sectionTitle: cleanLabel(category.label, 'Fitur'),
-rows,
-fallback: renderCategory(ctx)
-});
-}
-
-function renderAllMenu(ctx) {
-const categories = getCategories(ctx);
-const prefix = typeof ctx.prefix === 'string' && ctx.prefix
-? ctx.prefix
-: (Array.isArray(config.prefix)? config.prefix[0]: config.prefix) || '.';
-const theme = preferences.categoryTheme;
-
-const sections = categories.map(category => {
-const commands = [...category.plugins]
-.sort((a, b) => a.name.localeCompare(b.name, 'id'))
-.flatMap(plugin => {
-const available = (plugin.commands || []).filter(Boolean);
-return available.length? available: [plugin.name];
-});
-const uniqueCommands = [...new Set(commands)];
-const header = cleanLabel(category.label).toLocaleUpperCase('id-ID') + ' · ' + uniqueCommands.length;
-if (theme === 'terminal') {
-return ['┌─〔 ' + header + ' 〕',...uniqueCommands.map(command => '┃ ' + prefix + command), '└' + '─'.repeat(24)].join('\n');
-}
-if (theme === 'minimal' || theme === 'editorial') {
-return [header,...uniqueCommands.map(command => ' ' + prefix + command), '─'.repeat(24)].join('\n');
-}
-if (theme === 'premium') {
-return ['╔═〔 ' + header + ' 〕',...uniqueCommands.map(command => '║ ' + prefix + command), '╚' + '═'.repeat(24)].join('\n');
-}
-return ['╭─〔 ' + header + ' 〕',...uniqueCommands.map(command => '│ ' + prefix + command), '╰' + '─'.repeat(24)].join('\n');
-});
-
-if (!sections.length) return 'Tidak ada command yang tersedia.';
-const output = sections.join('\n\n');
-const READ_MORE_THRESHOLD = 1800;
-const READ_MORE_MARKER = '\u200e'.repeat(4001);
-if (output.length <= READ_MORE_THRESHOLD) return output;
-
-// Prefer splitting between categories; if there is only one long category,
-// split after a complete command line instead of cutting through a command.
-let splitAt = output.indexOf('\n\n', READ_MORE_THRESHOLD);
-let separatorLength = 2;
-if (splitAt < 0) {
-splitAt = output.indexOf('\n', READ_MORE_THRESHOLD);
-separatorLength = 1;
-}
-if (splitAt < 0) return output;
-return output.slice(0, splitAt) + '\n' + READ_MORE_MARKER + '\n' + output.slice(splitAt + separatorLength);
-}
-
-return Object.freeze({
-canHandle(command) {
-if (registry.getByCommand?.(command)) return false;
-if (['menu', 'help', 'catmenu'].includes(command)) return true;
-if (registry.getByCommand?.(command)) return false;
-return registry.list({ includeDisabled: true}).some(plugin => normalizeCategory(plugin.category) === command);
-},
-async execute(ctx) {
-const categoryAlias = !['menu', 'help', 'catmenu'].includes(ctx.command);
-if (categoryAlias) {
-await ctx.reply(renderCategory(ctx, { detailed: true, categoryAlias: true}));
-} else {
-const output = ctx.command === 'catmenu'
-? renderCategory(ctx, { detailed: false})
-: ctx.command === 'help' && (ctx.args || []).length
-? (renderPluginHelp(ctx, ctx.args[0]) || 'Fitur tidak ditemukan atau tidak tersedia untuk akun ini.')
-: renderMenu(ctx);
-await ctx.reply(output);
-}
-return { handled: true, command: ctx.command};
-},
-renderMenu, renderCategory, renderAllMenu, renderPluginHelp, getCategories, getNextTheme, setTheme, themes: MENU_THEMES, themeVersions: MENU_THEME_VERSIONS, preferences
-});
-}
-
-module.exports = { createMenuService, normalizeCategory, formatUptime, MENU_THEMES, CATEGORY_LAYOUTS};

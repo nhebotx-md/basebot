@@ -4,7 +4,7 @@ module.exports = {
   name: 'setmenu',
   commands: ['setmenu'],
   category: 'owner',
-  description: 'Mengubah tema tampilan menu utama MUSE-MD.',
+  description: 'Mengatur variant tampilan menu (gaya ShooNhee).',
   usage: '.setmenu v1|v2|v3|v4|v5',
   permissions: { ownerOnly: true },
   async execute(ctx) {

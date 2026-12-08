@@ -41,7 +41,7 @@ function createFixture() {
     }
   };
   const database = {
-    read() { return { menuPreferences: { menuTheme: 'showcase', categoryTheme: 'terminal' } }; }
+    read() { return { menuPreferences: { menuTheme: 'v2', categoryTheme: 'v2' } }; }
   };
   const service = createMenuService({
     registry,
@@ -65,30 +65,31 @@ function createFixture() {
   return { service, ctx };
 }
 
-test('category directory shows plugin names without command aliases or descriptions', () => {
+// Gaya ShooNhee-md: .catmenu <kategori> menampilkan daftar command
+// (bukan nama plugin) di dalam satu kotak kategori.
+test('category directory lists commands in ShooNhee style', () => {
   const { service, ctx } = createFixture();
   ctx.args = ['image'];
   const output = service.renderCategory(ctx);
 
-  assert.match(output, /image-tobotak/);
-  assert.doesNotMatch(output, /Mengubah foto menjadi berbagai gaya visual/);
-  for (const command of commands) assert.ok(!output.includes('.' + command), 'unexpected command in compact directory: ' + command);
-  assert.doesNotMatch(output, /Fungsi\s*:|Pakai\s*:|Command:|COMMANDS?\s*:|<command>/i);
-  assert.match(output, /PLUGIN\s*:\s*10/);
-  assert.doesNotMatch(output, /COMMANDS?\s*:/i);
+  assert.match(output, /IMAGE/);
+  for (const command of commands) assert.ok(output.includes('.' + command), 'missing command in category directory: ' + command);
+  assert.doesNotMatch(output, /image-tobotak|Mengubah foto menjadi berbagai gaya visual/);
+  assert.doesNotMatch(output, /Fungsi\s*:|Pakai\s*:|Command:/);
+  assert.match(output, /Total: `10` commands/);
 });
 
 test('main menu shows plugin and command counts for new categories', () => {
   const { service, ctx } = createFixture();
   const output = service.renderMenu(ctx);
 
-  assert.match(output, /catmenu image/);
-  assert.match(output, /10 plugin \/ 10 command/);
-  assert.match(output, /catmenu sticker/);
-  assert.match(output, /catmenu downloader/);
+  assert.match(output, /ᴍᴇɴᴜᴄᴀᴛ ɪᴍᴀɢᴇ/);
+  assert.match(output, /12 Commands/);
+  assert.match(output, /ᴍᴇɴᴜᴄᴀᴛ sᴛɪᴄᴋᴇʀ/);
+  assert.match(output, /ᴍᴇɴᴜᴄᴀᴛ ᴅᴏᴡɴʟᴏᴀᴅᴇʀ/);
 });
 
-test('category directory stays textual and lists each plugin once without command aliases', async () => {
+test('category directory stays textual and lists each command once', async () => {
   const { service, ctx } = createFixture();
   const replies = [];
   ctx.command = 'catmenu';
@@ -98,6 +99,6 @@ test('category directory stays textual and lists each plugin once without comman
   await service.execute(ctx);
 
   assert.equal(replies.length, 1);
-  assert.match(replies[0], /image-tobotak/);
-  assert.doesNotMatch(replies[0], /\\.tobotak|Mengubah foto menjadi berbagai gaya visual|COMMANDS?\s*:/i);
+  assert.match(replies[0], /\.tobotak/);
+  assert.doesNotMatch(replies[0], /image-tobotak|Mengubah foto menjadi berbagai gaya visual/);
 });

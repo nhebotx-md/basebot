@@ -4,8 +4,8 @@ module.exports = {
   name: 'setcatmenu',
   commands: ['setcatmenu'],
   category: 'owner',
-  description: 'Mengubah tema tampilan category menu MUSE-MD.',
-  usage: '.setcatmenu v1|v2|v3|v4|v5',
+  description: 'Mengatur variant tampilan menucat (gaya ShooNhee).',
+  usage: '.setcatmenu v1|v2|v3|v4',
   permissions: { ownerOnly: true },
   async execute(ctx) {
     const service = ctx.registry?.menuService;

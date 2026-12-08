@@ -31,13 +31,15 @@ function fixture() {
   });
   registry.menuService = service;
   const replies = [];
+  const sends = [];
   const ctx = {
     command: 'allmenu', args: [], prefix: '.', pushname: 'Tester',
     isOwner: false, isGroupAdmin: false, isGroup: false, isPrivate: true,
     userRole: 'user', registry,
-    reply: async value => replies.push(value)
+    reply: async value => replies.push(value),
+    sendMessage: async (...args) => sends.push(args)
   };
-  return { registry, service, ctx, replies };
+  return { registry, service, ctx, replies, sends };
 }
 
 test('menu commands are routed to their plugin wrappers when registered', () => {
@@ -46,6 +48,11 @@ test('menu commands are routed to their plugin wrappers when registered', () => 
   assert.equal(service.canHandle('catmenu'), false);
   assert.equal(service.canHandle('allmenu'), false);
   assert.equal(service.canHandle('help'), true);
+  // Alias ShooNhee-md (menucat, am, ...) ditangani menu service karena
+  // tidak terdaftar sebagai command plugin (satu command per plugin).
+  assert.equal(service.canHandle('menucat'), true);
+  assert.equal(service.canHandle('am'), true);
+  assert.equal(service.canHandle('m'), true);
 });
 
 test('allmenu only renders accessible commands grouped by category', () => {
@@ -54,35 +61,44 @@ test('allmenu only renders accessible commands grouped by category', () => {
   assert.match(output, /TOOLS/);
   assert.match(output, /\.sample/);
   assert.match(output, /\.sample2/);
-  assert.doesNotMatch(output, /MUSE-MD · COMPLETE DIRECTORY|sample-tool|Contoh fitur|Pakai\s*:|COMMANDS|TOTAL|UPTIME|VERSI/);
+  assert.match(output, /Total Fitur/);
+  assert.match(output, /KETERANGAN/);
+  assert.match(output, /Ⓞ = Owner Only/);
   assert.doesNotMatch(output, /muse-menu|muse-catmenu|muse-allmenu/);
+  assert.doesNotMatch(output, /sample-tool|Contoh fitur|Pakai\s*:|Fungsi\s*:/);
 });
 
 test('menu command plugins delegate to the shared menu service', async () => {
   const { ctx, replies, service } = fixture();
   const menu = require('../../plugins/main/menu');
   const catmenu = require('../../plugins/main/catmenu');
+  const allmenu = require('../../plugins/main/allmenu');
   assert.equal(menu.commands[0], 'menu');
   assert.equal(catmenu.commands[0], 'catmenu');
+  assert.equal(allmenu.commands[0], 'allmenu');
+  ctx.sendMessage = undefined;
   ctx.command = 'menu';
   await menu.execute(ctx);
   assert.equal(replies.length, 1);
-  assert.match(replies[0], /FEATURE MENU|FEATURE COLLECTION/);
+  assert.match(replies[0], /ʙᴏᴛ ɪɴꜰᴏ/);
+  assert.match(replies[0], /ᴅᴀꜰᴛᴀʀ ᴍᴇɴᴜ/);
   ctx.command = 'catmenu';
   ctx.args = ['tools'];
   await catmenu.execute(ctx);
   assert.equal(replies.length, 2);
-  assert.match(replies[1], /TOOLS DIRECTORY/);
+  assert.match(replies[1], /TOOLS/);
+  assert.match(replies[1], /\.sample/);
 });
 
-test('allmenu plugin sends one compact category directory message', async () => {
+test('allmenu plugin renders the full ShooNhee directory as one message', async () => {
   const { ctx, replies } = fixture();
+  ctx.sendMessage = undefined;
   const allmenu = require('../../plugins/main/allmenu');
   await allmenu.execute(ctx);
   assert.equal(replies.length, 1);
   assert.match(replies[0], /TOOLS/);
   assert.match(replies[0], /\.sample/);
-  assert.doesNotMatch(replies[0], /Contoh fitur|Pakai\s*:|TOTAL|UPTIME|VERSI/);
+  assert.doesNotMatch(replies[0], /Contoh fitur|Pakai\s*:|sample-tool/);
 });
 
 // WhatsApp read-more keeps the full directory in one message instead of spamming multiple replies.
@@ -105,46 +121,46 @@ test('allmenu inserts WhatsApp read-more marker when the directory is long', () 
   assert.match(output, /\.longcommand179/);
 });
 
-test('menu V1-V5 render five distinct layouts', () => {
+test('menu variants v1-v5 persist independently and share the ShooNhee text', async () => {
   const { service, ctx } = fixture();
-  const themes = ['showcase', 'terminal', 'minimal', 'premium', 'editorial'];
-  const outputs = themes.map(theme => service.renderMenu(ctx, theme));
-  assert.equal(new Set(outputs).size, 5);
-  assert.match(outputs[0], /FEATURE MENU/);
-  assert.match(outputs[1], /TERMINAL/);
-  assert.match(outputs[2], /MUSE-MD  \/  MENU/);
-  assert.match(outputs[3], /FEATURE LOUNGE/);
-  assert.match(outputs[4], /FIELD GUIDE/);
+  ctx.isOwner = true;
+  const texts = [];
+  for (const variant of ['v1', 'v2', 'v3', 'v4', 'v5']) {
+    ctx.args = [variant];
+    await service.setTheme(ctx, 'menu');
+    assert.equal(service.preferences.menuTheme, variant);
+    texts.push(service.renderMenu(ctx));
+  }
+  assert.equal(new Set(texts).size, 1);
+  assert.match(texts[0], /ʙᴏᴛ ɪɴꜰᴏ/);
 });
 
-test('setcatmenu V1-V5 render five distinct category layouts', async () => {
+test('setcatmenu v1-v4 persist independently and share the category text', async () => {
   const { service, ctx } = fixture();
   ctx.isOwner = true;
   ctx.command = 'catmenu';
-  ctx.args = ['tools'];
-  const versions = ['v1', 'v2', 'v3', 'v4', 'v5'];
-  const outputs = [];
-  for (const version of versions) {
-    ctx.args = [version];
+  const texts = [];
+  for (const variant of ['v1', 'v2', 'v3', 'v4']) {
+    ctx.args = [variant];
     await service.setTheme(ctx, 'category');
+    assert.equal(service.preferences.categoryTheme, variant);
     ctx.args = ['tools'];
-    outputs.push(service.renderCategory(ctx));
+    texts.push(service.renderCategory(ctx));
   }
-  assert.equal(new Set(outputs).size, 5);
-  assert.match(outputs[0], /TOOLS DIRECTORY/);
-  assert.match(outputs[1], /CATEGORY CONSOLE|AVAILABLE MODULES/);
-  assert.match(outputs[2], /sample/);
-  assert.match(outputs[3], /FEATURE COLLECTION/);
-  assert.match(outputs[4], /FEATURE NOTES/);
+  assert.equal(new Set(texts).size, 1);
+  assert.match(texts[0], /TOOLS/);
 });
 
-test('setmenu and setcatmenu preferences remain independent', async () => {
+test('setmenu, setcatmenu and setallmenu preferences remain independent', async () => {
   const { service, ctx } = fixture();
   ctx.isOwner = true;
   ctx.args = ['v2'];
   await service.setTheme(ctx, 'menu');
-  ctx.args = ['v5'];
+  ctx.args = ['v4'];
   await service.setTheme(ctx, 'category');
-  assert.equal(service.preferences.menuTheme, 'terminal');
-  assert.equal(service.preferences.categoryTheme, 'editorial');
+  ctx.args = ['v5'];
+  await service.setTheme(ctx, 'allmenu');
+  assert.equal(service.preferences.menuTheme, 'v2');
+  assert.equal(service.preferences.categoryTheme, 'v4');
+  assert.equal(service.preferences.allmenuVariant, 'v5');
 });
