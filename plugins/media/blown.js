@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./voicechanger.handler.cjs');
+const handler = require('./handlers/voicechanger.cjs');
 const plugin = {
   ...handler,
   name: 'media-blown',

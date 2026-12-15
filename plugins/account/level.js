@@ -1,7 +1,7 @@
 'use strict';
 
-const { THEMES, TIERS } = require('../../src/core/services/level-card');
-const { sendLevelCard } = require('../../src/core/services/level.service');
+const { THEMES, TIERS } = require('../../src/features/leveling/level-card');
+const { sendLevelCard } = require('../../src/features/leveling/level.service');
 
 module.exports = {
   name: 'account-level',

@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./group-members.handler.cjs');
+const handler = require('./handlers/group-members.cjs');
 const plugin = {
   ...handler,
   name: 'group-anggota',

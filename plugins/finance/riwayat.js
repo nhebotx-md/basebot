@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./transactions.handler.cjs');
+const handler = require('./handlers/transactions.cjs');
 const plugin = {
   ...handler,
   name: 'finance-riwayat',

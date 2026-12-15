@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./actions.handler.cjs');
+const handler = require('./handlers/actions.cjs');
 const plugin = {
   ...handler,
   name: 'message-unpin',

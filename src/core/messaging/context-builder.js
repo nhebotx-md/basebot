@@ -2,12 +2,12 @@
 
 const { parseCommand } = require('./command-parser');
 const { normalizeIdentity } = require('../security/permission-manager');
-const { getIdentityResolver } = require('../services/identity-resolver.service');
-const { createRichMessageService } = require('../services/rich-message.service');
-const { createMessageService } = require('../services/message.service');
-const { createStorageService } = require('../services/storage.service');
-const { createDownloaderService } = require('../services/downloader.service');
-const { downloadBuffer } = require('../services/media.service');
+const { getIdentityResolver } = require('./identity-resolver.service');
+const { createRichMessageService } = require('./rich-message.service');
+const { createMessageService } = require('./message.service');
+const { createStorageService } = require('../database/storage.service');
+const { createDownloaderService } = require('../../features/downloader/downloader.service');
+const { downloadBuffer } = require('./media.service');
 const { fetchPublic, postPublicJson } = require('../security/safe-url');
 
 function isPhoneIdentity(value) {

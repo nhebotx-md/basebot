@@ -1,6 +1,6 @@
 'use strict';
 
-const { getPluginProgress } = require('../../src/core/services/plugin-progress.service');
+const { getPluginProgress } = require('../../src/core/plugins/plugin-progress.service');
 const { assertPublicHttpUrl } = require('../../src/core/security/safe-url');
 module.exports = {
   name: 'igdl', commands: ['igdl'], category: 'downloader',

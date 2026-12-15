@@ -1,8 +1,8 @@
 'use strict';
 
-const { getIdentityResolver } = require('../services/identity-resolver.service');
-const { createMessageService } = require('../services/message.service');
-const { createRichMessageService } = require('../services/rich-message.service');
+const { getIdentityResolver } = require('../messaging/identity-resolver.service');
+const { createMessageService } = require('../messaging/message.service');
+const { createRichMessageService } = require('../messaging/rich-message.service');
 
 const BAILEYS_PLUGIN_EVENTS = Object.freeze([
   'messages.update',

@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./account-tools.handler.cjs');
+const handler = require('./handlers/account-tools.cjs');
 const plugin = {
   ...handler,
   name: 'owner-setthumb',

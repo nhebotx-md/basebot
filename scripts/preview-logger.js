@@ -1,7 +1,7 @@
 'use strict';
 
 // Local demonstration only. Does not open a socket, read credentials or write log files.
-const { createLogger } = require('../src/core/services/logger.service');
+const { createLogger } = require('../src/core/logging/logger.service');
 const { version } = require('../package.json');
 const logger = createLogger({
   format: 'pretty',

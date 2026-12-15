@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./profile.handler.cjs');
+const handler = require('./handlers/profile.cjs');
 const plugin = {
   ...handler,
   name: 'account-profile',

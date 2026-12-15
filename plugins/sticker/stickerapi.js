@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./sticker-api.handler.cjs');
+const handler = require('./handlers/sticker-api.cjs');
 const plugin = {
   ...handler,
   name: 'sticker-stickerapi',

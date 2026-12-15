@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./download-tiktok.handler.cjs');
+const handler = require('./handlers/download-tiktok.cjs');
 const plugin = {
   ...handler,
   name: 'downloader-tt',

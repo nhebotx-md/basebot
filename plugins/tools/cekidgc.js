@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./idgc.handler.cjs');
+const handler = require('./handlers/idgc.cjs');
 const plugin = {
   ...handler,
   name: 'tools-cekidgc',

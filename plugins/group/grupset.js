@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./group-settings.handler.cjs');
+const handler = require('./handlers/group-settings.cjs');
 const plugin = {
   ...handler,
   name: 'group-grupset',

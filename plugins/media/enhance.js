@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./image-enhancer.handler.cjs');
+const handler = require('./handlers/image-enhancer.cjs');
 const plugin = {
   ...handler,
   name: 'media-enhance',

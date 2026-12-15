@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./sticker-watermark.handler.cjs');
+const handler = require('./handlers/sticker-watermark.cjs');
 const plugin = {
   ...handler,
   name: 'sticker-stickerwm',

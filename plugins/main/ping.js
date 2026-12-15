@@ -1,7 +1,7 @@
 'use strict';
 
-const { collectPing, pingCaption } = require('../../src/core/services/ping.service');
-const { renderPingSvg } = require('../../src/core/services/ping-card');
+const { collectPing, pingCaption } = require('../../src/features/ping/ping.service');
+const { renderPingSvg } = require('../../src/features/ping/ping-card');
 
 module.exports = {
   name: 'main-ping',

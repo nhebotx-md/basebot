@@ -1,6 +1,6 @@
 'use strict';
 
-const { configureGreeting, handleParticipants } = require('../../src/core/services/member-greeting');
+const { configureGreeting, handleParticipants } = require('../../src/features/greetings/member-greeting');
 
 module.exports = {
   name: 'group-leave',

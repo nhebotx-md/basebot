@@ -2,7 +2,7 @@
 
 const { normalizeMessage } = require('../messaging/normalize-message');
 const { buildContext } = require('../messaging/context-builder');
-const { sendLevelCard } = require('../services/level.service');
+const { sendLevelCard } = require('../../features/leveling/level.service');
 const { containsExternalLink } = require('./anti-link');
 
 function createMessagesUpsertHandler({ dispatcher, config, registry, logger, userService = registry.userService, groupService = registry.groupService }) {

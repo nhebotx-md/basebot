@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./poll.handler.cjs');
+const handler = require('./handlers/poll.cjs');
 const plugin = {
   ...handler,
   name: 'message-pollhasil',

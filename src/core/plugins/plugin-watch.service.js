@@ -70,7 +70,7 @@ class PluginWatchService {
   onChange(eventType, filename) {
     if (this.closed) return;
     const name = filename == null ? '' : String(filename);
-    if (name.startsWith('.') || (name && path.extname(name).toLowerCase() !== '.js' && eventType !== 'rename')) return;
+    if (name.startsWith('.') || (name && !['.js', '.cjs'].includes(path.extname(name).toLowerCase()) && eventType !== 'rename')) return;
     this.refresh();
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => {

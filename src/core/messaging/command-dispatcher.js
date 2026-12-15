@@ -2,8 +2,8 @@
 
 const { randomBytes } = require('node:crypto');
 const { validatePermission } = require('../security/permission-manager');
-const { createPluginProgress } = require('../services/plugin-progress.service');
-const { JobQueue } = require('../services/job-queue.service');
+const { createPluginProgress } = require('../plugins/plugin-progress.service');
+const { JobQueue } = require('../runtime/job-queue.service');
 
 function editDistance(left, right) {
   const a = String(left || '').toLowerCase();

@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./delsampah.handler.cjs');
+const handler = require('./handlers/delsampah.cjs');
 const plugin = {
   ...handler,
   name: 'owner-dsampah',

@@ -24,6 +24,14 @@ function findPluginFiles(root) {
 
 function loadPlugins({ directory, registry, logger = console, reload = false }) {
   const root = path.resolve(directory);
+  // Muat ulang helper sekali per siklus agar semua alias memakai objek yang sama.
+  if (reload) {
+    for (const file of Object.keys(require.cache)) {
+      if (!file.startsWith(root + path.sep) || !file.endsWith('.cjs')) continue;
+      const parts = path.relative(root, file).split(path.sep);
+      if (!parts.some(part => part.startsWith('.') || IGNORED_DIRS.has(part))) delete require.cache[file];
+    }
+  }
   const loaded = [];
   for (const filePath of findPluginFiles(root)) {
     let stage = 'import';

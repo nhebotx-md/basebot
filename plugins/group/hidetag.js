@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./hidetag.handler.cjs');
+const handler = require('./handlers/hidetag.cjs');
 const plugin = {
   ...handler,
   name: 'group-hidetag',

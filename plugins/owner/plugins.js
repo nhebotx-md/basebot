@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./plugin-manager.handler.cjs');
+const handler = require('./handlers/plugin-manager.cjs');
 const plugin = {
   ...handler,
   name: 'owner-plugins',
