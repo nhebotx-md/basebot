@@ -18,7 +18,9 @@ module.exports = {
   async execute(ctx) {
     const isImage = typeof ctx.mime === 'string' && ctx.mime.startsWith('image/');
     if (!isImage || !ctx.quoted || typeof ctx.quoted.download !== 'function') {
-      await ctx.reply('🖼️ *ɢᴀɴᴛɪ MuseBot-ᴀʟʟᴍᴇɴᴜ.ᴊᴘɢ*\n\n> Kirim/reply gambar untuk mengganti\n> File: assets/images/MuseBot-allmenu.jpg');
+      await ctx.reply(
+        '🖼️ *ɢᴀɴᴛɪ MuseBot-ᴀʟʟᴍᴇɴᴜ.ᴊᴘɢ*\n\n> Kirim/reply gambar untuk mengganti\n> File: assets/images/MuseBot-allmenu.jpg'
+      );
       return;
     }
     try {

@@ -1,4 +1,4 @@
 'use strict';
 
-const { greetingShortcut } = require('../../src/core/services/member-greeting');
+const { greetingShortcut } = require('../../src/features/greetings/member-greeting');
 module.exports = greetingShortcut('leave', 'model');

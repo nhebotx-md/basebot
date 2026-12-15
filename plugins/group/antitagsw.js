@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./anti-status-mention.handler.cjs');
+const handler = require('./handlers/anti-status-mention.cjs');
 const plugin = {
   ...handler,
   name: 'group-antitagsw',

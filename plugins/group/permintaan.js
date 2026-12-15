@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./group-request-action.handler.cjs');
+const handler = require('./handlers/group-request-action.cjs');
 const plugin = {
   ...handler,
   name: 'group-permintaan',

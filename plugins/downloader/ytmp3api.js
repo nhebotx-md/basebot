@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./ytmp3.handler.cjs');
+const handler = require('./handlers/ytmp3.cjs');
 const plugin = {
   ...handler,
   name: 'downloader-ytmp3api',

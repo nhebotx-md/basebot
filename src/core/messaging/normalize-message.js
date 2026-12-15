@@ -6,7 +6,8 @@ function unwrapMessage(message) {
     if (current.ephemeralMessage?.message) current = current.ephemeralMessage.message;
     else if (current.viewOnceMessage?.message) current = current.viewOnceMessage.message;
     else if (current.viewOnceMessageV2?.message) current = current.viewOnceMessageV2.message;
-    else if (current.documentWithCaptionMessage?.message) current = current.documentWithCaptionMessage.message;
+    else if (current.documentWithCaptionMessage?.message)
+      current = current.documentWithCaptionMessage.message;
     else break;
   }
   return current;
@@ -24,9 +25,15 @@ function getMessageText(message) {
     if (typeof item.selectedId === 'string') return item.selectedId;
     const params = item.nativeFlowResponseMessage?.paramsJson;
     if (typeof params === 'string') {
-      try { const parsed = JSON.parse(params); if (typeof parsed.id === 'string') return parsed.id; } catch { /* invalid interactive payload */ }
+      try {
+        const parsed = JSON.parse(params);
+        if (typeof parsed.id === 'string') return parsed.id;
+      } catch {
+        /* invalid interactive payload */
+      }
     }
-    for (const key of ['text', 'caption', 'selectedDisplayText', 'contentText', 'title']) if (typeof item[key] === 'string') return item[key];
+    for (const key of ['text', 'caption', 'selectedDisplayText', 'contentText', 'title'])
+      if (typeof item[key] === 'string') return item[key];
   }
   return '';
 }
@@ -38,8 +45,9 @@ function isPhoneJid(value) {
 function getSenderCandidates(raw, client, isNewsletter) {
   const key = raw.key;
   if (key.fromMe) {
-    return [client?.user?.id, key.senderPn, key.participantAlt, key.participant, key.remoteJidAlt]
-      .filter(value => typeof value === 'string' && value);
+    return [client?.user?.id, key.senderPn, key.participantAlt, key.participant, key.remoteJidAlt].filter(
+      value => typeof value === 'string' && value
+    );
   }
   if (isNewsletter) {
     // A newsletter JID identifies the channel, not the human who published the post.
@@ -53,11 +61,11 @@ function getSenderCandidates(raw, client, isNewsletter) {
     ].filter(value => typeof value === 'string' && value);
   }
   if ((key.remoteJid || '').endsWith('@g.us')) {
-    return [key.senderPn, key.participantAlt, key.participant]
-      .filter(value => typeof value === 'string' && value);
+    return [key.senderPn, key.participantAlt, key.participant].filter(
+      value => typeof value === 'string' && value
+    );
   }
-  return [key.senderPn, key.remoteJidAlt, key.remoteJid]
-    .filter(value => typeof value === 'string' && value);
+  return [key.senderPn, key.remoteJidAlt, key.remoteJid].filter(value => typeof value === 'string' && value);
 }
 
 function normalizeMessage(raw, client) {
@@ -68,18 +76,35 @@ function normalizeMessage(raw, client) {
   const senderCandidates = getSenderCandidates(raw, client, isNewsletter);
   const preferredSender = senderCandidates.find(isPhoneJid) || senderCandidates[0] || '';
   let sender = preferredSender;
-  try { sender = decode(preferredSender) || preferredSender; } catch { /* preserve original JID */ }
+  try {
+    sender = decode(preferredSender) || preferredSender;
+  } catch {
+    /* preserve original JID */
+  }
   const content = unwrapMessage(raw.message);
   const mtype = Object.keys(content)[0] || '';
   const msg = content[mtype] || {};
   const isGroup = chat.endsWith('@g.us');
   const isChannel = isNewsletter;
   return {
-    raw, key: raw.key, id: raw.key.id || '', chat, sender, senderCandidates, fromMe: Boolean(raw.key.fromMe),
-    isGroup, isPrivate: !isGroup && !isChannel, isNewsletter, isChannel,
+    raw,
+    key: raw.key,
+    id: raw.key.id || '',
+    chat,
+    sender,
+    senderCandidates,
+    fromMe: Boolean(raw.key.fromMe),
+    isGroup,
+    isPrivate: !isGroup && !isChannel,
+    isNewsletter,
+    isChannel,
     channelPublisher: raw.newsletterMeta?.adminProfile || null,
     pushName: raw.pushName || raw.newsletterMeta?.adminProfile?.name || 'No Name',
-    message: content, mtype, msg, body: getMessageText(content), text: getMessageText(content),
+    message: content,
+    mtype,
+    msg,
+    body: getMessageText(content),
+    text: getMessageText(content),
     quoted: msg.contextInfo?.quotedMessage || null,
     mentionedJid: msg.contextInfo?.mentionedJid || []
   };

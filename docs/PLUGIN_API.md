@@ -4,11 +4,11 @@ Setiap berkas `.js` di bawah `plugins/` harus mengekspor satu object plugin:
 
 ```js
 module.exports = {
-  name: 'ping',
-  commands: ['ping', 'p'],
-  category: 'system',
-  description: 'Memeriksa respons bot.',
-  usage: '.ping',
+  name: 'tools-halo',
+  commands: ['halo'],
+  category: 'tools',
+  description: 'Menyapa pengguna.',
+  usage: '.halo',
   permissions: {
     ownerOnly: false,
     groupOnly: false,
@@ -18,7 +18,7 @@ module.exports = {
     restricted: false
   },
   async execute(ctx) {
-    await ctx.reply('Pong!');
+    await ctx.reply('Halo!');
   }
 };
 ```

@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./planning.handler.cjs');
+const handler = require('./handlers/planning.cjs');
 const plugin = {
   ...handler,
   name: 'finance-goal',

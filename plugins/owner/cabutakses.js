@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./user-access.handler.cjs');
+const handler = require('./handlers/user-access.cjs');
 const plugin = {
   ...handler,
   name: 'owner-cabutakses',

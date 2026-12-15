@@ -1,7 +1,8 @@
 'use strict';
 
 function createMessagesUpdateHandler({ dispatcher, client, config, registry, logger }) {
-  if (!dispatcher || typeof dispatcher.dispatchEvent !== 'function') throw new TypeError('MessagesUpdateHandler membutuhkan CommandDispatcher.');
+  if (!dispatcher || typeof dispatcher.dispatchEvent !== 'function')
+    throw new TypeError('MessagesUpdateHandler membutuhkan CommandDispatcher.');
   return async update => {
     const context = {
       client,

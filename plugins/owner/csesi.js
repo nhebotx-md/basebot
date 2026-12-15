@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./clearsesion.handler.cjs');
+const handler = require('./handlers/clearsesion.cjs');
 const plugin = {
   ...handler,
   name: 'owner-csesi',

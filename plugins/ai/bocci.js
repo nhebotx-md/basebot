@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./bocchi.handler.cjs');
+const handler = require('./handlers/bocchi.cjs');
 const plugin = {
   ...handler,
   name: 'ai-bocci',

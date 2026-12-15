@@ -3,7 +3,9 @@ const { fetchPublic } = require('../../core/security/safe-url');
 
 async function json(url, options = {}) {
   const response = await fetchPublic(url, {
-    timeoutMs: 15000, maxBytes: 256 * 1024, headers: options.headers || {}
+    timeoutMs: 15000,
+    maxBytes: 256 * 1024,
+    headers: options.headers || {}
   });
   if (!response.ok) throw new Error(`Layanan converter mengembalikan HTTP ${response.status}.`);
   return JSON.parse(response.buffer.toString('utf8'));

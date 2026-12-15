@@ -9,8 +9,13 @@ function findPluginFiles(root) {
   const files = [];
   const visit = directory => {
     let entries;
-    try { entries = fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)); }
-    catch { return; }
+    try {
+      entries = fs
+        .readdirSync(directory, { withFileTypes: true })
+        .sort((a, b) => a.name.localeCompare(b.name));
+    } catch {
+      return;
+    }
     for (const entry of entries) {
       if (entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name)) continue;
       const absolute = path.join(directory, entry.name);
@@ -24,6 +29,14 @@ function findPluginFiles(root) {
 
 function loadPlugins({ directory, registry, logger = console, reload = false }) {
   const root = path.resolve(directory);
+  // Muat ulang helper sekali per siklus agar semua alias memakai objek yang sama.
+  if (reload) {
+    for (const file of Object.keys(require.cache)) {
+      if (!file.startsWith(root + path.sep) || !file.endsWith('.cjs')) continue;
+      const parts = path.relative(root, file).split(path.sep);
+      if (!parts.some(part => part.startsWith('.') || IGNORED_DIRS.has(part))) delete require.cache[file];
+    }
+  }
   const loaded = [];
   for (const filePath of findPluginFiles(root)) {
     let stage = 'import';
@@ -54,7 +67,9 @@ function reloadPluginsDetailed(options) {
     return { success: false, reason: 'empty-directory', loaded: 0, fileCount, plugins: currentPlugins };
   }
 
-  const disabledNames = new Set(currentPlugins.filter(plugin => !options.registry.isEnabled(plugin.name)).map(plugin => plugin.name));
+  const disabledNames = new Set(
+    currentPlugins.filter(plugin => !options.registry.isEnabled(plugin.name)).map(plugin => plugin.name)
+  );
   const candidate = new PluginRegistry({ logger });
   const failed = [];
   const capturingLogger = {
@@ -67,11 +82,17 @@ function reloadPluginsDetailed(options) {
   const loaded = loadPlugins({ ...options, registry: candidate, logger: capturingLogger, reload: true });
   if (failed.length || loaded.length !== fileCount) {
     logger.warn?.('Reload plugin dibatalkan; registry aktif dipertahankan.', {
-      loaded: loaded.length, files: fileCount, errors: failed.length
+      loaded: loaded.length,
+      files: fileCount,
+      errors: failed.length
     });
     return {
-      success: false, reason: 'validation-failed', loaded: loaded.length,
-      fileCount, errors: failed.length, plugins: currentPlugins
+      success: false,
+      reason: 'validation-failed',
+      loaded: loaded.length,
+      fileCount,
+      errors: failed.length,
+      plugins: currentPlugins
     };
   }
 

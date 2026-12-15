@@ -1,14 +1,41 @@
-# Pengembangan Plugin
+# Membuat perintah pertama
 
-Setiap command harus memiliki satu berkas plugin CommonJS tersendiri di kategori yang sesuai, dengan pola `plugins/<kategori>/<command>.js`. Satu plugin hanya mendaftarkan satu command. Alias command juga dipisahkan menjadi file plugin masing-masing; jika beberapa command menjalankan implementasi yang sama, simpan handler bersama pada file `.handler.cjs` di direktori kategori lalu gunakan wrapper plugin tipis. Loader hanya memindai file `.js`, sehingga helper `.cjs` tidak didaftarkan sebagai plugin. Ikuti kontrak pada [PLUGIN_API.md](PLUGIN_API.md). Loader menelusuri direktori secara rekursif dan deterministik, mengabaikan file/direktori tersembunyi serta dependency, dan mengisolasi kesalahan per berkas.
+Di folder proyek, jalankan `npm run cari -- welcome` untuk melihat lokasi contoh perintah. Jalankan `npm run cari` tanpa argumen untuk melihat daftar per kategori. Daftar ini berasal dari file di disk dan mencakup plugin yang dinonaktifkan oleh owner. Kedua alat pengembangan memuat kode plugin lokal, jadi periksa sumbernya dahulu.
 
-Jangan memindai folder dari handler pesan. Registry sudah menyediakan `getByCommand`, `list`, `categories`, dan `listByCategory`. Menu bawaan dibentuk langsung dari registry. Sistem varian/pemilihan versi menu sudah dihapus (2026-12-09): `.menu`, `.catmenu`, dan `.allmenu` masing-masing hanya punya satu tampilan standar — `.menu` dan `.allmenu` gambar + caption + contextInfo (fallback teks bila upload media gagal), `.catmenu` teks + contextInfo. Command `.setmenu`, `.setcatmenu`, dan `.setallmenu` sudah tidak ada. `.catmenu <kategori>` tetap menampilkan command, alias, deskripsi, dan usage jika tersedia. Plugin yang gagal dimuat, dinonaktifkan, atau tidak dapat diakses oleh pengguna tidak ditampilkan. Command `menu`, `help`, dan `catmenu` dicadangkan untuk menu bawaan. Untuk pengujian, letakkan unit test di `tests/unit/`; tidak perlu koneksi WhatsApp untuk menguji parser, registry, dispatcher, atau permission.
+## Contoh sapaan
+
+1. Jalankan `npm run buat -- tools halo`. File baru dibuat di `plugins/tools/halo.js`. Bila memakai direktori plugin khusus, alat mengikuti `plugins.directory` dari `settings.js`.
+2. Buka file tersebut dan ganti `description`, `usage` dan isi `execute`. Contohnya, ubah `await ctx.reply('Halo! Perintah halo sudah aktif.');` menjadi `await ctx.reply('Selamat datang!');`.
+3. Tambahkan tes di `tests/unit/plugins/halo.test.js`. Contoh ini memeriksa balasan tanpa membuka WhatsApp.
+
+```js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const halo = require('../../../plugins/tools/halo');
+
+test('halo menyapa pengguna', async () => {
+  const replies = [];
+  await halo.execute({ reply: text => replies.push(text) });
+  assert.deepEqual(replies, ['Selamat datang!']);
+});
+```
+
+4. Jalankan `npm run check` dan `npm test`. Sebelum mengirim pull request, periksa `npm run format:check`. Gunakan `npm run format` untuk merapikan semua kode atau `npx prettier --write plugins/tools/halo.js` untuk satu file.
+5. Ketik `.halo` dan `.catmenu tools` di WhatsApp setelah bot berjalan. Sesuaikan titik dengan prefix yang kamu pakai.
+
+## Memilih lokasi
+
+- Satu perintah memiliki satu berkas `.js` di `plugins/<kategori>/<perintah>.js`. Metadata `category` harus sesuai nama folder. Lihat [kontrak API](PLUGIN_API.md).
+- Untuk alias plugin, buat file `.js` terpisah dengan `name` dan `commands` sendiri. Simpan implementasi bersama dalam `handlers/<nama>.cjs`. Contoh nyata ada di [tt.js](../plugins/downloader/tt.js) dan [tiktok.js](../plugins/downloader/tiktok.js).
+- Loader mendaftarkan file `.js`. Modul `.cjs` hanya dijalankan saat diimpor. Jangan meletakkan tes atau contoh lepas di dalam `plugins/`.
+- Layanan lintas kategori, seperti kartu level, disimpan di `src/features/`. Perubahan di luar direktori plugin memerlukan restart.
+- Menu dibangun dari registry aktif dan izin pengguna. `.catmenu tools` menampilkan perintah, sedangkan `.help halo` menampilkan deskripsi dan cara pakai.
 
 Gunakan `ctx.reply`, `ctx.sendMessage`, `ctx.react`, `ctx.progress`, dan `ctx.services` daripada implementasi transport sendiri. Untuk operasi yang memerlukan waktu, tampilkan tahapan proses lewat `ctx.progress.start()` dan `ctx.progress.update()`; dispatcher mengedit satu pesan status dan otomatis menandai selesai/gagal. Lihat [Plugin Process Feedback](./PLUGIN_PROCESS_FEEDBACK.md). Validasi input dan ukuran media, pasang timeout untuk jaringan, batasi concurrency untuk operasi berat, serta gunakan `try/finally` untuk cleanup. Jangan log credential, token, pairing code, isi media, atau konten pribadi.
 
 ## Registrasi, role, dan akses pengguna
 
-Pengguna biasa yang menjalankan command di grup wajib mendaftar dengan `.daftar nama`. Profil yang otomatis dibuat dari aktivitas pesan belum dianggap terdaftar. Registrasi mengubah status akun menjadi aktif dan memberi role awal `user`; status ini disimpan di `users.json`. Command registrasi adalah pengecualian agar pengguna yang belum terdaftar tetap dapat mendaftar. Owner bot dan command owner-only tetap mengikuti identitas `OWNER_NUMBERS`.
+Pengguna biasa yang menjalankan command di grup wajib mendaftar dengan `.daftar nama`. Profil yang otomatis dibuat dari aktivitas pesan belum dianggap terdaftar. Registrasi mengubah status akun menjadi aktif dan memberi role awal `user`; status ini disimpan di `users.json`. Command registrasi adalah pengecualian agar pengguna yang belum terdaftar tetap dapat mendaftar. Owner bot dan command owner-only tetap mengikuti identitas `owners`.
 
 Role aplikasi yang tersedia adalah `user`, `premium`, dan `moderator`. Role `owner` tidak dapat diberikan lewat database karena hak owner hanya berasal dari konfigurasi identitas. Owner dapat mengelola akun dengan `.setrole 628xxxx premium`, memberi akses khusus dengan `.grantakses 628xxxx command:namacommand` atau `.grantakses 628xxxx kategori:slug`, dan mencabutnya dengan `.cabutakses` menggunakan format target yang sama. Target harus sudah terdaftar.
 
@@ -16,7 +43,7 @@ Untuk membatasi plugin berdasarkan role, gunakan `permissions: { roles: ['premiu
 
 ## Hak akses dan identitas
 
-`isOwner` hanya diberikan jika identitas pengirim yang sudah dinormalisasi cocok dengan salah satu nomor pada `OWNER_NUMBERS` di `.env` (termasuk identitas PN yang berhasil dipetakan dari LID). Status admin grup, pesan `fromMe`, nama profil, dan jabatan grup tidak pernah menjadi pengganti identitas owner. Pastikan `OWNER_NUMBERS` berisi nomor WhatsApp pemilik bot dalam format kode negara + nomor, tanpa `+` atau spasi, dipisahkan koma jika lebih dari satu.
+`isOwner` hanya diberikan jika identitas pengirim yang sudah dinormalisasi cocok dengan salah satu nomor pada `owners` di `settings.js` (termasuk identitas PN yang berhasil dipetakan dari LID). Status admin grup, pesan `fromMe`, nama profil, dan jabatan grup tidak pernah menjadi pengganti identitas owner. Pastikan `owners` berisi nomor WhatsApp pemilik bot dalam format kode negara + nomor, tanpa `+` atau spasi, dalam bentuk array.
 
 Gunakan permission berdasarkan ruang dan peran secara terpisah:
 

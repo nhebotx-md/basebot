@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./ai-image-transform.handler.cjs');
+const handler = require('./handlers/ai-image-transform.cjs');
 const plugin = {
   ...handler,
   name: 'image-toviking',

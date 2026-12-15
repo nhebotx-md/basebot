@@ -12,10 +12,14 @@ class PluginStateRepository {
   }
 
   async setEnabled(name, enabled) {
-    const key = String(name || '').trim().toLowerCase();
+    const key = String(name || '')
+      .trim()
+      .toLowerCase();
     if (!key) throw new TypeError('Nama plugin wajib diisi.');
     await this.database.update('plugins', state => {
-      const disabled = new Set(Array.isArray(state.disabled) ? state.disabled.map(item => String(item).toLowerCase()) : []);
+      const disabled = new Set(
+        Array.isArray(state.disabled) ? state.disabled.map(item => String(item).toLowerCase()) : []
+      );
       if (enabled) disabled.delete(key);
       else disabled.add(key);
       state.disabled = [...disabled].sort();

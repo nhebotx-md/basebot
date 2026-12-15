@@ -1,7 +1,7 @@
 'use strict';
 
 const { startApp } = require('./src/app');
-const { createLogger } = require('./src/core/services/logger.service');
+const { createLogger } = require('./src/core/logging/logger.service');
 
 if (require.main === module) {
   startApp().catch(error => {

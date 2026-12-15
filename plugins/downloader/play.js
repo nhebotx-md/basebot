@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./play.handler.cjs');
+const handler = require('./handlers/play.cjs');
 const plugin = {
   ...handler,
   name: 'downloader-play',

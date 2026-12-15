@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./idch.handler.cjs');
+const handler = require('./handlers/idch.cjs');
 const plugin = {
   ...handler,
   name: 'tools-cekidch',

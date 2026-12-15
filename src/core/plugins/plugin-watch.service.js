@@ -7,7 +7,8 @@ const IGNORED_DIRS = new Set(['node_modules', '.git', '.cache', 'coverage']);
 
 class PluginWatchService {
   constructor({ manager, directory, logger = console, fsApi = fs, debounceMs = 700 } = {}) {
-    if (!manager || typeof manager.reload !== 'function') throw new TypeError('PluginWatchService membutuhkan PluginManager.');
+    if (!manager || typeof manager.reload !== 'function')
+      throw new TypeError('PluginWatchService membutuhkan PluginManager.');
     if (!directory) throw new TypeError('PluginWatchService membutuhkan direktori plugin.');
     this.manager = manager;
     this.directory = path.resolve(directory);
@@ -27,8 +28,11 @@ class PluginWatchService {
     const found = [];
     const visit = directory => {
       let entries;
-      try { entries = this.fs.readdirSync(directory, { withFileTypes: true }); }
-      catch { return; }
+      try {
+        entries = this.fs.readdirSync(directory, { withFileTypes: true });
+      } catch {
+        return;
+      }
       found.push(directory);
       for (const entry of entries) {
         if (!entry.isDirectory() || entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name)) continue;
@@ -63,14 +67,21 @@ class PluginWatchService {
     if (!this.closed) return this.status();
     this.closed = false;
     this.refresh();
-    this.logger.info?.('Auto reload plugin aktif.', { directories: this.watchers.size, debounceMs: this.debounceMs });
+    this.logger.info?.('Auto reload plugin aktif.', {
+      directories: this.watchers.size,
+      debounceMs: this.debounceMs
+    });
     return this.status();
   }
 
   onChange(eventType, filename) {
     if (this.closed) return;
     const name = filename == null ? '' : String(filename);
-    if (name.startsWith('.') || (name && path.extname(name).toLowerCase() !== '.js' && eventType !== 'rename')) return;
+    if (
+      name.startsWith('.') ||
+      (name && !['.js', '.cjs'].includes(path.extname(name).toLowerCase()) && eventType !== 'rename')
+    )
+      return;
     this.refresh();
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -83,23 +94,31 @@ class PluginWatchService {
   async flush() {
     if (this.closed) return { success: false, reason: 'watcher-stopped' };
     if (this.running) return this.running;
-    this.running = Promise.resolve().then(() => this.manager.reload()).then(result => {
-      this.lastReloadAt = new Date().toISOString();
-      if (result?.success) {
-        this.reloads += 1;
-        this.logger.info?.('Plugin otomatis dimuat ulang tanpa restart.', { loaded: result.loaded });
-      } else {
+    this.running = Promise.resolve()
+      .then(() => this.manager.reload())
+      .then(result => {
+        this.lastReloadAt = new Date().toISOString();
+        if (result?.success) {
+          this.reloads += 1;
+          this.logger.info?.('Plugin otomatis dimuat ulang tanpa restart.', { loaded: result.loaded });
+        } else {
+          this.failures += 1;
+          this.logger.warn?.('Auto reload dibatalkan; registry aktif dipertahankan.', {
+            reason: result?.reason || 'unknown'
+          });
+        }
+        this.refresh();
+        return result;
+      })
+      .catch(error => {
         this.failures += 1;
-        this.logger.warn?.('Auto reload dibatalkan; registry aktif dipertahankan.', { reason: result?.reason || 'unknown' });
-      }
-      this.refresh();
-      return result;
-    }).catch(error => {
-      this.failures += 1;
-      this.lastReloadAt = new Date().toISOString();
-      this.logger.error?.('Auto reload plugin gagal.', { error });
-      return { success: false, reason: 'reload-error' };
-    }).finally(() => { this.running = null; });
+        this.lastReloadAt = new Date().toISOString();
+        this.logger.error?.('Auto reload plugin gagal.', { error });
+        return { success: false, reason: 'reload-error' };
+      })
+      .finally(() => {
+        this.running = null;
+      });
     return this.running;
   }
 

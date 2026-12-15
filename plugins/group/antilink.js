@@ -16,7 +16,10 @@ module.exports = {
     if (!groups) return ctx.reply('GroupService belum tersedia.');
     if (action !== 'status') await groups.updateSettings(ctx.chat, { antiLink: action === 'on' });
     const profile = await groups.getGroup(ctx.chat);
-    return ctx.reply('Anti-link grup ini ' + (profile?.settings?.antiLink ? 'aktif.' : 'nonaktif.') +
-      '\nTautan dari anggota non-admin akan dihapus selama bot masih menjadi admin grup.');
+    return ctx.reply(
+      'Anti-link grup ini ' +
+        (profile?.settings?.antiLink ? 'aktif.' : 'nonaktif.') +
+        '\nTautan dari anggota non-admin akan dihapus selama bot masih menjadi admin grup.'
+    );
   }
 };

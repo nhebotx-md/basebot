@@ -1,5 +1,5 @@
 'use strict';
-const handler = require('./facebook.handler.cjs');
+const handler = require('./handlers/facebook.cjs');
 const plugin = {
   ...handler,
   name: 'downloader-fb',

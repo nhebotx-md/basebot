@@ -1,14 +1,14 @@
 'use strict';
 
 /**
- * MUSE-MD user configuration.
- * Customize this file only. Keep API credentials in .env.
- * Restart MUSE-MD after changing settings.
+ * Pengaturan bot MUSE-MD.
+ * Salin ke settings.js untuk mengubah pengaturan. Simpan kunci API di .env.
+ * Jalankan ulang bot setelah mengubah pengaturan.
  */
 module.exports = {
   botName: 'MUSE-MD',
   ownerName: 'Owner',
-  owners: [],
+  owners: [], // Contoh ['6281234567890']. Gunakan nomor sendiri dengan kode negara.
   prefix: '.',
   publicMode: true,
   pairing: { phone: '', code: '' },
