@@ -24,4 +24,4 @@ Bot memakai nama profil pengguna yang tersedia dan menyebut anggota pada caption
 
 Render menggunakan `@napi-rs/image` dengan font sistem seperti DejaVu Sans. Kartu SVG dikirim sebagai PNG 1200 × 480. Jika render atau pengiriman media gagal, bot mencoba mengirim caption dan mention sebagai teks.
 
-Setelah memperbarui kode bot, mulai ulang proses Node.js agar plugin dan modul pendukung dimuat kembali. Jalankan `node --test tests/unit/member-greeting.test.js` untuk pengujian lokal.
+Setelah memperbarui kode bot, mulai ulang proses Node.js agar plugin dan modul pendukung dimuat kembali. Jalankan `node --test tests/unit/features/member-greeting.test.js` untuk pengujian lokal.

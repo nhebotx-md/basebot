@@ -12,4 +12,4 @@ Ketik `.ping` di chat pribadi atau grup. Perintah ini muncul di kategori `main` 
 - Disk sistem menunjukkan partisi tempat proyek berjalan. Ruang tersedia untuk pengguna bisa berbeda dari ruang kosong karena ada blok cadangan. Ukuran folder bot mencakup file proyek, dependensi, database dan sesi di dalamnya. Bot menjumlahkan ukuran logis file tanpa membaca isinya, melewati symlink dan mount lain, serta menghitung hardlink sekali. Hasil disimpan selama lima menit. `Menghitung…` berarti pemindaian belum selesai dan `≥` berarti sebagian folder belum terbaca.
 - Pengukuran di Ubuntu Termux mengikuti data yang dapat diakses proses. Jika statistik tidak tersedia, kartu memakai tanda pisah atau keterangan yang sesuai.
 
-Jalankan `node --test tests/unit/ping.test.js` untuk menguji tanpa sesi WhatsApp.
+Jalankan `node --test tests/unit/features/ping.test.js` untuk menguji tanpa sesi WhatsApp.

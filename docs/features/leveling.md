@@ -23,4 +23,4 @@ Chat pribadi menampilkan kartu otomatis saat naik level. Di grup, sakelar notifi
 
 Kartu dibuat dari SVG dan dikirim sebagai PNG 1200 × 460 menggunakan `@napi-rs/image` yang sudah terpasang di proyek. Sediakan font sistem seperti DejaVu Sans untuk teks. Jika proses render atau pengiriman gambar gagal, bot mencoba mengirim ringkasan teks.
 
-Jalankan `node --test tests/unit/database.test.js tests/unit/level.test.js` setelah memasang dependensi.
+Jalankan `node --test tests/unit/database/database.test.js tests/unit/features/level.test.js` setelah memasang dependensi.

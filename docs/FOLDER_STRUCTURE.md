@@ -1,87 +1,48 @@
-# Standar Struktur Folder MUSE-MD
+# Peta folder basebot
 
-Dokumen ini adalah kontrak struktur. Perpindahan kode dilakukan bertahap dengan adapter kompatibilitas; jangan memindahkan banyak modul sekaligus tanpa memperbarui seluruh import, test, dokumentasi, dan script.
+Mulai dari `plugins/` untuk mengubah perintah, `src/features/` untuk mengubah perilaku fitur dan `settings.js` untuk mengganti pengaturan bot. [Panduan update](UPDATE.md) mencantumkan perpindahan dari versi sebelumnya.
 
-## Struktur target
+## Perintah dan fitur
 
-```text
-.
-├── index.js                     # Entry point stabil untuk npm start
-├── package.json
-├── config/                      # Contoh konfigurasi non-secret dan schema bila diperlukan
-├── src/
-│   ├── bootstrap/               # Composition root: merakit dependency dan lifecycle aplikasi
-│   ├── config/                  # Loader, normalizer, validator konfigurasi
-│   ├── core/
-│   │   ├── client/              # Kontrak client dan facade transport
-│   │   ├── connection/          # Lifecycle koneksi, pairing, reconnect
-│   │   ├── events/              # Adapter event masuk
-│   │   ├── messaging/           # Parser, context, dispatcher, menu
-│   │   ├── plugins/
-│   ├── ai/                 # Asisten AI dan chatbot
-│   ├── downloader/         # Pengunduh media
-│   ├── group/              # Manajemen grup
-│   ├── image/              # Transformasi dan pengolahan gambar
-│   ├── sticker/            # Pembuat dan pengelola sticker
-│   ├── media/              # Pemrosesan media non-sticker
-│   ├── message/            # Fitur pesan
-│   ├── owner/              # Pengaturan dan kontrol owner
-│   ├── account/            # Profil dan registrasi pengguna
-│   └── tools/              # Utilitas dan alat bantu             # Discovery, validation, registry, lifecycle plugin
-│   │   ├── security/            # Permission, URL policy, sanitasi
-│   │   └── services/            # Logger, storage, media, message, sticker, downloader services
-│   ├── integrations/
-│   │   ├── whatsapp/            # Adapter provider WhatsApp/Baileys
-│   │   └── providers/           # Adapter API eksternal: Instagram, YouTube, image enhancer
-│   ├── shared/
-│   │   ├── constants/
-│   │   ├── errors/
-│   │   ├── utils/
-│   │   └── validators/
-│   └── legacy/                  # Adapter sementara untuk API helper lama
-├── plugins/
-│   ├── ai/
-│   ├── downloader/
-│   ├── group/
-│   ├── media/
-│   ├── owner/
-│   └── system/
-├── storage/                     # Runtime data; tidak berisi source atau credential contoh
-│   ├── temp/
-│   └── data/
-├── logs/                        # Runtime logs, tidak di-commit
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── fixtures/
-│   └── helpers/
-├── scripts/                     # Tooling maintenance, migration, release
-└── docs/
-    ├── architecture/
-    ├── development/
-    └── operations/
-```
+| Lokasi | Isi dan contoh |
+| --- | --- |
+| [plugins/](../plugins/) | Satu berkas `.js` per perintah. Contohnya [welcome.js](../plugins/group/welcome.js) dan [leave.js](../plugins/group/leave.js). |
+| `plugins/<kategori>/handlers/` | Kode bersama berbentuk `.cjs`. [tt.js](../plugins/downloader/tt.js) dan [tiktok.js](../plugins/downloader/tiktok.js) menggunakan [download-tiktok.cjs](../plugins/downloader/handlers/download-tiktok.cjs). |
+| [src/features/](../src/features/) | Kode untuk `menu`, `leveling`, `greetings`, `ping`, `finance`, `downloader` dan `sticker`. File kartu mengatur tampilan SVG. |
+| [assets/images/](../assets/images/) | Gambar bawaan menu. Audio opsional dibaca dari `assets/audio/ShooNhee.mp3` bila tersedia. |
+| [scripts/](../scripts/) | Pencarian, pembuat plugin, validasi sintaks dan pratinjau logger. |
+| [tests/unit/](../tests/unit/) | Pengujian per bidang. Simpan tes fitur dalam `features/` dan tes pemuatan plugin dalam `plugins/`. |
+| [docs/](README.md) | Panduan penggunaan, pengembangan, operasi dan arsip lama. |
 
-## Aturan dependensi
+Kategori mengikuti nama di menu. Gunakan `main` untuk menu dan ping, `account` untuk profil, `group` untuk administrasi grup, `owner` untuk pemilik bot, serta `tools` untuk utilitas. Fitur lain memakai `ai`, `downloader`, `finance`, `image`, `media`, `message` dan `sticker`.
 
-1. `index.js` hanya memanggil bootstrap dan menangani kegagalan startup.
-2. `bootstrap` boleh merakit modul, tetapi tidak boleh berisi business logic command.
-3. `core` tidak boleh mengimpor file dari `plugins`; plugin menggunakan API context dan service yang disediakan core.
-4. Plugin tidak boleh mengimpor file plugin lain secara langsung. Kebutuhan lintas-plugin harus menjadi service atau dependency yang dideklarasikan.
-5. Implementasi Baileys dan API eksternal berada di lapisan integrasi. Core mengakses provider melalui service, bukan detail provider.
-6. `shared` hanya berisi kode murni tanpa side effect dan tanpa ketergantungan pada WhatsApp.
-7. Runtime data, session, log, dan temp harus berada di luar source, tidak masuk Git, dan memakai permission minimum.
-8. Hindari barrel file yang membuat circular dependency. Import modul langsung dan jaga arah dependensi satu arah.
+## Cara melacak sebuah fitur
 
-## Kontrak plugin
+1. Jalankan `npm run cari -- ping` untuk melihat titik masuk [ping.js](../plugins/main/ping.js).
+2. Jika angka tidak sesuai, periksa [ping.service.js](../src/features/ping/ping.service.js) dan [ping-storage.js](../src/features/ping/ping-storage.js). Jika yang perlu diubah adalah tampilan, buka [ping-card.js](../src/features/ping/ping-card.js).
+3. Jalankan `node --test tests/unit/features/ping.test.js`. Uji juga `npm test` sebelum mengajukan perubahan.
 
-Satu file = satu plugin atau satu tanggung jawab kecil. Metadata wajib divalidasi sebelum registrasi. Plugin hanya menerima `ctx`; akses jaringan, media, storage, dan messaging melalui `ctx.services`. Setiap operasi eksternal wajib memiliki timeout, batas ukuran, validasi input/output, serta cleanup `finally` untuk resource sementara.
+## Bagian inti
 
-## Aturan migrasi aman
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| [index.js](../index.js) dan [src/bootstrap/](../src/bootstrap/) | Memulai aplikasi, merakit layanan dan mengelola penghentian bot. |
+| [src/config/](../src/config/) | Membaca dan memvalidasi konfigurasi lokal. |
+| [src/core/connection/](../src/core/connection/) dan [events/](../src/core/events/) | Pairing, koneksi ulang dan penerimaan event. |
+| [src/core/messaging/](../src/core/messaging/) | Parser, konteks pesan, dispatcher, identitas, media dan balasan. |
+| [src/core/plugins/](../src/core/plugins/) | Penemuan plugin, validasi, daftar aktif, pemuatan ulang dan indikator proses. |
+| [src/core/security/](../src/core/security/) | Hak akses dan pemeriksaan URL. |
+| [src/core/database/](../src/core/database/) | Penyimpanan, pengguna, grup, status plugin dan backup. |
+| [src/core/logging/](../src/core/logging/) | Tampilan terminal, rotasi log dan referensi error. |
+| [src/core/runtime/](../src/core/runtime/) | Antrean pekerjaan, status kesehatan dan pemeriksaan sistem. |
+| [src/integrations/](../src/integrations/) | Penghubung WhatsApp dan provider eksternal. |
+| `src/app.js`, `src/core/client/`, `src/core/services/` dan `start/lib/` | Jalur kompatibilitas. Untuk kode baru gunakan lokasi utama di tabel ini. |
 
-- Jangan menghapus path lama sebelum adapter kompatibilitas dan semua import/test diperbarui.
-- Jangan mengubah nama command, alias, permission, output, atau perilaku default sebagai efek samping pemindahan file.
-- Setiap batch pemindahan harus memperbarui import statis/dinamis, `package.json`, README, docs, dan test.
-- Jalankan `npm ci`, `npm test`, `npm run check`, audit dependency, serta smoke test startup tanpa login sebelum merge.
-- Tes koneksi WhatsApp dilakukan terpisah dengan akun uji; jangan menganggap unit test sebagai bukti pairing/live connection berhasil.
-- Perubahan struktur masuk melalui branch dan pull request. Jangan force-push atau menulis langsung ke `main`.
+## Aturan kontribusi
+
+- Pertahankan `index.js` sebagai titik masuk. Simpan logika perintah di plugin dan layanan yang sesuai. Core tidak boleh mengimpor plugin pengguna.
+- Akses layanan lewat `ctx`. Hindari saling mengimpor perintah. Pisahkan kode bersama dari file registrasi. Validasi input, batasi ukuran dan waktu tunggu, lalu bersihkan file sementara dalam `finally`.
+- Saat memindahkan modul, perbarui import, dokumentasi, skrip dan tes dalam perubahan yang sama. Pertahankan jalur kompatibilitas untuk layanan lama serta nama, izin dan keluaran perintah.
+- Jaga sesi, data, log, file sementara dan rahasia di luar Git. Batasi aksesnya ke pengguna yang menjalankan bot.
+- Jalankan `npm ci`, `npm run check`, `npm run format:check`, `npm test` dan `npm audit --omit=dev`. Tes aplikasi membuat bot tanpa login. Uji pairing dengan akun uji secara terpisah.
+- Ajukan perubahan struktur melalui branch dan pull request. Jangan melakukan force push atau menulis langsung ke `main`.
