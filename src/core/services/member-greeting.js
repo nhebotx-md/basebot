@@ -44,17 +44,17 @@ async function configureGreeting(ctx, kind) {
   if (!groups) return ctx.reply('Layanan grup belum tersedia.');
   const cmd = (ctx.prefix || '.') + kind;
   const key = kind + 'Theme';
-  const args = ctx.command === 'welcome-status' ? [] : (ctx.args || []).map(v => v.toLowerCase());
+  const args = (ctx.args || []).map(v => v.toLowerCase());
   const [action = 'status', model] = args;
   const profile = await groups.getGroup(ctx.chat);
   let prefs = preferences(profile?.settings);
   const help = [
-    '*Model kartu*',
+    '*Model kartu ' + kind + '*',
     '1. Orbit · luar angkasa',
     '2. Senja · pegunungan',
     '3. Tiket · tiket pesawat',
-    'Coba → ' + cmd + ' preview tiket',
-    'Pilih → ' + cmd + ' model senja',
+    'Coba → ' + cmd + '-preview tiket',
+    'Pilih → ' + cmd + '-model senja',
     'Aktifkan → ' + cmd + ' on orbit',
     'Matikan → ' + cmd + ' off'
   ].join('\n');
@@ -84,11 +84,9 @@ async function configureGreeting(ctx, kind) {
   }
   const state = flag => flag ? 'aktif' : 'nonaktif';
   return ctx.reply([
-    '*Kartu anggota grup*',
-    `Welcome · ${state(prefs.welcome)} · ${prefs.welcomeTheme}`,
-    `Leave · ${state(prefs.leave)} · ${prefs.leaveTheme}`,
-    ctx.config?.welcomeEnabled === false && 'Notifikasi otomatis dimatikan secara global (WELCOME_ENABLED=false).',
-    'Lihat pilihan → ' + cmd + ' model'
+    `*${kind === 'welcome' ? 'Welcome' : 'Leave'}* · ${state(prefs[kind])} · ${prefs[key]}`,
+    ctx.config?.welcomeEnabled === false && 'Notifikasi otomatis dimatikan secara global (welcomeEnabled: false).',
+    'Lihat pilihan → ' + cmd + '-model'
   ].filter(Boolean).join('\n'));
 }
 
@@ -137,4 +135,27 @@ async function handleParticipants(ctx, event, kind) {
   }
 }
 
-module.exports = { configureGreeting, handleParticipants };
+// Only the two main commands subscribe to participant events.
+function greetingShortcut(kind, action) {
+  const command = kind + '-' + action;
+  const title = kind === 'welcome' ? 'sambutan' : 'perpisahan';
+  const description = {
+    status: 'Lihat status dan tema kartu ',
+    model: 'Lihat atau pilih tema kartu ',
+    preview: 'Coba tampilan kartu '
+  }[action];
+  return {
+    name: 'group-' + command,
+    commands: [command],
+    category: 'group',
+    description: description + title + ' grup.',
+    usage: '.' + command + (action === 'status' ? '' : ' [orbit|senja|tiket]'),
+    permissions: { groupOnly: true, adminOnly: true },
+    execute(ctx) {
+      const args = action === 'status' ? [action] : [action, ...(ctx.args || [])];
+      return configureGreeting({ ...ctx, args }, kind);
+    }
+  };
+}
+
+module.exports = { configureGreeting, handleParticipants, greetingShortcut };

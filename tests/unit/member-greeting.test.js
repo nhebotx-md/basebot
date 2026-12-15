@@ -26,7 +26,7 @@ async function fixture(t) {
     await fs.rm(directory, { recursive: true, force: true });
   });
   const registry = new PluginRegistry({ logger });
-  for (const cmd of ['welcome', 'leave', 'welcome-status']) {
+  for (const cmd of ['welcome', 'leave', 'welcome-status', 'leave-status', 'welcome-model', 'leave-model', 'welcome-preview', 'leave-preview']) {
     registry.register(require('../../plugins/group/' + cmd));
   }
   const groups = new GroupService({ database });
@@ -82,8 +82,11 @@ test('only admins and owners can change settings, with separate choices per grou
   await run('leave', ['on', 'senja'], { isGroupAdmin: false, isOwner: true });
   await run('welcome', ['model', 'orbit'], { chat: '2@g.us' });
   const status = await run('welcome-status', ['off']);
-  assert.match(status, /Welcome · aktif · tiket/);
-  assert.match(status, /Leave · aktif · senja/);
+  assert.match(status, /Welcome\* · aktif · tiket/);
+  assert.doesNotMatch(status, /Leave/);
+  const leaveStatus = await run('leave-status', []);
+  assert.match(leaveStatus, /Leave\* · aktif · senja/);
+  assert.doesNotMatch(leaveStatus, /Welcome/);
   assert.equal((await groups.getGroup('2@g.us')).settings.welcome, false);
   await run('welcome', ['off']);
   assert.equal((await groups.getGroup(chat)).settings.leave, true);
@@ -147,4 +150,29 @@ test('missing metadata and rejected media fall back to text for each member', as
   await emit('add', [sender, '777@s.whatsapp.net']);
   assert.equal(sent.length, 2);
   assert.match(sent[1].text, /@777/);
+});
+
+test('group shortcuts stay separate in catmenu and only main commands subscribe to events', async t => {
+  const { registry, run, groups, sent } = await fixture(t);
+  const { createMenuService } = require('../../src/core/messaging/menu.service');
+  const menu = createMenuService({ registry, config: { prefix: '.' } });
+  const ctx = { args: ['group'], isGroup: true, isGroupAdmin: true, isRegistered: true };
+  const output = menu.renderCategory(ctx);
+  for (const kind of ['welcome', 'leave']) {
+    for (const suffix of ['', '-model', '-preview', '-status']) {
+      const command = kind + suffix;
+      const plugin = registry.getByCommand(command);
+      assert.equal(plugin.category, 'group');
+      assert.deepEqual(plugin.commands, [command]);
+      assert.ok(output.includes('.' + command));
+      assert.equal(validatePermission(plugin, { ...ctx, isGroupAdmin: false }).allowed, false);
+    }
+    await run(kind + '-model', ['tiket']);
+    await run(kind + '-preview', ['senja']);
+    const settings = (await groups.getGroup(chat)).settings;
+    assert.equal(settings[kind + 'Theme'], 'tiket');
+    assert.equal(settings[kind], false);
+  }
+  assert.equal(sent.length, 2);
+  assert.equal(registry.getByEvent('group-participants.update').length, 2);
 });

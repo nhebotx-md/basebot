@@ -24,12 +24,15 @@ test('hidetag forwards quoted content and adds mentions for every group particip
 
 test('welcome supports promote/demote and does not greet the bot itself', async () => {
   const sent = [];
-  const ctx = { config: { welcomeEnabled: true }, client: { user: { id: '999@s.whatsapp.net' }, decodeJid: x => x, async groupMetadata() { return { subject: 'Test Group' }; }, async sendMessage(...args) { sent.push(args); } } };
+  const ctx = { config: { welcomeEnabled: true }, services: { groups: {
+    async getGroup() { return { settings: { welcome: true } }; }
+  } }, client: { user: { id: '999@s.whatsapp.net' }, decodeJid: x => x, async groupMetadata() { return { subject: 'Test Group' }; }, async sendMessage(...args) { sent.push(args); } } };
   await welcome.onEvent(ctx, { id: 'g@g.us', participants: ['999@s.whatsapp.net', '111@s.whatsapp.net'], action: 'add' });
   await welcome.onEvent(ctx, { id: 'g@g.us', participants: ['111@s.whatsapp.net'], author: '222@s.whatsapp.net', action: 'promote' });
   await welcome.onEvent(ctx, { id: 'g@g.us', participants: ['111@s.whatsapp.net'], author: '222@s.whatsapp.net', action: 'demote' });
   assert.equal(sent.length, 3);
-  assert.match(sent[0][1].text, /Selamat datang/);
+  assert.match(sent[0][1].caption, /Selamat datang/);
+  assert.deepEqual(sent[0][1].mentions, ['111@s.whatsapp.net']);
   assert.match(sent[1][1].text, /menjadikan.*admin/);
   assert.match(sent[2][1].text, /mencabut status admin/);
 });

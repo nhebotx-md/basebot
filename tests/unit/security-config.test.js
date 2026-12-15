@@ -87,7 +87,7 @@ test('pretty logger renders branded cards, honors color settings, and redacts pr
   logger.info('Uji kontrol\u001b[31m dan metadata.', { phone: '6281234567890', token: 'private-token', statusCode: 200 });
   const output = lines.join('\n');
   assert.match(output, /MUSE-MD/);
-  assert.match(output, /PLUGIN ECOSYSTEM/);
+  assert.match(output, /PLUGIN REGISTRY/);
   assert.match(output, /CONNECTED/);
   assert.match(output, /\.menu.*menu.*GROUP/);
   assert.match(output, /INFO.*Uji kontrol dan metadata/);

@@ -61,7 +61,8 @@ class ProviderManager {
       consecutiveFailures: item.consecutiveFailures, circuit: item.openUntil > now ? 'open' : 'closed',
       cooldownRemainingMs: Math.max(0, item.openUntil - now), lastSuccessAt: item.lastSuccessAt,
       lastFailureAt: item.lastFailureAt, lastError: item.lastError,
-      averageDurationMs: item.attempts ? Math.round(item.totalDurationMs / item.attempts) : 0
+      inFlight: Math.max(0, item.attempts - item.successes - item.failures),
+      averageDurationMs: Math.round(item.totalDurationMs / Math.max(1, item.successes + item.failures))
     }));
   }
 }

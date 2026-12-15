@@ -58,6 +58,7 @@ function loadConfig(env = readDotEnv(), settings = require(resolveSettingsPath()
     prefix: String(source.prefix ?? '.'),
     publicMode: parseBoolean(source.publicMode, true),
     pairing: { phone: String(source.pairing?.phone || ''), code: String(source.pairing?.code || '') },
+    pingIsp: parseBoolean(source.pingIsp, true),
     welcomeEnabled: parseBoolean(source.welcomeEnabled, true),
     newsletter: { name: source.newsletter?.name || '', id: source.newsletter?.id || '', url: source.newsletter?.url || '' },
     timezone: source.timezone || 'Asia/Jakarta',

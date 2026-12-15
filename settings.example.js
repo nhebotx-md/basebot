@@ -13,6 +13,7 @@ module.exports = {
   publicMode: true,
   pairing: { phone: '', code: '' },
   welcomeEnabled: true,
+  pingIsp: true, // IPinfo untuk nama jaringan keluar pada .ping
   newsletter: { name: '', id: '', url: '' },
   timezone: 'Asia/Jakarta',
 

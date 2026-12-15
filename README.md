@@ -42,6 +42,8 @@ Tautan: [base commit](https://github.com/nhebotx-md/muse-md/commit/da8713be42b98
 - **Runtime monitoring:** snapshot berkala, riwayat 120 sampel, alert heap/event-loop/antrean database, serta statistik job queue melalui `.health history`, `.health alerts`, dan `.health detail`.
 - **System Doctor:** `.doctor` memeriksa versi Node.js, konfigurasi lokal/template, dependency penting, akses direktori, database, koneksi WhatsApp, dan plugin tanpa menampilkan nilai API key.
 - **Provider Manager:** provider downloader memakai timeout, retry terbatas, circuit breaker/cooldown, fallback berurutan, dan statistik sukses/gagal yang bertahan selama runtime.
+- **Kartu ping** — `.ping` di kategori `main` menampilkan statistik bot dan jaringan. Lihat [rincian pengukuran](docs/ping.md).
+- **Kartu anggota** — `.welcome` dan `.leave` memiliki pengaturan terpisah di kategori `group`. Lihat [daftar perintah](docs/welcome-leave.md).
 - **Job Queue:** command plugin dijalankan melalui antrean FIFO berbobot prioritas dengan batas concurrency, kapasitas antrean, pembatalan job, dan shutdown terkontrol.
 - **Logger terminal:** dashboard startup bergaya console profesional, ringkasan plugin, tahapan boot, status koneksi, aktivitas command bertimestamp, metadata log yang mudah dibaca, dan panel shutdown. Mendukung output pretty/JSON serta file JSONL berotasi. Panel pesan memakai label generik dan tidak menampilkan nama kontak, nama grup, nomor/JID, atau isi pesan.
 - **Plugin process feedback:** plugin dapat menampilkan tahapan kerja yang informatif melalui satu pesan status yang diperbarui, disertai reaksi mulai/selesai/gagal. Dispatcher otomatis menutup status saat plugin selesai atau gagal.
@@ -57,7 +59,7 @@ Daftar berikut berasal dari file plugin yang tersedia pada branch dokumentasi in
 |---|---|
 | AI | `bocchi` (alias `.bocci`/`.bocchi`) untuk percakapan dengan asisten Bocchi; `jeslyn` untuk asisten AI. |
 | Downloader | `.fb`/`.facebook` untuk video dan foto Facebook melalui layanan downloader (Soclip, fallback yt-dlp lokal); `.play`/`.musik`/`.music`/`.song` untuk pencarian audio; `.igdl` untuk Reels/foto/carousel Instagram yang dikirim sebagai album native; `.tt`/`.tiktok` untuk video, slideshow foto sebagai album native, dan audio TikTok; `.ytmp3` untuk audio YouTube. Soclip menjadi provider utama dengan fallback provider lama dan yt-dlp lokal. |
-| Group | `.antilink on|off|status` untuk menghapus tautan dari anggota non-admin; `.antiswgc`/`.antitagsw` untuk mengatur penghapusan status yang menandai grup; `.totag` untuk mengirim ulang pesan teks yang dibalas dengan mention seluruh anggota; `.groupadmin` untuk pembuatan grup, ubah nama/deskripsi, undangan, pemeriksaan link, dan keluar grup dengan kontrol owner/admin; `.community` untuk Community, subgrup, tautan, undangan, dan persetujuan; `hidetag`/`h` untuk mention anggota grup; `tagall` untuk menyebut seluruh anggota; `welcome on|off|status` untuk mengatur pesan sambutan per grup dan event anggota masuk/keluar; `groupinfo`/`grupinfo` untuk info dan tautan undangan; `grupset` untuk izin grup dan pesan sementara; `anggota` untuk add/remove/promote/demote dengan mention; `joinrequests`/`permintaanmasuk` untuk permintaan pending; `joinrequest`/`permintaan` untuk approve/reject yang sudah diverifikasi pending. Operasi mutasi memerlukan bot sebagai admin. |
+| Group | `.antilink on|off|status` untuk menghapus tautan dari anggota non-admin; `.antiswgc`/`.antitagsw` untuk mengatur penghapusan status yang menandai grup; `.totag` untuk mengirim ulang pesan teks yang dibalas dengan mention seluruh anggota; `.groupadmin` untuk pembuatan grup, ubah nama/deskripsi, undangan, pemeriksaan link, dan keluar grup dengan kontrol owner/admin; `.community` untuk Community, subgrup, tautan, undangan, dan persetujuan; `hidetag`/`h` untuk mention anggota grup; `tagall` untuk menyebut seluruh anggota; `.welcome` untuk sambutan dan `.leave` untuk perpisahan; `groupinfo`/`grupinfo` untuk info dan tautan undangan; `grupset` untuk izin grup dan pesan sementara; `anggota` untuk add/remove/promote/demote dengan mention; `joinrequests`/`permintaanmasuk` untuk permintaan pending; `joinrequest`/`permintaan` untuk approve/reject yang sudah diverifikasi pending. Operasi mutasi memerlukan bot sebagai admin. |
 | Image | AI image transform dari arsip PatrickMD: `.tobotak`, `.tochibi`, `.tofunk`, `.tofigura`/`tofigurav2`/`tofigurav3`, `.bratfoto` untuk gambar Brat; `.toghibli`, `.tohijab`, `.tojapanese`, `.tojepang`, `.tokacamata`, `.tokamboja`, `.tolego`, `.toliquor`, `.tomaid`, `.tomirror`, `.tomoai`, `.tomonyet`, `.topacar`, `.topeci`, `.topiramida`, `.toputih`, `.toreal`, `.toroblox`, `.toroh`, `.totato`, `.totua`, `.toviking`, `.tozombie`, `.tounderground`, dan `.tohitam`. Gambar diunggah ke layanan pemrosesan pihak ketiga; batas sumber 8 MB dan hasil 15 MB. |
 | Sticker | Sticker maker (`sticker`/`s`), Brat statis (`brat`) dan animasi (`bratvid`/`bratvideo`) melalui REST API, serta sticker watermark (`wm` dan alias). |
 | Media processing | Image enhancer (`enhancer`, `unblur`, `enhance`, `hdr`, `hd`, `remini`) dan voice changer berbasis FFmpeg. |
@@ -230,20 +232,6 @@ ID referensi pada pesan pengguna dapat dicocokkan dengan record error di log ser
 ## Logger
 
 `LOG_FORMAT=pretty` adalah format terminal standar dengan level berwarna, komponen log, metadata key-value yang dirapikan, dashboard startup, tahapan boot, dan ringkasan shutdown. Dashboard mendeteksi Termux/Android, menunjukkan lebar layar dan mode warna, lalu menyesuaikan panel serta baris log untuk terminal sempit. Gunakan `LOG_FORMAT=json` untuk record JSON terstruktur. `LOG_COLOR=auto` mengikuti TTY, `TERM=dumb`, dan variabel `NO_COLOR`; nilai `always` dan `never` dapat dipakai untuk memaksa perilaku warna. File log JSONL berotasi berdasarkan ukuran dan ditutup saat shutdown. Aktivitas command menyertakan correlation ID yang sama pada log sukses/gagal dan laporan error plugin. Log dirancang tanpa nomor/JID, nama kontak/grup, atau isi pesan; simpan direktori log secara privat karena tetap berisi metadata operasional dan stack error yang sudah disanitasi.
-
-### Pratinjau logger
-
-Jalankan dari direktori utama proyek. Contoh ini memakai data simulasi tanpa membuka sesi WhatsApp, membaca kredensial, atau menulis file log.
-
-```sh
-node scripts/preview-logger.js
-node scripts/preview-logger.js 38
-node scripts/preview-logger.js 88 --color
-```
-
-Panel startup menampilkan konfigurasi proses dan waktu lokal sesuai zona waktu bot. Ringkasan plugin membedakan modul yang berhasil dimuat dan yang aktif. Jumlah perintah dan kategori dihitung dari plugin aktif. Status `ALL READY` berlaku untuk pemuatan plugin. Tunggu `WHATSAPP │ ● CONNECTED` untuk memastikan koneksi WhatsApp sudah terbuka.
-
-Log pesan menampilkan jenis chat, jenis pesan dan peran pengirim. Log perintah memuat awalan yang dipakai, durasi dan ID referensi. Di layar sempit, beberapa rincian dilanjutkan di baris berikutnya. Cari ID pada panel error dengan `.logref <REF>` sebagai owner.
 
 ## Struktur project
 

@@ -4,7 +4,10 @@ Admin grup yang sudah terdaftar dan pemilik bot dapat memakai perintah ini di da
 
 | Perintah | Hasil |
 | --- | --- |
-| `.welcome` atau `.leave status` | Lihat status dan tema keduanya. `.welcome-status` juga tetap tersedia. |
+| `.welcome` atau `.welcome-status` | Lihat status dan tema sambutan. |
+| `.leave` atau `.leave-status` | Lihat status dan tema perpisahan. |
+| `.welcome-model orbit` atau `.leave-model senja` | Atur satu tema tanpa mengubah sakelar aktif. |
+| `.welcome-preview tiket` atau `.leave-preview orbit` | Coba kartu tanpa mengubah pengaturan. |
 | `.welcome model` | Lihat daftar tema Orbit, Senja, dan Tiket. |
 | `.welcome preview orbit` | Tampilkan contoh untuk pengirim di grup tanpa menyimpan perubahan. |
 | `.leave preview senja` | Tampilkan contoh perpisahan di grup. Tanpa nama tema, gunakan tema tersimpan. |
@@ -13,7 +16,7 @@ Admin grup yang sudah terdaftar dan pemilik bot dapat memakai perintah ini di da
 | `.welcome model tiket` | Ubah tema menjadi tiket pesawat tanpa mengubah status aktif. |
 | `.leave off` | Matikan pesan perpisahan di grup ini. |
 
-Kedua perintah mendukung argumen yang sama. `on` tanpa model memakai pilihan terakhir. Di grup baru, kedua fitur nonaktif sampai diaktifkan. Tema awal untuk sambutan adalah Orbit dan untuk perpisahan adalah Senja. Grup lama yang hanya memiliki pengaturan `welcome` mewarisi status itu untuk perpisahan sampai ditetapkan secara terpisah. Pengumuman pengangkatan dan pencabutan admin tetap berbentuk teks dan mengikuti sakelar welcome. `WELCOME_ENABLED=false` menghentikan notifikasi otomatis secara global. Pratinjau manual tetap tersedia.
+Semua perintah di atas berada di kategori `group`. Perintah utama `.welcome` dan `.leave` mendukung argumen yang sama. `on` tanpa model memakai pilihan terakhir. Di grup baru, kedua fitur nonaktif sampai diaktifkan. Tema awal untuk sambutan adalah Orbit dan untuk perpisahan adalah Senja. Grup lama yang hanya memiliki pengaturan `welcome` mewarisi status itu untuk perpisahan sampai ditetapkan secara terpisah. Pengumuman pengangkatan dan pencabutan admin tetap berbentuk teks dan mengikuti sakelar welcome. `welcomeEnabled: false` di `settings.js` menghentikan notifikasi otomatis secara global. Pratinjau manual tetap tersedia.
 
 ## Identitas dan pengiriman
 

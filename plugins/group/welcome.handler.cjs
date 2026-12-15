@@ -4,7 +4,7 @@ const { configureGreeting, handleParticipants } = require('../../src/core/servic
 
 module.exports = {
   name: 'group-welcome',
-  commands: ['welcome', 'welcome-status'],
+  commands: ['welcome'],
   category: 'group',
   description: 'Atur dan coba kartu sambutan anggota grup.',
   usage: '.welcome [on|off|status|model|preview] [orbit|senja|tiket]',
