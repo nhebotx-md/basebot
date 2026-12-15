@@ -5,13 +5,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const { createLogger, stripAnsi, visibleWidth, fitVisible, autoColorEnabled } = require('../../../src/core/logging/logger.service');
+const {
+  createLogger,
+  stripAnsi,
+  visibleWidth,
+  fitVisible,
+  autoColorEnabled
+} = require('../../../src/core/logging/logger.service');
 
 function fixture(options = {}) {
   const lines = [];
   const logger = createLogger({
-    format: 'pretty', colors: false, sink: { log: line => lines.push(line) },
-    clock: () => new Date('2026-12-15T02:03:04Z'), ...options
+    format: 'pretty',
+    colors: false,
+    sink: { log: line => lines.push(line) },
+    clock: () => new Date('2026-12-15T02:03:04Z'),
+    ...options
   });
   return { lines, logger };
 }
@@ -20,7 +29,13 @@ function demonstrate(logger) {
   logger.startup({ name: 'MUSE-MD 🚀', prefix: ['.', '!'] });
   logger.banner({ name: 'Basebot' });
   logger.stage('DATABASE', 'Penyimpanan JSON siap');
-  logger.plugins({ loaded: 2, discovered: 2, commands: 2, plugins: ['hello', 'goodbye'], categories: { group: 2 } });
+  logger.plugins({
+    loaded: 2,
+    discovered: 2,
+    commands: 2,
+    plugins: ['hello', 'goodbye'],
+    categories: { group: 2 }
+  });
   logger.connection('open', { credentialsRegistered: true, pendingNotifications: false });
   logger.info('Selamat datang', { phoneNumber: '628987654321', groupName: 'Secret group' });
   logger.message({ chatType: 'group', mtype: 'imageMessage', pushName: 'Secret user', body: 'Secret body' });
@@ -38,7 +53,10 @@ test('terminal fits narrow and wide screens, with intact ANSI sequences and refe
     const color = fixture({ columns, colors: true });
     demonstrate(plain.logger);
     demonstrate(color.logger);
-    assert.deepEqual(color.lines.map(line => stripAnsi(line).replace('cols · ANSI', 'cols · MONO')), plain.lines);
+    assert.deepEqual(
+      color.lines.map(line => stripAnsi(line).replace('cols · ANSI', 'cols · MONO')),
+      plain.lines
+    );
     for (const line of plain.lines) {
       assert.ok(visibleWidth(line) <= columns, line);
       assert.doesNotMatch(line, /[\x1b\r\n]/);
@@ -68,7 +86,11 @@ test('message and activity are single rows on normal screens, time uses configur
 test('JSON mode has no dashboard or color escape codes and mirrors the JSONL file', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'basebot-log-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
-  const { lines, logger } = fixture({ format: 'json', colors: true, file: { directory, filename: 'test.jsonl' } });
+  const { lines, logger } = fixture({
+    format: 'json',
+    colors: true,
+    file: { directory, filename: 'test.jsonl' }
+  });
   demonstrate(logger);
   await logger.close();
   const disk = await fs.readFile(path.join(directory, 'test.jsonl'), 'utf8');
@@ -91,7 +113,10 @@ test('warning and silent thresholds cover stage, connection, banner and shutdown
   logger.connection('disconnected');
   logger.stage('DATABASE', 'failed', 'error');
   logger.shutdown();
-  assert.deepEqual(lines.map(line => JSON.parse(line).level), ['WARN', 'WARN', 'ERROR']);
+  assert.deepEqual(
+    lines.map(line => JSON.parse(line).level),
+    ['WARN', 'WARN', 'ERROR']
+  );
 });
 
 test('wide and combined glyphs are never split and non-TTY color defaults are respected', () => {

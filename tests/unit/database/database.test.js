@@ -22,7 +22,9 @@ async function fixture(t) {
 
 test('database initializes versioned JSON collections and survives restart', async t => {
   const { directory, database } = await fixture(t);
-  await database.update('users', users => { users.user1 = { exp: 25 }; });
+  await database.update('users', users => {
+    users.user1 = { exp: 25 };
+  });
   await database.flush();
   const file = JSON.parse(await fs.readFile(path.join(directory, 'users.json'), 'utf8'));
   assert.equal(file.schemaVersion, 1);
@@ -34,9 +36,13 @@ test('database initializes versioned JSON collections and survives restart', asy
 
 test('database serializes concurrent updates without losing data', async t => {
   const { database } = await fixture(t);
-  await Promise.all(Array.from({ length: 40 }, () => database.update('users', users => {
-    users.counter = (users.counter || 0) + 1;
-  })));
+  await Promise.all(
+    Array.from({ length: 40 }, () =>
+      database.update('users', users => {
+        users.counter = (users.counter || 0) + 1;
+      })
+    )
+  );
   assert.equal(database.read('users').counter, 40);
 });
 
@@ -96,8 +102,12 @@ test('plugin state repository keeps disabled plugin names', async t => {
 
 test('corrupted collection recovers from the last atomic backup', async t => {
   const { directory, database } = await fixture(t);
-  await database.update('users', users => { users.restoreCheck = { value: 1 }; });
-  await database.update('users', users => { users.restoreCheck = { value: 2 }; });
+  await database.update('users', users => {
+    users.restoreCheck = { value: 1 };
+  });
+  await database.update('users', users => {
+    users.restoreCheck = { value: 2 };
+  });
   await database.close();
   await fs.writeFile(path.join(directory, 'users.json'), '{ invalid json');
   const recovered = await new DatabaseService({ directory, logger }).init();

@@ -12,9 +12,12 @@ class GroupService {
     const now = new Date(this.clock()).toISOString();
     const result = await this.database.update('groups', groups => {
       const group = groups[id] || {
-        id, subject: '', settings: { welcome: false, leave: false, antiLink: false },
+        id,
+        subject: '',
+        settings: { welcome: false, leave: false, antiLink: false },
         stats: { messages: 0, membersJoined: 0, membersLeft: 0 },
-        createdAt: now, updatedAt: now
+        createdAt: now,
+        updatedAt: now
       };
       if (subject) group.subject = String(subject).slice(0, 100);
       group.stats ||= { messages: 0, membersJoined: 0, membersLeft: 0 };
@@ -32,13 +35,17 @@ class GroupService {
   }
 
   async updateSettings(id, patch) {
-    if (!id || !patch || typeof patch !== 'object' || Array.isArray(patch)) throw new TypeError('ID grup dan perubahan pengaturan wajib valid.');
+    if (!id || !patch || typeof patch !== 'object' || Array.isArray(patch))
+      throw new TypeError('ID grup dan perubahan pengaturan wajib valid.');
     const now = new Date(this.clock()).toISOString();
     const result = await this.database.update('groups', groups => {
       const group = groups[id] || {
-        id, subject: '', settings: { welcome: false, leave: false, antiLink: false },
+        id,
+        subject: '',
+        settings: { welcome: false, leave: false, antiLink: false },
         stats: { messages: 0, membersJoined: 0, membersLeft: 0 },
-        createdAt: now, updatedAt: now
+        createdAt: now,
+        updatedAt: now
       };
       // Preserve the old combined switch before an independent welcome change.
       if ('welcome' in patch && group.settings?.leave == null) {

@@ -16,7 +16,9 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 function validId(value) {
-  return typeof value === 'string' && /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-f0-9]{8}$/.test(value);
+  return (
+    typeof value === 'string' && /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-f0-9]{8}$/.test(value)
+  );
 }
 function parseDatabaseFiles(files) {
   const meta = JSON.parse(files['meta.json']);
@@ -27,18 +29,34 @@ function parseDatabaseFiles(files) {
     const parsed = JSON.parse(files[name]);
     const data = isRecord(parsed) && Object.hasOwn(parsed, 'data') ? parsed.data : parsed;
     if (!isRecord(data)) throw new Error('Struktur collection tidak valid: ' + name);
-    if (Number(parsed.schemaVersion || 0) > 1) throw new Error('Collection memakai skema lebih baru: ' + name);
+    if (Number(parsed.schemaVersion || 0) > 1)
+      throw new Error('Collection memakai skema lebih baru: ' + name);
   }
   return true;
 }
 
-function createBackupService({ database, logger = console, maxBackups = 14, intervalMs = AUTO_INTERVAL_MS, owners = [], clock = () => new Date() } = {}) {
-  if (!database || typeof database.exportSnapshot !== 'function' || typeof database.restoreSnapshot !== 'function') {
+function createBackupService({
+  database,
+  logger = console,
+  maxBackups = 14,
+  intervalMs = AUTO_INTERVAL_MS,
+  owners = [],
+  clock = () => new Date()
+} = {}) {
+  if (
+    !database ||
+    typeof database.exportSnapshot !== 'function' ||
+    typeof database.restoreSnapshot !== 'function'
+  ) {
     throw new TypeError('BackupService membutuhkan DatabaseService dengan dukungan snapshot.');
   }
   const root = path.join(database.directory, 'backups');
   const retention = Math.max(2, Math.min(100, Math.floor(Number(maxBackups) || 14)));
-  const ownerNumbers = [...new Set((Array.isArray(owners) ? owners : []).map(value => String(value).replace(/\D/g, '')).filter(Boolean))];
+  const ownerNumbers = [
+    ...new Set(
+      (Array.isArray(owners) ? owners : []).map(value => String(value).replace(/\D/g, '')).filter(Boolean)
+    )
+  ];
   let timer = null;
   let queue = Promise.resolve();
   let stopped = false;
@@ -56,7 +74,7 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
   async function ensureRoot() {
     await fs.mkdir(root, { recursive: true, mode: 0o700 });
     const stat = await fs.lstat(root);
-    if (!stat.isDirectory() || stat.isSymbolicLink() || await fs.realpath(root) !== root) {
+    if (!stat.isDirectory() || stat.isSymbolicLink() || (await fs.realpath(root)) !== root) {
       throw new Error('Direktori backup tidak aman atau berupa symbolic link.');
     }
     await fs.chmod(root, 0o700);
@@ -67,23 +85,37 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     await ensureRoot();
     const directory = path.join(root, id);
     const stat = await fs.lstat(directory);
-    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('Lokasi backup bukan direktori yang aman.');
+    if (!stat.isDirectory() || stat.isSymbolicLink())
+      throw new Error('Lokasi backup bukan direktori yang aman.');
     const manifestPath = path.join(directory, 'manifest.json');
     const manifestStat = await fs.lstat(manifestPath);
-    if (!manifestStat.isFile() || manifestStat.isSymbolicLink() || manifestStat.size > 64 * 1024) throw new Error('Manifest backup tidak aman atau terlalu besar.');
+    if (!manifestStat.isFile() || manifestStat.isSymbolicLink() || manifestStat.size > 64 * 1024)
+      throw new Error('Manifest backup tidak aman atau terlalu besar.');
     const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
-    if (!isRecord(manifest) || manifest.formatVersion !== SNAPSHOT_VERSION || manifest.id !== id || !isRecord(manifest.files)) {
+    if (
+      !isRecord(manifest) ||
+      manifest.formatVersion !== SNAPSHOT_VERSION ||
+      manifest.id !== id ||
+      !isRecord(manifest.files)
+    ) {
       throw new Error('Manifest backup tidak valid atau tidak didukung.');
     }
     const files = {};
     for (const name of REQUIRED_FILES) {
       const expected = manifest.files[name];
-      if (!isRecord(expected) || !/^[a-f0-9]{64}$/.test(expected.sha256) || !Number.isSafeInteger(expected.bytes) || expected.bytes < 1 || expected.bytes > MAX_FILE_BYTES) {
+      if (
+        !isRecord(expected) ||
+        !/^[a-f0-9]{64}$/.test(expected.sha256) ||
+        !Number.isSafeInteger(expected.bytes) ||
+        expected.bytes < 1 ||
+        expected.bytes > MAX_FILE_BYTES
+      ) {
         throw new Error('Metadata checksum backup tidak valid: ' + name);
       }
       const filePath = path.join(directory, name);
       const fileStat = await fs.lstat(filePath);
-      if (!fileStat.isFile() || fileStat.isSymbolicLink() || fileStat.size !== expected.bytes) throw new Error('File backup hilang atau ukurannya berubah: ' + name);
+      if (!fileStat.isFile() || fileStat.isSymbolicLink() || fileStat.size !== expected.bytes)
+        throw new Error('File backup hilang atau ukurannya berubah: ' + name);
       const buffer = await fs.readFile(filePath);
       if (sha256(buffer) !== expected.sha256) throw new Error('Checksum backup tidak cocok: ' + name);
       files[name] = buffer.toString('utf8');
@@ -120,7 +152,8 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     for (const row of validRows.slice(retention)) {
       const directory = path.join(root, row.id);
       const stat = await fs.lstat(directory);
-      if (stat.isDirectory() && !stat.isSymbolicLink()) await fs.rm(directory, { recursive: true, force: true });
+      if (stat.isDirectory() && !stat.isSymbolicLink())
+        await fs.rm(directory, { recursive: true, force: true });
     }
   }
 
@@ -140,23 +173,39 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
         formatVersion: SNAPSHOT_VERSION,
         id,
         createdAt: now.toISOString(),
-        reason: String(reason).replace(/[^a-z0-9 _.-]/gi, '').slice(0, 80) || 'manual',
+        reason:
+          String(reason)
+            .replace(/[^a-z0-9 _.-]/gi, '')
+            .slice(0, 80) || 'manual',
         schemaVersion: 1,
         files: {}
       };
       for (const name of REQUIRED_FILES) {
         const buffer = Buffer.from(files[name], 'utf8');
-        if (!buffer.length || buffer.length > MAX_FILE_BYTES) throw new Error('Ukuran file database tidak valid: ' + name);
+        if (!buffer.length || buffer.length > MAX_FILE_BYTES)
+          throw new Error('Ukuran file database tidak valid: ' + name);
         await fs.writeFile(path.join(staging, name), buffer, { flag: 'wx', mode: 0o600 });
         manifest.files[name] = { bytes: buffer.length, sha256: sha256(buffer) };
       }
-      await fs.writeFile(path.join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      await fs.writeFile(path.join(staging, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', {
+        flag: 'wx',
+        mode: 0o600
+      });
       await fs.rename(staging, destination);
       await prune();
       lastBackupError = null;
       if (manifest.reason.startsWith('automatic')) lastAutoBackupAt = manifest.createdAt;
-      logger.info?.('Backup database berhasil dibuat.', { id, reason: manifest.reason, files: REQUIRED_FILES.length });
-      return { id, createdAt: manifest.createdAt, reason: manifest.reason, bytes: Object.values(manifest.files).reduce((sum, item) => sum + item.bytes, 0) };
+      logger.info?.('Backup database berhasil dibuat.', {
+        id,
+        reason: manifest.reason,
+        files: REQUIRED_FILES.length
+      });
+      return {
+        id,
+        createdAt: manifest.createdAt,
+        reason: manifest.reason,
+        bytes: Object.values(manifest.files).reduce((sum, item) => sum + item.bytes, 0)
+      };
     } catch (error) {
       await fs.rm(staging, { recursive: true, force: true }).catch(() => {});
       lastBackupError = error.message;
@@ -165,13 +214,23 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
   }
 
   async function writeRecoveredFiles(files, snapshotId) {
-    const quarantine = path.join(database.directory, 'recovery-quarantine', clock().toISOString().replace(/[:.]/g, '-'));
+    const quarantine = path.join(
+      database.directory,
+      'recovery-quarantine',
+      clock().toISOString().replace(/[:.]/g, '-')
+    );
     await fs.mkdir(quarantine, { recursive: true, mode: 0o700 });
     for (const name of REQUIRED_FILES) {
-      try { await fs.copyFile(path.join(database.directory, name), path.join(quarantine, name)); }
-      catch (error) { if (error.code !== 'ENOENT') throw error; }
-      try { await fs.copyFile(path.join(database.directory, name + '.bak'), path.join(quarantine, name + '.bak')); }
-      catch (error) { if (error.code !== 'ENOENT') throw error; }
+      try {
+        await fs.copyFile(path.join(database.directory, name), path.join(quarantine, name));
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      try {
+        await fs.copyFile(path.join(database.directory, name + '.bak'), path.join(quarantine, name + '.bak'));
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
     }
     const staged = new Map();
     const replaced = [];
@@ -180,12 +239,19 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     try {
       for (const name of REQUIRED_FILES) {
         const target = path.join(database.directory, name);
-        try { originals.set(name, await fs.readFile(target)); }
-        catch (error) { if (error.code !== 'ENOENT') throw error; }
+        try {
+          originals.set(name, await fs.readFile(target));
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
         const temporary = target + '.' + nonce + '.recovery.tmp';
         const handle = await fs.open(temporary, 'wx', 0o600);
-        try { await handle.writeFile(files[name], 'utf8'); await handle.sync(); }
-        finally { await handle.close(); }
+        try {
+          await handle.writeFile(files[name], 'utf8');
+          await handle.sync();
+        } finally {
+          await handle.close();
+        }
         staged.set(name, temporary);
       }
       for (const name of REQUIRED_FILES) {
@@ -193,13 +259,20 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
         replaced.push(name);
       }
       recovery = { recovered: true, snapshotId, recoveredAt: clock().toISOString(), quarantine };
-      notificationQueue.push('DATABASE RECOVERY BERHASIL\nDatabase MUSE-MD terdeteksi rusak saat startup dan dipulihkan otomatis dari snapshot terverifikasi: ' + snapshotId + '. Salinan file sebelum pemulihan disimpan di recovery-quarantine. Periksa data dan buat backup eksternal.');
+      notificationQueue.push(
+        'DATABASE RECOVERY BERHASIL\nDatabase MUSE-MD terdeteksi rusak saat startup dan dipulihkan otomatis dari snapshot terverifikasi: ' +
+          snapshotId +
+          '. Salinan file sebelum pemulihan disimpan di recovery-quarantine. Periksa data dan buat backup eksternal.'
+      );
       logger.warn?.('Disaster recovery database berhasil.', recovery);
     } catch (error) {
       for (const name of replaced.reverse()) {
         const target = path.join(database.directory, name);
         const original = originals.get(name);
-        if (original === undefined) { await fs.rm(target, { force: true }).catch(() => {}); continue; }
+        if (original === undefined) {
+          await fs.rm(target, { force: true }).catch(() => {});
+          continue;
+        }
         const rollback = target + '.' + nonce + '.rollback.tmp';
         try {
           await fs.writeFile(rollback, original, { flag: 'wx', mode: 0o600 });
@@ -220,18 +293,25 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     for (const name of REQUIRED_FILES) {
       try {
         const stat = await fs.lstat(path.join(database.directory, name));
-        if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('File database bukan file biasa: ' + name);
+        if (!stat.isFile() || stat.isSymbolicLink())
+          throw new Error('File database bukan file biasa: ' + name);
         present.push(name);
       } catch (error) {
         if (error.code !== 'ENOENT') throw error;
       }
     }
     if (present.length === 0) {
-      const backupEntries = await fs.readdir(root).catch(error => error.code === 'ENOENT' ? [] : Promise.reject(error));
+      const backupEntries = await fs
+        .readdir(root)
+        .catch(error => (error.code === 'ENOENT' ? [] : Promise.reject(error)));
       let legacyBackupExists = false;
       for (const name of REQUIRED_FILES) {
-        try { await fs.lstat(path.join(database.directory, name + '.bak')); legacyBackupExists = true; }
-        catch (error) { if (error.code !== 'ENOENT') throw error; }
+        try {
+          await fs.lstat(path.join(database.directory, name + '.bak'));
+          legacyBackupExists = true;
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
       }
       if (backupEntries.length === 0 && !legacyBackupExists) {
         recovery = { recovered: false, freshInstall: true };
@@ -247,7 +327,8 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
         const files = {};
         for (const name of REQUIRED_FILES) {
           const raw = await fs.readFile(path.join(database.directory, name), 'utf8');
-          if (Buffer.byteLength(raw) > MAX_FILE_BYTES) throw new Error('File database terlalu besar: ' + name);
+          if (Buffer.byteLength(raw) > MAX_FILE_BYTES)
+            throw new Error('File database terlalu besar: ' + name);
           files[name] = raw;
         }
         parseDatabaseFiles(files);
@@ -260,23 +341,38 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     }
 
     logger.error?.('Kerusakan database terdeteksi sebelum inisialisasi.', { error: corruption.message });
-    const candidates = (await list()).filter(row => row.valid).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const candidates = (await list())
+      .filter(row => row.valid)
+      .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     for (const candidate of candidates) {
       try {
         const snapshot = await readSnapshot(candidate.id);
         await writeRecoveredFiles(snapshot.files, snapshot.id);
         return { action: 'recovered', snapshotId: snapshot.id, cause: corruption.message };
       } catch (error) {
-        logger.warn?.('Snapshot tidak dapat digunakan untuk disaster recovery; mencoba snapshot berikutnya.', { id: candidate.id, error: error.message });
+        logger.warn?.(
+          'Snapshot tidak dapat digunakan untuk disaster recovery; mencoba snapshot berikutnya.',
+          { id: candidate.id, error: error.message }
+        );
       }
     }
-    notificationQueue.push('DATABASE RECOVERY GAGAL\nMUSE-MD mendeteksi database rusak, tetapi tidak menemukan snapshot yang valid dan kompatibel. Runtime dihentikan agar data tidak tertimpa. Periksa folder data/database dan recovery-quarantine.');
-    throw new Error('Database rusak dan tidak ada snapshot valid untuk pemulihan otomatis. Startup dihentikan demi keamanan data.', { cause: corruption });
+    notificationQueue.push(
+      'DATABASE RECOVERY GAGAL\nMUSE-MD mendeteksi database rusak, tetapi tidak menemukan snapshot yang valid dan kompatibel. Runtime dihentikan agar data tidak tertimpa. Periksa folder data/database dan recovery-quarantine.'
+    );
+    throw new Error(
+      'Database rusak dan tidak ada snapshot valid untuk pemulihan otomatis. Startup dihentikan demi keamanan data.',
+      { cause: corruption }
+    );
   }
 
   async function verify(id) {
     const snapshot = await readSnapshot(id);
-    return { id: snapshot.id, valid: true, createdAt: snapshot.manifest.createdAt, files: REQUIRED_FILES.length };
+    return {
+      id: snapshot.id,
+      valid: true,
+      createdAt: snapshot.manifest.createdAt,
+      files: REQUIRED_FILES.length
+    };
   }
 
   async function restore(id) {
@@ -306,26 +402,40 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
     if (timer || stopped) return;
     ensureAutomaticBackup().catch(error => {
       lastBackupError = error.message;
-      notificationQueue.push('BACKUP OTOMATIS GAGAL\nPembuatan backup otomatis MUSE-MD gagal: ' + error.message);
+      notificationQueue.push(
+        'BACKUP OTOMATIS GAGAL\nPembuatan backup otomatis MUSE-MD gagal: ' + error.message
+      );
       logger.error?.('Backup otomatis gagal.', { error });
     });
-    timer = setInterval(() => {
-      ensureAutomaticBackup().catch(error => {
-        lastBackupError = error.message;
-        notificationQueue.push('BACKUP OTOMATIS GAGAL\nPembuatan backup otomatis MUSE-MD gagal: ' + error.message);
-        logger.error?.('Backup otomatis gagal.', { error });
-      });
-    }, Math.max(60_000, intervalMs));
+    timer = setInterval(
+      () => {
+        ensureAutomaticBackup().catch(error => {
+          lastBackupError = error.message;
+          notificationQueue.push(
+            'BACKUP OTOMATIS GAGAL\nPembuatan backup otomatis MUSE-MD gagal: ' + error.message
+          );
+          logger.error?.('Backup otomatis gagal.', { error });
+        });
+      },
+      Math.max(60_000, intervalMs)
+    );
     timer.unref?.();
   }
 
   async function notifyOwner(client) {
-    if (!client || typeof client.sendMessage !== 'function' || !ownerNumbers.length || !notificationQueue.length) return;
+    if (
+      !client ||
+      typeof client.sendMessage !== 'function' ||
+      !ownerNumbers.length ||
+      !notificationQueue.length
+    )
+      return;
     const messages = notificationQueue.splice(0);
     for (const message of messages) {
       for (const number of ownerNumbers) {
-        try { await client.sendMessage(number + '@s.whatsapp.net', { text: message }); }
-        catch (error) {
+        try {
+          await client.sendMessage(number + '@s.whatsapp.net', { text: message });
+        } catch (error) {
           notificationQueue.unshift(message);
           logger.warn?.('Notifikasi backup ke owner gagal dikirim.', { error: error.message });
           return;
@@ -341,7 +451,14 @@ function createBackupService({ database, logger = console, maxBackups = 14, inte
   }
 
   return Object.freeze({
-    create, list, verify, restore, start, stop, recoverBeforeInit, notifyOwner,
+    create,
+    list,
+    verify,
+    restore,
+    start,
+    stop,
+    recoverBeforeInit,
+    notifyOwner,
     status: () => ({
       directory: root,
       retention,

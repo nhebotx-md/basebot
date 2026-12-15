@@ -10,12 +10,18 @@ const { assertPublicHttpUrl, postPublicJson } = require('../../../src/core/secur
 
 test('configuration reads user options from settings.js and API credentials from env', () => {
   const settings = {
-    owners: ['6281234567890', '6281111111111'], prefix: '!', pairing: { phone: '6281234567890', code: '' },
+    owners: ['6281234567890', '6281111111111'],
+    prefix: '!',
+    pairing: { phone: '6281234567890', code: '' },
     logging: { level: 'info', format: 'json', color: 'never', baileysLevel: 'debug' },
-    timezone: 'Asia/Jakarta', sticker: { apis: { asepharyanaEnabled: true } },
+    timezone: 'Asia/Jakarta',
+    sticker: { apis: { asepharyanaEnabled: true } },
     commandLimits: { rateLimit: 10, rateWindowMs: 20000, maxConcurrent: 8 }
   };
-  const config = loadConfig({ TTS_API_KEY: 'tts-secret', SOCLIP_API_KEY: 'soclip-secret', BOT_PREFIX: '?' }, settings);
+  const config = loadConfig(
+    { TTS_API_KEY: 'tts-secret', SOCLIP_API_KEY: 'soclip-secret', BOT_PREFIX: '?' },
+    settings
+  );
   assert.deepEqual(config.owners, ['6281234567890', '6281111111111']);
   assert.equal(config.prefix, '!');
   assert.equal(config.pairing.phone, '6281234567890');
@@ -32,29 +38,42 @@ test('configuration reads user options from settings.js and API credentials from
   assert.throws(() => loadConfig({}, { ...settings, logging: { format: 'xml' } }), /LOG_FORMAT/);
   assert.throws(() => loadConfig({}, { ...settings, prefix: 'bad prefix' }), /BOT_PREFIX/);
   assert.throws(() => loadConfig({}, { ...settings, timezone: 'Not/AZone' }), /TIMEZONE/);
-  assert.equal(loadConfig({}, { owners: ['6281234567890'], commandLimits: { rateLimit: 101 } }).commandLimits.rateLimit, 100);
+  assert.equal(
+    loadConfig({}, { owners: ['6281234567890'], commandLimits: { rateLimit: 101 } }).commandLimits.rateLimit,
+    100
+  );
 });
-
 
 test('dotenv reader preserves existing process values and quoted # characters', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'muse-md-env-'));
   const file = path.join(root, '.env');
   try {
-    fs.writeFileSync(file, 'KEEP=new\nVALUE="secret # still part of value" # trailing comment\nPLAIN=value # comment\n');
+    fs.writeFileSync(
+      file,
+      'KEEP=new\nVALUE="secret # still part of value" # trailing comment\nPLAIN=value # comment\n'
+    );
     const target = { KEEP: 'existing' };
     readDotEnv(file, target);
     assert.equal(target.KEEP, 'existing');
     assert.equal(target.VALUE, 'secret # still part of value');
     assert.equal(target.PLAIN, 'value');
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('logger redaction handles secret fields, query parameters, errors, and media buffers', () => {
-  const sanitized = redact({ apiKey: 'hidden', url: 'https://example.org/?token=hidden', media: Buffer.from('private') });
+  const sanitized = redact({
+    apiKey: 'hidden',
+    url: 'https://example.org/?token=hidden',
+    media: Buffer.from('private')
+  });
   assert.equal(sanitized.apiKey, '[REDACTED]');
   assert.doesNotMatch(sanitized.url, /hidden/);
   assert.equal(sanitized.media, '[Buffer 7 bytes]');
-  const message = redact('Authorization: Bearer bearersecret https://example.org/?key=querysecret&token=tokensecret');
+  const message = redact(
+    'Authorization: Bearer bearersecret https://example.org/?key=querysecret&token=tokensecret'
+  );
   assert.doesNotMatch(message, /bearersecret|querysecret|tokensecret/);
   const credentials = redact('Authorization: Basic basicsecret, Cookie: session=cookiesecret');
   assert.doesNotMatch(credentials, /basicsecret|cookiesecret/);
@@ -65,8 +84,15 @@ test('logger redaction handles secret fields, query parameters, errors, and medi
 
 test('logger emits timestamped structured records and redacts metadata', () => {
   const lines = [];
-  const sink = { info(line) { lines.push(line); } };
-  createLogger({ level: 'info', sink, component: 'test' }).info('Socket aktif.', { token: 'do-not-print', statusCode: 515 });
+  const sink = {
+    info(line) {
+      lines.push(line);
+    }
+  };
+  createLogger({ level: 'info', sink, component: 'test' }).info('Socket aktif.', {
+    token: 'do-not-print',
+    statusCode: 515
+  });
   const record = JSON.parse(lines[0]);
   assert.match(record.timestamp, /^\d{4}-\d\d-\d\dT/);
   assert.equal(record.level, 'INFO');
@@ -78,13 +104,46 @@ test('logger emits timestamped structured records and redacts metadata', () => {
 
 test('pretty logger renders branded cards, honors color settings, and redacts private identity fields', () => {
   const lines = [];
-  const sink = { log(line) { lines.push(line); }, info(line) { lines.push(line); }, warn(line) { lines.push(line); }, error(line) { lines.push(line); }, debug(line) { lines.push(line); } };
-  const logger = createLogger({ level: 'debug', format: 'pretty', colors: false, sink, component: 'test', clock: () => new Date('2026-11-12T14:00:00.000Z') });
+  const sink = {
+    log(line) {
+      lines.push(line);
+    },
+    info(line) {
+      lines.push(line);
+    },
+    warn(line) {
+      lines.push(line);
+    },
+    error(line) {
+      lines.push(line);
+    },
+    debug(line) {
+      lines.push(line);
+    }
+  };
+  const logger = createLogger({
+    level: 'debug',
+    format: 'pretty',
+    colors: false,
+    sink,
+    component: 'test',
+    clock: () => new Date('2026-11-12T14:00:00.000Z')
+  });
   logger.banner({ name: 'MUSE-MD', version: '2.0.0', mode: 'public', prefix: '.' });
   logger.plugins({ discovered: 24, loaded: 24, skipped: 0, commands: 52, plugins: ['menu', 'ping'] });
   logger.connection('open', { credentialsRegistered: true, phoneNumber: '6281234567890' });
-  logger.activity({ command: 'menu', plugin: 'menu', scope: 'group', durationMs: 12, sender: '6281234567890@s.whatsapp.net' });
-  logger.info('Uji kontrol\u001b[31m dan metadata.', { phone: '6281234567890', token: 'private-token', statusCode: 200 });
+  logger.activity({
+    command: 'menu',
+    plugin: 'menu',
+    scope: 'group',
+    durationMs: 12,
+    sender: '6281234567890@s.whatsapp.net'
+  });
+  logger.info('Uji kontrol\u001b[31m dan metadata.', {
+    phone: '6281234567890',
+    token: 'private-token',
+    statusCode: 200
+  });
   const output = lines.join('\n');
   assert.match(output, /MUSE-MD/);
   assert.match(output, /PLUGIN REGISTRY/);
@@ -97,7 +156,14 @@ test('pretty logger renders branded cards, honors color settings, and redacts pr
 
 test('pretty logger can force terminal colors and strips ANSI control sequences from messages', () => {
   const lines = [];
-  const sink = { info(line) { lines.push(line); }, log(line) { lines.push(line); } };
+  const sink = {
+    info(line) {
+      lines.push(line);
+    },
+    log(line) {
+      lines.push(line);
+    }
+  };
   const logger = createLogger({ level: 'info', format: 'pretty', colors: true, sink });
   logger.info('Color test\u001b[2J');
   assert.match(lines[0], /\x1b\[/);
@@ -112,7 +178,20 @@ test('public URL validator rejects loopback addresses before opening a request',
 
 test('silent logger suppresses branded banner, plugin, connection and activity cards', () => {
   const lines = [];
-  const sink = { log(line) { lines.push(line); }, info(line) { lines.push(line); }, warn(line) { lines.push(line); }, error(line) { lines.push(line); } };
+  const sink = {
+    log(line) {
+      lines.push(line);
+    },
+    info(line) {
+      lines.push(line);
+    },
+    warn(line) {
+      lines.push(line);
+    },
+    error(line) {
+      lines.push(line);
+    }
+  };
   const logger = createLogger({ level: 'silent', format: 'pretty', colors: false, sink });
   logger.banner({ name: 'MUSE-MD', version: '2.0.0' });
   logger.plugins({ discovered: 24, loaded: 24, commands: 52 });

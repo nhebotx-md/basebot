@@ -10,7 +10,11 @@ test('messages update handler dispatches Baileys poll updates with minimal conte
   const config = { botName: 'MUSE-MD' };
   const registry = { name: 'registry' };
   const logger = { info() {} };
-  const dispatcher = { async dispatchEvent(...args) { seen.push(args); } };
+  const dispatcher = {
+    async dispatchEvent(...args) {
+      seen.push(args);
+    }
+  };
   const handler = createMessagesUpdateHandler({ dispatcher, client, config, registry, logger });
   const update = [{ key: { id: 'poll-id' }, update: { pollUpdates: [] } }];
 

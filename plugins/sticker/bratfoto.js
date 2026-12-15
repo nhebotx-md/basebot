@@ -56,9 +56,13 @@ module.exports = {
       });
       await ctx.sendMessage(ctx.chat, { image: buffer, caption: 'Brat: ' + text }, { quoted: ctx.m.raw });
     } catch (error) {
-      await progress.fail('Gambar Brat gagal dibuat', { detail: 'Provider tidak tersedia atau respons tidak valid.' });
+      await progress.fail('Gambar Brat gagal dibuat', {
+        detail: 'Provider tidak tersedia atau respons tidak valid.'
+      });
       ctx.logger?.warn?.('Bratfoto gagal diproses.', { error: error?.message || 'Unknown error' });
-      await ctx.reply('Gagal membuat Bratfoto: ' + String(error?.message || 'provider tidak tersedia').slice(0, 180));
+      await ctx.reply(
+        'Gagal membuat Bratfoto: ' + String(error?.message || 'provider tidak tersedia').slice(0, 180)
+      );
     }
   }
 };

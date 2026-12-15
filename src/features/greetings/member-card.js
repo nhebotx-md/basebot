@@ -3,13 +3,20 @@
 const THEMES = Object.freeze(['orbit', 'senja', 'tiket']);
 
 function clean(value, limit) {
-  const chars = Array.from(String(value || '').replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '').trim());
+  const chars = Array.from(
+    String(value || '')
+      .replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '')
+      .trim()
+  );
   return chars.length > limit ? chars.slice(0, limit - 1).join('') + '…' : chars.join('');
 }
 
 function label(x, y, value, size, color, width = 0, anchor = 'start', weight = 700) {
   // Approximate glyph widths conservatively for long names and CJK characters.
-  const units = Array.from(value).reduce((n, c) => n + (/[WM@%]|[^\x00-\xff]/.test(c) ? 1.1 : /[ iltI.]/.test(c) ? 0.4 : 0.8), 0);
+  const units = Array.from(value).reduce(
+    (n, c) => n + (/[WM@%]|[^\x00-\xff]/.test(c) ? 1.1 : /[ iltI.]/.test(c) ? 0.4 : 0.8),
+    0
+  );
   const fontSize = width ? Math.min(size, Math.floor(width / Math.max(1, units))) : size;
   const safe = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${fontSize}" font-weight="${weight}" fill="${color}">${safe}</text>`;
@@ -19,12 +26,12 @@ function portrait(data, x, y, r, color, bg) {
   const { photo, name } = data;
   const initial = Array.from(name)[0];
   const content = photo?.length
-    ? `<image x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="data:image/jpeg;base64,${photo.toString('base64')}"/>`
+    ? `<image x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="data:image/jpeg;base64,${photo.toString('base64')}"/>`
     : initial && /\p{L}/u.test(initial)
       ? label(0, r * 0.38, initial.toUpperCase(), r * 1.08, color, r * 1.6, 'middle')
-      : `<circle cy="${-r*0.26}" r="${r*0.32}" fill="${color}"/><path d="M${-r*0.6} ${r*0.55}a${r*0.6} ${r*0.5} 0 0 1 ${r*1.2} 0Z" fill="${color}"/>`;
+      : `<circle cy="${-r * 0.26}" r="${r * 0.32}" fill="${color}"/><path d="M${-r * 0.6} ${r * 0.55}a${r * 0.6} ${r * 0.5} 0 0 1 ${r * 1.2} 0Z" fill="${color}"/>`;
   return `<g transform="translate(${x} ${y})"><defs><clipPath id="face"><circle r="${r}"/></clipPath></defs>
-    <circle r="${r+7}" fill="${bg}" stroke="${color}" stroke-width="6"/>${content}</g>`;
+    <circle r="${r + 7}" fill="${bg}" stroke="${color}" stroke-width="6"/>${content}</g>`;
 }
 
 function sky(top, bottom) {
@@ -33,15 +40,21 @@ function sky(top, bottom) {
 }
 
 function stars() {
-  return Array.from({ length: 96 }, (_, i) =>
-    `<circle cx="${(i*457)%1200}" cy="${(i*i*73)%480}" r="${i%9 ? 1.4 : 2.7}" fill="#ffffff" opacity=".55"/>`).join('');
+  return Array.from(
+    { length: 96 },
+    (_, i) =>
+      `<circle cx="${(i * 457) % 1200}" cy="${(i * i * 73) % 480}" r="${i % 9 ? 1.4 : 2.7}" fill="#ffffff" opacity=".55"/>`
+  ).join('');
 }
 
 function orbit(data) {
   const { join, title, display, subject, members } = data;
   const accent = join ? '#73ffdc' : '#ffbcf0';
   const glow = join ? '#2367de' : '#a336d4';
-  return sky('#070c26', '#151347') + stars() + `
+  return (
+    sky('#070c26', '#151347') +
+    stars() +
+    `
     <defs>
       <radialGradient id="nebula"><stop stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
       <linearGradient id="rim" x2="0" y2="1"><stop stop-color="${accent}"/><stop offset=".08" stop-color="${glow}"/><stop offset=".45" stop-color="#110f3f"/></linearGradient>
@@ -60,15 +73,22 @@ function orbit(data) {
     ${label(58, 194, title, 76, '#fff', 640)}
     ${label(62, 279, display, 60, accent, 605)}
     <path d="M65 333H534" stroke="#ffffff" opacity=".35" stroke-width="2"/>
-    ${label(65, 400, members, 31, '#e1e6ff', 525, 'start', 400)}`;
+    ${label(65, 400, members, 31, '#e1e6ff', 525, 'start', 400)}`
+  );
 }
 
 function senja(data) {
   const { join, title, display, subject, members } = data;
   const light = join ? '#fff1bd' : '#ffdfbb';
-  const trees = Array.from({ length: 30 }, (_, i) =>
-    `<path transform="translate(${i*42} 480) scale(${0.48+(i*7%11)/9})" d="M-32 0L-13 -24h-11L-9 -48h-8L0 -89l17 41H9l15 24H13L32 0" fill="#211932"/>`).join('');
-  return sky(join ? '#ffb786' : '#554593', join ? '#ff7195' : '#fa8d7a') + (join ? '' : stars()) + `
+  const trees = Array.from(
+    { length: 30 },
+    (_, i) =>
+      `<path transform="translate(${i * 42} 480) scale(${0.48 + ((i * 7) % 11) / 9})" d="M-32 0L-13 -24h-11L-9 -48h-8L0 -89l17 41H9l15 24H13L32 0" fill="#211932"/>`
+  ).join('');
+  return (
+    sky(join ? '#ffb786' : '#554593', join ? '#ff7195' : '#fa8d7a') +
+    (join ? '' : stars()) +
+    `
     <circle cx="245" cy="227" r="204" fill="${light}" opacity=".23"/>
     <circle cx="245" cy="227" r="176" fill="${light}"/>
     <path d="M0 181L135 234 370 167 510 261 714 171 856 212 1080 140 1200 182V480H0Z" fill="${join ? '#d35d66' : '#8d527d'}"/>
@@ -83,15 +103,18 @@ function senja(data) {
     ${label(493, 95, title, 70, join ? '#411733' : '#fff5de', 666)}
     ${label(497, 154, subject, 34, join ? '#411733' : '#fff5de', 645)}
     ${label(495, 329, display, 62, '#fff8ee', 645)}
-    ${label(498, 394, members, 32, light, 610, 'start', 400)}`;
+    ${label(498, 394, members, 32, light, 610, 'start', 400)}`
+  );
 }
 
 function tiket(data) {
   const { join, display, subject, members } = data;
   const ink = join ? '#123e40' : '#422343';
   const accent = join ? '#beef89' : '#ff9578';
-  const barcode = Array.from({ length: 39 }, (_, i) =>
-    `<rect x="${946+i*5}" y="297" width="${i*7%4+1}" height="70" fill="${ink}"/>`).join('');
+  const barcode = Array.from(
+    { length: 39 },
+    (_, i) => `<rect x="${946 + i * 5}" y="297" width="${((i * 7) % 4) + 1}" height="70" fill="${ink}"/>`
+  ).join('');
   return `<rect width="1200" height="480" fill="${ink}"/>
     <rect x="28" y="28" width="1144" height="424" rx="38" fill="#fff6df"/>
     <path d="M906 28h228q38 0 38 38v348q0 38 -38 38H906Z" fill="${accent}"/>
@@ -113,7 +136,10 @@ function tiket(data) {
 function renderMemberSvg({ kind, theme, name, subject, count, photo }) {
   const join = kind === 'welcome';
   const data = {
-    join, photo, name: clean(name, 20), subject: clean(subject, 28) || 'Grup WhatsApp',
+    join,
+    photo,
+    name: clean(name, 20),
+    subject: clean(subject, 28) || 'Grup WhatsApp',
     title: join ? 'Selamat datang' : 'Sampai jumpa',
     members: Number.isInteger(count) && count >= 0 ? count + ' anggota' : 'Komunitas WhatsApp'
   };

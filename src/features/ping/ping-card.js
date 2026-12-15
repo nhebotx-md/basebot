@@ -36,14 +36,16 @@ function meter(x, title, info, footer) {
   const color = info?.percent >= 90 ? amber : mint;
   const percent = info ? info.percent + '%' : '—';
   const value = info ? bytes(info.used) + ' / ' + bytes(info.total) : 'Tidak tersedia';
-  const width = info ? Math.round(488 * info.percent / 100) : 0;
-  return box(x, 939, 546, 223)
-    + text(x + 28, 986, title, 29, muted)
-    + text(x + 517, 986, percent, 31, color, 700, 'end')
-    + text(x + 28, 1041, value, value.length > 22 ? 30 : 36)
-    + `<rect x="${x + 28}" y="1065" width="488" height="13" rx="6" fill="#334b68"/>`
-    + (width ? `<rect x="${x + 28}" y="1065" width="${width}" height="13" rx="6" fill="${color}"/>` : '')
-    + text(x + 28, 1131, footer, 26, muted, 400);
+  const width = info ? Math.round((488 * info.percent) / 100) : 0;
+  return (
+    box(x, 939, 546, 223) +
+    text(x + 28, 986, title, 29, muted) +
+    text(x + 517, 986, percent, 31, color, 700, 'end') +
+    text(x + 28, 1041, value, value.length > 22 ? 30 : 36) +
+    `<rect x="${x + 28}" y="1065" width="488" height="13" rx="6" fill="#334b68"/>` +
+    (width ? `<rect x="${x + 28}" y="1065" width="${width}" height="13" rx="6" fill="${color}"/>` : '') +
+    text(x + 28, 1131, footer, 26, muted, 400)
+  );
 }
 
 function renderPingSvg(d) {
@@ -52,22 +54,33 @@ function renderPingSvg(d) {
   const provider = d.providers[0];
   const active = d.providers.filter(p => p.active).length;
   const providerLabel = active ? 'PROVIDER AKTIF' : provider ? 'TERAKHIR DIPAKAI' : 'PROVIDER UNDUHAN';
-  const providerName = provider ? provider.name + (active > 1 ? ' +' + (active - 1) : '') : 'Belum ada aktivitas';
+  const providerName = provider
+    ? provider.name + (active > 1 ? ' +' + (active - 1) : '')
+    : 'Belum ada aktivitas';
   const stats = [
     ['CPU proses', d.cpu + '%', (d.cores ?? '—') + ' inti tersedia'],
     ['RAM bot (RSS)', d.rss + ' MiB', 'Heap ' + d.heap + '/' + d.heapTotal + ' MiB'],
     ['Event loop', d.loop == null ? '—' : d.loop + ' ms', 'Persentil 95'],
-    ['Plugin aktif', (d.plugins.enabled ?? '—') + ' / ' + (d.plugins.total ?? '—'), (d.plugins.commands ?? '—') + ' perintah'],
+    [
+      'Plugin aktif',
+      (d.plugins.enabled ?? '—') + ' / ' + (d.plugins.total ?? '—'),
+      (d.plugins.commands ?? '—') + ' perintah'
+    ],
     ['Antrean', String(d.jobs.queued ?? '—'), (d.jobs.active ?? '—') + ' tugas aktif'],
     ['Database', d.database, (d.retries ?? '—') + ' koneksi ulang']
   ];
-  const cards = stats.map(([title, value, sub], i) => {
-    const x = 42 + i % 3 * 380;
-    const y = 565 + Math.floor(i / 3) * 186;
-    return box(x, y, 356, 164) + text(x+26, y+43, title, 28, muted, 400)
-      + text(x+26, y+98, value, value.length > 10 ? 32 : 42)
-      + text(x+26, y+138, sub, 25, muted, 400);
-  }).join('');
+  const cards = stats
+    .map(([title, value, sub], i) => {
+      const x = 42 + (i % 3) * 380;
+      const y = 565 + Math.floor(i / 3) * 186;
+      return (
+        box(x, y, 356, 164) +
+        text(x + 26, y + 43, title, 28, muted, 400) +
+        text(x + 26, y + 98, value, value.length > 10 ? 32 : 42) +
+        text(x + 26, y + 138, sub, 25, muted, 400)
+      );
+    })
+    .join('');
   const networkSize = Math.min(42, Math.floor(570 / Math.max(1, Math.min(d.isp.length, 28) * 0.75)));
   // @napi-rs/image renders SVG at 4x intrinsic dimensions.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="332" viewBox="0 0 1200 1328" font-family="DejaVu Sans, Arial, sans-serif">

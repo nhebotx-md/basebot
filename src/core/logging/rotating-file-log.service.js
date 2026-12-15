@@ -4,8 +4,19 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 class RotatingFileLog {
-  constructor({ directory = './logs', filename = 'muse-md.jsonl', maxBytes = 5 * 1024 * 1024, maxFiles = 5, maxPendingWrites = 2000 } = {}) {
-    if (typeof filename !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(filename) || filename === '.' || filename === '..') {
+  constructor({
+    directory = './logs',
+    filename = 'muse-md.jsonl',
+    maxBytes = 5 * 1024 * 1024,
+    maxFiles = 5,
+    maxPendingWrites = 2000
+  } = {}) {
+    if (
+      typeof filename !== 'string' ||
+      !/^[a-zA-Z0-9._-]{1,64}$/.test(filename) ||
+      filename === '.' ||
+      filename === '..'
+    ) {
       throw new TypeError('Nama file log tidak valid.');
     }
     this.directory = path.resolve(directory);
@@ -28,8 +39,11 @@ class RotatingFileLog {
   write(entry) {
     if (!this.enabled || this.closed) return false;
     let line;
-    try { line = JSON.stringify(entry) + '\n'; }
-    catch { line = JSON.stringify({ level: 'ERROR', message: 'Log entry tidak dapat diserialisasi.' }) + '\n'; }
+    try {
+      line = JSON.stringify(entry) + '\n';
+    } catch {
+      line = JSON.stringify({ level: 'ERROR', message: 'Log entry tidak dapat diserialisasi.' }) + '\n';
+    }
     if (this.pending >= this.maxPendingWrites) {
       this.dropped += 1;
       return false;
@@ -41,27 +55,33 @@ class RotatingFileLog {
       if (this.dropped > 0) {
         const dropped = this.dropped;
         this.dropped = 0;
-        await this.appendLine(JSON.stringify({
-          timestamp: new Date().toISOString(),
-          level: 'WARN',
-          component: 'LOGGER',
-          message: 'Sebagian record log dilewati karena antrean file penuh.',
-          data: { dropped }
-        }) + '\n');
+        await this.appendLine(
+          JSON.stringify({
+            timestamp: new Date().toISOString(),
+            level: 'WARN',
+            component: 'LOGGER',
+            message: 'Sebagian record log dilewati karena antrean file penuh.',
+            data: { dropped }
+          }) + '\n'
+        );
       }
       await this.appendLine(line);
     });
-    this.queue = operation.catch(error => {
-      this.failedWrites += 1;
-      this.lastError = String(error?.code || error?.name || 'FILE_LOG_ERROR');
-      this.enabled = false;
-      if (!this.reportedError) {
-        this.reportedError = true;
-        process.stderr?.write?.('[MUSE-MD] File logger dinonaktifkan setelah kegagalan penulisan. Periksa direktori log dan izin penyimpanan.\n');
-      }
-    }).finally(() => {
-      this.pending = Math.max(0, this.pending - 1);
-    });
+    this.queue = operation
+      .catch(error => {
+        this.failedWrites += 1;
+        this.lastError = String(error?.code || error?.name || 'FILE_LOG_ERROR');
+        this.enabled = false;
+        if (!this.reportedError) {
+          this.reportedError = true;
+          process.stderr?.write?.(
+            '[MUSE-MD] File logger dinonaktifkan setelah kegagalan penulisan. Periksa direktori log dan izin penyimpanan.\n'
+          );
+        }
+      })
+      .finally(() => {
+        this.pending = Math.max(0, this.pending - 1);
+      });
     return true;
   }
 

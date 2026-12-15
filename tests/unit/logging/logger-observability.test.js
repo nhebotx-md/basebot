@@ -10,10 +10,18 @@ const { createLogger } = require('../../../src/core/logging/logger.service');
 test('message terminal panel never prints contact or group names', () => {
   const lines = [];
   const sink = {
-    log(line) { lines.push(String(line)); },
-    info(line) { lines.push(String(line)); },
-    warn(line) { lines.push(String(line)); },
-    error(line) { lines.push(String(line)); }
+    log(line) {
+      lines.push(String(line));
+    },
+    info(line) {
+      lines.push(String(line));
+    },
+    warn(line) {
+      lines.push(String(line));
+    },
+    error(line) {
+      lines.push(String(line));
+    }
   };
   const logger = createLogger({ level: 'info', format: 'pretty', colors: false, sink });
   logger.message({
@@ -65,7 +73,15 @@ test('file logger writes sanitized JSONL records and rotates within retention li
 
 test('file logger can be disabled without changing terminal JSON logging', async () => {
   const lines = [];
-  const logger = createLogger({ format: 'json', sink: { info(line) { lines.push(line); } }, file: null });
+  const logger = createLogger({
+    format: 'json',
+    sink: {
+      info(line) {
+        lines.push(line);
+      }
+    },
+    file: null
+  });
   logger.info('console only');
   assert.equal(JSON.parse(lines[0]).message, 'console only');
   assert.deepEqual(logger.fileStatus(), { enabled: false, closed: true });

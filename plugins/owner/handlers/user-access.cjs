@@ -17,24 +17,48 @@ module.exports = {
     const users = ctx.services?.users;
     if (!users) return ctx.reply('UserService belum tersedia.');
     const target = resolveTarget(ctx);
-    if (!target) return ctx.reply('Nomor target wajib berupa nomor WhatsApp internasional, contoh: .setrole 6281234567890 premium');
+    if (!target)
+      return ctx.reply(
+        'Nomor target wajib berupa nomor WhatsApp internasional, contoh: .setrole 6281234567890 premium'
+      );
     const action = ctx.command;
     try {
       if (action === 'setrole') {
         const role = String(ctx.args?.[1] || '').toLowerCase();
         const profile = await users.setRole(target, role);
-        return ctx.reply('Role *' + profile.role + '* berhasil diterapkan ke *' + profile.name + '* (' + target.split('@')[0] + ').');
+        return ctx.reply(
+          'Role *' +
+            profile.role +
+            '* berhasil diterapkan ke *' +
+            profile.name +
+            '* (' +
+            target.split('@')[0] +
+            ').'
+        );
       }
-      const descriptor = String(ctx.args?.[1] || '').trim().toLowerCase();
+      const descriptor = String(ctx.args?.[1] || '')
+        .trim()
+        .toLowerCase();
       const match = /^(command|kategori):([a-z0-9_-]{1,40})$/.exec(descriptor);
       if (!match) return ctx.reply('Format: .' + action + ' 628xxxx command:namacommand atau kategori:slug');
       const [, typeLabel, value] = match;
       const type = typeLabel === 'kategori' ? 'category' : 'command';
-      const profile = action === 'grantakses'
-        ? await users.grantAccess(target, type, value)
-        : await users.revokeAccess(target, type, value);
+      const profile =
+        action === 'grantakses'
+          ? await users.grantAccess(target, type, value)
+          : await users.revokeAccess(target, type, value);
       const label = type === 'category' ? 'kategori ' : 'command ';
-      return ctx.reply((action === 'grantakses' ? 'Akses diberikan: ' : 'Akses dicabut: ') + '*' + label + value + '* untuk *' + profile.name + '*. Role akun: *' + profile.role + '*.');
+      return ctx.reply(
+        (action === 'grantakses' ? 'Akses diberikan: ' : 'Akses dicabut: ') +
+          '*' +
+          label +
+          value +
+          '* untuk *' +
+          profile.name +
+          '*. Role akun: *' +
+          profile.role +
+          '*.'
+      );
     } catch (error) {
       return ctx.reply('Gagal mengubah akses: ' + error.message);
     }

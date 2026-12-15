@@ -27,8 +27,16 @@ test('identity resolver maps LID to phone identity and caches both directions', 
 test('identity resolver falls back to the original LID when mapping fails', async () => {
   const client = {
     decodeJid: value => value,
-    signalRepository: { lidMapping: { async getPNForLID() { throw new Error('mapping unavailable'); } } },
-    async findUserId() { throw new Error('lookup unavailable'); }
+    signalRepository: {
+      lidMapping: {
+        async getPNForLID() {
+          throw new Error('mapping unavailable');
+        }
+      }
+    },
+    async findUserId() {
+      throw new Error('lookup unavailable');
+    }
   };
   const resolver = new IdentityResolver(client);
   const result = await resolver.resolvePair('99999@lid');

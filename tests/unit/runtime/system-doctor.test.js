@@ -21,7 +21,8 @@ test('doctor produces structured checks and never exposes credentials', async ()
     database: { status: () => ({ initialized: true, closed: false }) },
     connection: { status: { state: 'open' } },
     pluginManager: { stats: () => ({ total: 1, enabled: 1 }) },
-    cwd: root, nodeVersion: 'v24.0.0'
+    cwd: root,
+    nodeVersion: 'v24.0.0'
   });
   const report = await service.run();
   assert.ok(report.checks.some(item => item.name === 'Database' && item.status === 'pass'));

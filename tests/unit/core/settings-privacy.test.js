@@ -18,9 +18,13 @@ test('configuration resolver prefers ignored local settings and safely falls bac
 });
 
 test('max queued setting is bounded and provider secrets remain environment-only', () => {
-  const config = loadConfig({ SOCLIP_API_KEY: 'private-key', TTS_API_KEY: 'tts-key' }, {
-    owners: ['6281234567890'], commandLimits: { maxQueued: 40 }
-  });
+  const config = loadConfig(
+    { SOCLIP_API_KEY: 'private-key', TTS_API_KEY: 'tts-key' },
+    {
+      owners: ['6281234567890'],
+      commandLimits: { maxQueued: 40 }
+    }
+  );
   assert.equal(config.commandLimits.maxQueued, 40);
   assert.equal(config.downloaders.soclipApiKey, 'private-key');
   assert.equal(config.tts.apiKey, 'tts-key');

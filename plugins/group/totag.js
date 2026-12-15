@@ -13,10 +13,14 @@ module.exports = {
       return ctx.reply('Daftar anggota grup tidak tersedia.');
     }
     if (!ctx.quoted) return ctx.reply('Balas pesan yang ingin dikirim ulang dengan mention seluruh anggota.');
-    const mentions = [...new Set(participants.map(item => item?.id).filter(id => typeof id === 'string' && id.includes('@')))];
+    const mentions = [
+      ...new Set(participants.map(item => item?.id).filter(id => typeof id === 'string' && id.includes('@')))
+    ];
     const quotedText = String(ctx.quoted.text || '').trim();
     if (!quotedText) {
-      return ctx.reply('Pesan yang dibalas tidak berisi teks. Untuk saat ini .totag hanya mendukung pesan teks.');
+      return ctx.reply(
+        'Pesan yang dibalas tidak berisi teks. Untuk saat ini .totag hanya mendukung pesan teks.'
+      );
     }
     const text = quotedText.slice(0, 5000) + '\n\n' + mentions.map(jid => '@' + jid.split('@')[0]).join(' ');
     await ctx.sendMessage(ctx.chat, { text, mentions }, { quoted: ctx.m.raw });

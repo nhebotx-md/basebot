@@ -15,7 +15,8 @@ test('anti-link detection catches common external URLs without matching ordinary
     'wa.me/628123456789',
     't.me/example',
     'https://bit.ly/example'
-  ]) assert.equal(containsExternalLink(value), true, value);
+  ])
+    assert.equal(containsExternalLink(value), true, value);
   assert.equal(containsExternalLink('ini pesan biasa tanpa tautan'), false);
   assert.equal(containsExternalLink(''), false);
 });
@@ -32,7 +33,10 @@ test('PatrickMD group controls and Bratfoto plugin register in their intended ca
 });
 
 test('Bratfoto validates returned image signatures and text length', () => {
-  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(1024)]);
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(1024)
+  ]);
   assert.equal(bratfoto.isImageBuffer(png), true);
   assert.equal(bratfoto.isImageBuffer(Buffer.from('<html>not an image</html>')), false);
   assert.equal(bratfoto.MAX_TEXT_LENGTH, 150);

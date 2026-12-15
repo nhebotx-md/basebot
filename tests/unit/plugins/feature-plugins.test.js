@@ -17,13 +17,30 @@ function baseContext(overrides = {}) {
   const replies = [];
   const sent = [];
   return {
-    command: '', text: '', prefix: '.', chat: '120363000000000000@g.us',
-    isGroup: true, isPrivate: false, isGroupAdmin: true, isBotAdmin: true,
+    command: '',
+    text: '',
+    prefix: '.',
+    chat: '120363000000000000@g.us',
+    isGroup: true,
+    isPrivate: false,
+    isGroupAdmin: true,
+    isBotAdmin: true,
     m: { raw: { key: { id: 'command' } }, mentionedJid: [] },
-    client: { user: { id: '628123@s.whatsapp.net' }, async sendMessage(...args) { sent.push(args); } },
-    async reply(text) { replies.push(String(text)); },
-    async sendMessage(...args) { sent.push(args); },
-    replies, sent, ...overrides
+    client: {
+      user: { id: '628123@s.whatsapp.net' },
+      async sendMessage(...args) {
+        sent.push(args);
+      }
+    },
+    async reply(text) {
+      replies.push(String(text));
+    },
+    async sendMessage(...args) {
+      sent.push(args);
+    },
+    replies,
+    sent,
+    ...overrides
   };
 }
 
@@ -39,8 +56,13 @@ test('group admin plugins register separate read and bot-admin-gated capabilitie
 test('group settings call only the validated Baileys setting operation', async () => {
   const calls = [];
   const ctx = baseContext({
-    command: 'grupset', text: 'pengumuman on',
-    client: { async groupSettingUpdate(...args) { calls.push(args); } }
+    command: 'grupset',
+    text: 'pengumuman on',
+    client: {
+      async groupSettingUpdate(...args) {
+        calls.push(args);
+      }
+    }
   });
   await groupSettings.execute(ctx);
   assert.deepEqual(calls, [['120363000000000000@g.us', 'announcement']]);
@@ -54,9 +76,14 @@ test('group settings call only the validated Baileys setting operation', async (
 test('member mutations require exactly one mention and use Baileys groupParticipantsUpdate', async () => {
   const calls = [];
   const ctx = baseContext({
-    command: 'anggota', text: 'promote',
+    command: 'anggota',
+    text: 'promote',
     m: { mentionedJid: ['628111@s.whatsapp.net'] },
-    client: { async groupParticipantsUpdate(...args) { calls.push(args); } }
+    client: {
+      async groupParticipantsUpdate(...args) {
+        calls.push(args);
+      }
+    }
   });
   await groupMembers.execute(ctx);
   assert.deepEqual(calls, [['120363000000000000@g.us', ['628111@s.whatsapp.net'], 'promote']]);
@@ -69,11 +96,16 @@ test('member mutations require exactly one mention and use Baileys groupParticip
 test('join request actions do nothing unless the mentioned user is pending', async () => {
   const calls = [];
   const ctx = baseContext({
-    command: 'joinrequest', text: 'approve',
+    command: 'joinrequest',
+    text: 'approve',
     m: { mentionedJid: ['628111@s.whatsapp.net'] },
     client: {
-      async groupRequestParticipantsList() { return [{ jid: '628222@s.whatsapp.net' }]; },
-      async groupRequestParticipantsUpdate(...args) { calls.push(args); }
+      async groupRequestParticipantsList() {
+        return [{ jid: '628222@s.whatsapp.net' }];
+      },
+      async groupRequestParticipantsUpdate(...args) {
+        calls.push(args);
+      }
     }
   });
   await groupRequestAction.execute(ctx);
@@ -85,24 +117,40 @@ test('poll creation validates options, stores message, and results expose counts
   const chat = '120363000000000000@g.us';
   const pollMessage = {
     key: { id: 'poll-id', remoteJid: chat, fromMe: true },
-    message: { pollCreationMessage: { name: 'Pilih', options: [{ optionName: 'Setuju' }, { optionName: 'Tidak' }] } }
+    message: {
+      pollCreationMessage: { name: 'Pilih', options: [{ optionName: 'Setuju' }, { optionName: 'Tidak' }] }
+    }
   };
   const ctx = baseContext({
-    command: 'poll', text: 'Pilih | Setuju | Tidak',
-    async sendMessage(...args) { this.sent.push(args); return pollMessage; }
+    command: 'poll',
+    text: 'Pilih | Setuju | Tidak',
+    async sendMessage(...args) {
+      this.sent.push(args);
+      return pollMessage;
+    }
   });
   await poll.execute(ctx);
   assert.equal(ctx.sent[0][1].poll.name, 'Pilih');
   assert.deepEqual(ctx.sent[0][1].poll.values, ['Setuju', 'Tidak']);
 
   const selectedHash = createHash('sha256').update(Buffer.from('Setuju')).digest();
-  await poll.onEvent({ client: ctx.client }, [{
-    key: { id: 'poll-id', remoteJid: chat },
-    update: { pollUpdates: [{ pollUpdateMessageKey: { participant: '628999@s.whatsapp.net' }, vote: { selectedOptions: [selectedHash] } }] }
-  }]);
+  await poll.onEvent({ client: ctx.client }, [
+    {
+      key: { id: 'poll-id', remoteJid: chat },
+      update: {
+        pollUpdates: [
+          {
+            pollUpdateMessageKey: { participant: '628999@s.whatsapp.net' },
+            vote: { selectedOptions: [selectedHash] }
+          }
+        ]
+      }
+    }
+  ]);
 
   const resultContext = baseContext({
-    command: 'pollhasil', chat,
+    command: 'pollhasil',
+    chat,
     quoted: { key: { id: 'poll-id', remoteJid: chat } },
     client: ctx.client
   });
@@ -118,16 +166,23 @@ test('poll creation validates options, stores message, and results expose counts
 test('message actions fail closed for another person’s message, but allow a tracked bot message edit', async () => {
   const calls = [];
   const denied = baseContext({
-    command: 'edit', text: 'ubah', quoted: { key: { id: 'other', remoteJid: '120363000000000000@g.us', fromMe: false } }
+    command: 'edit',
+    text: 'ubah',
+    quoted: { key: { id: 'other', remoteJid: '120363000000000000@g.us', fromMe: false } }
   });
   await actions.execute(denied);
   assert.equal(denied.replies.length, 1);
   assert.equal(denied.sent.length, 0);
 
   const allowed = baseContext({
-    command: 'edit', text: 'teks baru',
+    command: 'edit',
+    text: 'teks baru',
     quoted: { key: { id: 'own', remoteJid: '120363000000000000@g.us', fromMe: true } },
-    client: { async sendMessage(...args) { calls.push(args); } }
+    client: {
+      async sendMessage(...args) {
+        calls.push(args);
+      }
+    }
   });
   await actions.execute(allowed);
   assert.equal(calls[0][1].text, 'teks baru');
@@ -136,12 +191,36 @@ test('message actions fail closed for another person’s message, but allow a tr
 
 test('interactive menu lists only permission-visible categories with executable catmenu row IDs', async () => {
   const registry = new PluginRegistry();
-  registry.register({ name: 'media-sticker', commands: ['sticker'], category: 'media', description: 'Sticker', usage: '.sticker', permissions: {}, execute: async () => {} });
-  registry.register({ name: 'private-owner', commands: ['secret'], category: 'owner', description: 'Secret', usage: '.secret', permissions: {}, execute: async () => {} });
+  registry.register({
+    name: 'media-sticker',
+    commands: ['sticker'],
+    category: 'media',
+    description: 'Sticker',
+    usage: '.sticker',
+    permissions: {},
+    execute: async () => {}
+  });
+  registry.register({
+    name: 'private-owner',
+    commands: ['secret'],
+    category: 'owner',
+    description: 'Secret',
+    usage: '.secret',
+    permissions: {},
+    execute: async () => {}
+  });
   const ctx = baseContext({
-    isGroup: false, isPrivate: true, isGroupAdmin: false, isOwner: false, publicMode: true,
-    userRole: 'user', isRegistered: true, userAccess: { commands: [], categories: [] },
-    registry, m: { raw: { id: 'invoker' } }, config: { prefix: '.' }
+    isGroup: false,
+    isPrivate: true,
+    isGroupAdmin: false,
+    isOwner: false,
+    publicMode: true,
+    userRole: 'user',
+    isRegistered: true,
+    userAccess: { commands: [], categories: [] },
+    registry,
+    m: { raw: { id: 'invoker' } },
+    config: { prefix: '.' }
   });
   await interactiveMenu.execute(ctx);
   const payload = ctx.sent[0][1];

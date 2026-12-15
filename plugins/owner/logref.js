@@ -40,14 +40,28 @@ module.exports = {
     const query = String(ctx.args?.[0] || '').trim();
     if (!query) return ctx.reply('Gunakan .logref <REF>. Contoh: ' + ctx.prefix + 'logref 6E397A04');
     let reference;
-    try { reference = normalizeReference(query); }
-    catch { return ctx.reply('ID referensi harus 8 karakter heksadesimal. Contoh: ' + ctx.prefix + 'logref 6E397A04'); }
+    try {
+      reference = normalizeReference(query);
+    } catch {
+      return ctx.reply(
+        'ID referensi harus 8 karakter heksadesimal. Contoh: ' + ctx.prefix + 'logref 6E397A04'
+      );
+    }
     const { directory, filename } = logPaths(ctx.config);
     let entry;
-    try { entry = await findErrorByReference({ directory, filename, reference }); }
-    catch { return ctx.reply('Log error gagal dibaca dari ' + directory + '.'); }
+    try {
+      entry = await findErrorByReference({ directory, filename, reference });
+    } catch {
+      return ctx.reply('Log error gagal dibaca dari ' + directory + '.');
+    }
     if (!entry) {
-      return ctx.reply('Log dengan REF ' + reference + ' tidak ditemukan di ' + filename + ' (termasuk file rotasi). Pastikan REF benar dan log belum terhapus oleh rotasi.');
+      return ctx.reply(
+        'Log dengan REF ' +
+          reference +
+          ' tidak ditemukan di ' +
+          filename +
+          ' (termasuk file rotasi). Pastikan REF benar dan log belum terhapus oleh rotasi.'
+      );
     }
     await ctx.reply(formatErrorLogEntry(entry));
   }

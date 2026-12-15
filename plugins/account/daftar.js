@@ -8,7 +8,9 @@ module.exports = {
   usage: '.daftar nama',
   permissions: { registrationExempt: true },
   async execute(ctx) {
-    const name = String(ctx.text || '').trim().slice(0, 80);
+    const name = String(ctx.text || '')
+      .trim()
+      .slice(0, 80);
     if (!name || name.length < 2) {
       await ctx.reply('Format pendaftaran: *' + ctx.prefix + 'daftar nama kamu*');
       return;
@@ -22,13 +24,15 @@ module.exports = {
       await ctx.reply('Akun kamu sudah terdaftar sebagai *' + result.profile.role + '*.');
       return;
     }
-    await ctx.reply([
-      '╭─〔 ✅ *PENDAFTARAN BERHASIL* 〕',
-      '│ Nama: *' + result.profile.name + '*',
-      '│ Role: *user*',
-      '│ Status: *Aktif*',
-      '╰────────────────',
-      'Akunmu sudah tersimpan di database MUSE-MD. Fitur yang bisa digunakan mengikuti role dan izin akun.'
-    ].join('\n'));
+    await ctx.reply(
+      [
+        '╭─〔 ✅ *PENDAFTARAN BERHASIL* 〕',
+        '│ Nama: *' + result.profile.name + '*',
+        '│ Role: *user*',
+        '│ Status: *Aktif*',
+        '╰────────────────',
+        'Akunmu sudah tersimpan di database MUSE-MD. Fitur yang bisa digunakan mengikuti role dan izin akun.'
+      ].join('\n')
+    );
   }
 };

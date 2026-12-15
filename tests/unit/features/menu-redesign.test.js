@@ -33,9 +33,16 @@ function fixture() {
   const replies = [];
   const sends = [];
   const ctx = {
-    command: 'allmenu', args: [], prefix: '.', pushname: 'Tester',
-    isOwner: false, isGroupAdmin: false, isGroup: false, isPrivate: true,
-    userRole: 'user', registry,
+    command: 'allmenu',
+    args: [],
+    prefix: '.',
+    pushname: 'Tester',
+    isOwner: false,
+    isGroupAdmin: false,
+    isGroup: false,
+    isPrivate: true,
+    userRole: 'user',
+    registry,
     reply: async value => replies.push(value),
     sendMessage: async (...args) => sends.push(args)
   };
@@ -65,7 +72,10 @@ test('allmenu only renders accessible commands grouped by category', () => {
   assert.match(output, /SEMUA PERINTAH/);
   assert.doesNotMatch(output, /Ⓞ Pemilik/);
   const original = ctx.registry.list();
-  ctx.registry.list = () => [...original, { ...feature, name:'secret', category:'owner', commands:['secret'], permissions:{ ownerOnly:true } }];
+  ctx.registry.list = () => [
+    ...original,
+    { ...feature, name: 'secret', category: 'owner', commands: ['secret'], permissions: { ownerOnly: true } }
+  ];
   assert.doesNotMatch(service.renderAllMenu(ctx), /secret|Ⓞ Pemilik/);
   const owner = service.renderAllMenu({ ...ctx, isOwner: true });
   assert.match(owner, /\.secret/);

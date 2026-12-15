@@ -1,7 +1,9 @@
 'use strict';
 
 function clean(value) {
-  return String(value || '').replace(/[\r\n\t]/g, ' ').slice(0, 100);
+  return String(value || '')
+    .replace(/[\r\n\t]/g, ' ')
+    .slice(0, 100);
 }
 
 module.exports = {
@@ -59,15 +61,17 @@ module.exports = {
         await ctx.reply('Plugin "' + clean(target) + '" tidak ditemukan.');
         return;
       }
-      await ctx.reply([
-        '*PLUGIN: ' + item.name + '*',
-        'Status: ' + (item.enabled ? 'Aktif' : 'Nonaktif'),
-        'Kategori: ' + clean(item.category),
-        'Command: ' + item.commands.map(command => prefix + command).join(', '),
-        'Deskripsi: ' + clean(item.description),
-        'Penggunaan: ' + clean(item.usage),
-        'File: ' + clean(item.filePath)
-      ].join('\n'));
+      await ctx.reply(
+        [
+          '*PLUGIN: ' + item.name + '*',
+          'Status: ' + (item.enabled ? 'Aktif' : 'Nonaktif'),
+          'Kategori: ' + clean(item.category),
+          'Command: ' + item.commands.map(command => prefix + command).join(', '),
+          'Deskripsi: ' + clean(item.description),
+          'Penggunaan: ' + clean(item.usage),
+          'File: ' + clean(item.filePath)
+        ].join('\n')
+      );
       return;
     }
 
@@ -78,16 +82,22 @@ module.exports = {
       }
       const result = action === 'enable' ? await manager.enable(target) : await manager.disable(target);
       if (!result.success) {
-        const message = result.reason === 'protected'
-          ? 'Plugin Manager tidak boleh dinonaktifkan agar command pengelolaan tetap tersedia.'
-          : result.reason === 'persistence-failed'
-            ? 'Status plugin gagal disimpan ke database. Perubahan dibatalkan.'
-            : 'Plugin "' + clean(target) + '" tidak ditemukan.';
+        const message =
+          result.reason === 'protected'
+            ? 'Plugin Manager tidak boleh dinonaktifkan agar command pengelolaan tetap tersedia.'
+            : result.reason === 'persistence-failed'
+              ? 'Status plugin gagal disimpan ke database. Perubahan dibatalkan.'
+              : 'Plugin "' + clean(target) + '" tidak ditemukan.';
         await ctx.reply(message);
         return;
       }
-      await ctx.reply('Plugin *' + result.plugin + '* ' + (action === 'enable' ? 'diaktifkan.' : 'dinonaktifkan.') +
-        (result.changed ? '' : ' Status sebelumnya sudah sesuai.'));
+      await ctx.reply(
+        'Plugin *' +
+          result.plugin +
+          '* ' +
+          (action === 'enable' ? 'diaktifkan.' : 'dinonaktifkan.') +
+          (result.changed ? '' : ' Status sebelumnya sudah sesuai.')
+      );
       return;
     }
 
@@ -98,38 +108,48 @@ module.exports = {
       }
       const result = manager.reload();
       if (!result.success) {
-        await ctx.reply('Reload dibatalkan. Registry aktif tetap dipertahankan. Periksa log untuk detail validasi plugin.');
+        await ctx.reply(
+          'Reload dibatalkan. Registry aktif tetap dipertahankan. Periksa log untuk detail validasi plugin.'
+        );
         return;
       }
-      await ctx.reply('Reload berhasil. ' + result.loaded + ' plugin dimuat ulang; status nonaktif sebelumnya dipertahankan.');
+      await ctx.reply(
+        'Reload berhasil. ' +
+          result.loaded +
+          ' plugin dimuat ulang; status nonaktif sebelumnya dipertahankan.'
+      );
       return;
     }
 
     if (action === 'watch') {
       const status = manager.watchStatus();
-      await ctx.reply([
-        '*PLUGIN AUTO RELOAD*',
-        'Status: ' + (status.enabled ? 'AKTIF' : 'NONAKTIF'),
-        'Direktori dipantau: ' + status.watchingDirectories,
-        'Reload sukses/gagal: ' + status.reloads + '/' + status.failures,
-        'Reload tertunda: ' + (status.pending ? 'ya' : 'tidak'),
-        'Terakhir: ' + (status.lastReloadAt || 'belum ada')
-      ].join('\\n'));
+      await ctx.reply(
+        [
+          '*PLUGIN AUTO RELOAD*',
+          'Status: ' + (status.enabled ? 'AKTIF' : 'NONAKTIF'),
+          'Direktori dipantau: ' + status.watchingDirectories,
+          'Reload sukses/gagal: ' + status.reloads + '/' + status.failures,
+          'Reload tertunda: ' + (status.pending ? 'ya' : 'tidak'),
+          'Terakhir: ' + (status.lastReloadAt || 'belum ada')
+        ].join('\\n')
+      );
       return;
     }
 
     if (action === 'stats') {
       const stats = manager.stats();
-      await ctx.reply([
-        '*PLUGIN RUNTIME STATS*',
-        'Total plugin: ' + stats.total,
-        'Aktif: ' + stats.enabled,
-        'Nonaktif: ' + stats.disabled,
-        'Command aktif: ' + stats.commands,
-        'Kategori: ' + stats.categories,
-        'Auto reload: ' + (stats.autoReload?.enabled ? 'ON' : 'OFF'),
-        'Reload sukses/gagal: ' + (stats.autoReload?.reloads || 0) + '/' + (stats.autoReload?.failures || 0)
-      ].join('\n'));
+      await ctx.reply(
+        [
+          '*PLUGIN RUNTIME STATS*',
+          'Total plugin: ' + stats.total,
+          'Aktif: ' + stats.enabled,
+          'Nonaktif: ' + stats.disabled,
+          'Command aktif: ' + stats.commands,
+          'Kategori: ' + stats.categories,
+          'Auto reload: ' + (stats.autoReload?.enabled ? 'ON' : 'OFF'),
+          'Reload sukses/gagal: ' + (stats.autoReload?.reloads || 0) + '/' + (stats.autoReload?.failures || 0)
+        ].join('\n')
+      );
       return;
     }
 

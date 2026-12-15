@@ -14,8 +14,15 @@ test('group admin manager restricts group creation to owner and invokes Baileys 
     text: 'create Example Group',
     isOwner: true,
     m: { mentionedJid: ['628123456789@s.whatsapp.net'] },
-    client: { async groupCreate(...args) { calls.push(args); return { id: '12345@g.us' }; } },
-    async reply(value) { replies.push(value); }
+    client: {
+      async groupCreate(...args) {
+        calls.push(args);
+        return { id: '12345@g.us' };
+      }
+    },
+    async reply(value) {
+      replies.push(value);
+    }
   };
   await groupAdmin.execute(ctx);
   assert.deepEqual(calls, [['Example Group', ['628123456789@s.whatsapp.net']]]);
@@ -27,8 +34,15 @@ test('community manager creates a community through the dedicated API', async ()
   const calls = [];
   const ctx = {
     text: 'create Dev Community | Weekly updates',
-    client: { async communityCreate(...args) { calls.push(args); return { id: '12345@g.us' }; } },
-    async reply(value) { replies.push(value); }
+    client: {
+      async communityCreate(...args) {
+        calls.push(args);
+        return { id: '12345@g.us' };
+      }
+    },
+    async reply(value) {
+      replies.push(value);
+    }
   };
   await community.execute(ctx);
   assert.deepEqual(calls, [['Dev Community', 'Weekly updates']]);
@@ -41,10 +55,17 @@ test('newsletter manager resolves invite code before following a channel', async
   const ctx = {
     text: 'follow https://whatsapp.com/channel/ABC123456789',
     client: {
-      async newsletterMetadata(...args) { calls.push(['metadata', ...args]); return { id: '12345@newsletter' }; },
-      async newsletterFollow(jid) { calls.push(['follow', jid]); }
+      async newsletterMetadata(...args) {
+        calls.push(['metadata', ...args]);
+        return { id: '12345@newsletter' };
+      },
+      async newsletterFollow(jid) {
+        calls.push(['follow', jid]);
+      }
     },
-    async reply(value) { replies.push(value); }
+    async reply(value) {
+      replies.push(value);
+    }
   };
   await newsletter.execute(ctx);
   assert.deepEqual(calls, [
@@ -59,7 +80,13 @@ test('rich message plugin parses JSON and calls the shared rich message builder'
   const ctx = {
     text: 'code {"language":"javascript","code":"console.log(1)"}',
     chat: 'chat',
-    services: { richMessage: { async sendCode(...args) { calls.push(args); } } },
+    services: {
+      richMessage: {
+        async sendCode(...args) {
+          calls.push(args);
+        }
+      }
+    },
     async reply() {}
   };
   await richMessage.execute(ctx);

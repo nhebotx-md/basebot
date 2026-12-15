@@ -3,12 +3,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const { createBaileysEventDispatcher, BAILEYS_PLUGIN_EVENTS } = require('../../../src/core/events/event-dispatcher');
+const {
+  createBaileysEventDispatcher,
+  BAILEYS_PLUGIN_EVENTS
+} = require('../../../src/core/events/event-dispatcher');
 
 test('central event dispatcher installs one listener per allowlisted event and dispatches subscribers', async () => {
   const client = { ev: new EventEmitter() };
   const seen = [];
-  const dispatcher = { async dispatchEvent(...args) { seen.push(args); } };
+  const dispatcher = {
+    async dispatchEvent(...args) {
+      seen.push(args);
+    }
+  };
   const logger = { info() {}, error() {} };
   const events = createBaileysEventDispatcher({ dispatcher, config: {}, registry: {}, logger });
   const first = events.bind(client);
@@ -28,12 +35,15 @@ test('central event dispatcher installs one listener per allowlisted event and d
 });
 
 test('central event dispatcher rejects arbitrary event names', () => {
-  assert.throws(() => createBaileysEventDispatcher({
-    dispatcher: { dispatchEvent() {} },
-    events: ['arbitrary.shell.event']
-  }), /tidak diizinkan/);
+  assert.throws(
+    () =>
+      createBaileysEventDispatcher({
+        dispatcher: { dispatchEvent() {} },
+        events: ['arbitrary.shell.event']
+      }),
+    /tidak diizinkan/
+  );
 });
-
 
 test('plugin registry indexes only allowlisted event subscribers and honors enable state', () => {
   const { PluginRegistry } = require('../../../src/core/plugins/plugin-registry');
@@ -55,10 +65,14 @@ test('plugin registry indexes only allowlisted event subscribers and honors enab
   assert.equal(registry.getByEvent('messages.reaction').length, 0);
   registry.enable('reaction-subscriber');
   assert.equal(registry.getByEvent('messages.reaction').length, 1);
-  assert.throws(() => registry.register({
-    ...plugin,
-    name: 'invalid-subscriber',
-    commands: ['invalid-subscriber'],
-    events: ['arbitrary.event']
-  }), /event Baileys tidak didukung/);
+  assert.throws(
+    () =>
+      registry.register({
+        ...plugin,
+        name: 'invalid-subscriber',
+        commands: ['invalid-subscriber'],
+        events: ['arbitrary.event']
+      }),
+    /event Baileys tidak didukung/
+  );
 });

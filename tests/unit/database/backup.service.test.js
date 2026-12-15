@@ -22,7 +22,9 @@ async function fixture(t) {
 
 test('backup creates a complete private snapshot and verifies every checksum', async t => {
   const { database, backups } = await fixture(t);
-  await database.update('users', users => { users.alpha = { coins: 25 }; });
+  await database.update('users', users => {
+    users.alpha = { coins: 25 };
+  });
   const created = await backups.create({ reason: 'unit test' });
   assert.match(created.id, /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-f0-9]{8}$/);
   assert.ok(created.bytes > 0);
@@ -38,9 +40,14 @@ test('backup creates a complete private snapshot and verifies every checksum', a
 
 test('restore validates snapshot, creates a safety backup, and restores live memory and files', async t => {
   const { database, backups, directory } = await fixture(t);
-  await database.update('users', users => { users.original = { coins: 100 }; });
+  await database.update('users', users => {
+    users.original = { coins: 100 };
+  });
   const snapshot = await backups.create({ reason: 'known good' });
-  await database.update('users', users => { users.original.coins = 5; users.newUser = { coins: 1 }; });
+  await database.update('users', users => {
+    users.original.coins = 5;
+    users.newUser = { coins: 1 };
+  });
   const result = await backups.restore(snapshot.id);
   assert.equal(result.restored, snapshot.id);
   assert.ok(result.safetyBackup);
@@ -52,7 +59,9 @@ test('restore validates snapshot, creates a safety backup, and restores live mem
 
 test('tampered snapshot is rejected before live database is modified', async t => {
   const { database, backups } = await fixture(t);
-  await database.update('users', users => { users.keep = { value: true }; });
+  await database.update('users', users => {
+    users.keep = { value: true };
+  });
   const snapshot = await backups.create();
   await fs.writeFile(path.join(database.backupDirectory, snapshot.id, 'users.json'), '{"tampered":true}');
   await assert.rejects(() => backups.verify(snapshot.id), /checksum|ukuran/i);
@@ -62,7 +71,9 @@ test('tampered snapshot is rejected before live database is modified', async t =
 
 test('database restore rejects incomplete or future-schema snapshots without changing data', async t => {
   const { database } = await fixture(t);
-  await database.update('users', users => { users.keep = { value: 1 }; });
+  await database.update('users', users => {
+    users.keep = { value: 1 };
+  });
   assert.throws(() => database.restoreSnapshot({}), /tidak lengkap/i);
   const files = await database.exportSnapshot();
   const future = { ...files, 'users.json': JSON.stringify({ schemaVersion: 999, data: {} }) };
@@ -72,26 +83,43 @@ test('database restore rejects incomplete or future-schema snapshots without cha
 
 test('snapshot export waits for queued database writes', async t => {
   const { database } = await fixture(t);
-  await database.update('groups', groups => { groups.group1 = { enabled: true }; });
+  await database.update('groups', groups => {
+    groups.group1 = { enabled: true };
+  });
   const files = await database.exportSnapshot();
   assert.deepEqual(JSON.parse(files['groups.json']).data, { group1: { enabled: true } });
 });
-
 
 test('owner backup command requires a second restore confirmation and reconciles plugin state', async () => {
   const command = require('../../../plugins/owner/backup');
   const replies = [];
   const calls = [];
   const ctx = {
-    isOwner: true, isNewsletter: false, isChannel: false, prefix: '.',
+    isOwner: true,
+    isNewsletter: false,
+    isChannel: false,
+    prefix: '.',
     services: {
       backups: {
-        async verify(id) { calls.push(['verify', id]); return { id, valid: true, createdAt: '2026-11-21T00:00:00.000Z', files: 4 }; },
-        async restore(id) { calls.push(['restore', id]); return { restored: id, safetyBackup: 'backup-safety' }; }
+        async verify(id) {
+          calls.push(['verify', id]);
+          return { id, valid: true, createdAt: '2026-11-21T00:00:00.000Z', files: 4 };
+        },
+        async restore(id) {
+          calls.push(['restore', id]);
+          return { restored: id, safetyBackup: 'backup-safety' };
+        }
       },
-      pluginManager: { async restore() { calls.push(['plugin-restore']); return []; } }
+      pluginManager: {
+        async restore() {
+          calls.push(['plugin-restore']);
+          return [];
+        }
+      }
     },
-    async reply(message) { replies.push(message); }
+    async reply(message) {
+      replies.push(message);
+    }
   };
   await command.execute({ ...ctx, args: ['restore', 'backup-target'] });
   assert.deepEqual(calls, [['verify', 'backup-target']]);
@@ -106,20 +134,32 @@ test('owner backup command rejects non-owner before touching backup storage', as
   const replies = [];
   let touched = false;
   await command.execute({
-    isOwner: false, isNewsletter: false, isChannel: false, args: ['create'],
-    services: { backups: { async create() { touched = true; } } },
-    async reply(message) { replies.push(message); }
+    isOwner: false,
+    isNewsletter: false,
+    isChannel: false,
+    args: ['create'],
+    services: {
+      backups: {
+        async create() {
+          touched = true;
+        }
+      }
+    },
+    async reply(message) {
+      replies.push(message);
+    }
   });
   assert.equal(touched, false);
   assert.match(replies[0], /khusus owner/);
 });
 
-
 test('startup disaster recovery restores the newest verified snapshot before database init', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'muse-md-recovery-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
   const original = await new DatabaseService({ directory, logger }).init();
-  await original.update('users', users => { users.recoverMe = { coins: 91 }; });
+  await original.update('users', users => {
+    users.recoverMe = { coins: 91 };
+  });
   const originalBackups = createBackupService({ database: original, logger });
   const snapshot = await originalBackups.create({ reason: 'known good recovery point' });
   originalBackups.stop();

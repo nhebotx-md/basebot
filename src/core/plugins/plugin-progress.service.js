@@ -31,9 +31,27 @@ function getPluginProgress(ctx) {
   return typeof ctx?.progress === 'function' ? ctx.progress : createNoopPluginProgress();
 }
 
-function createPluginProgress({ client, message, plugin, command, commandLabel = '', logger = console, botName = 'MUSE-MD' } = {}) {
-  if (!client || typeof client.sendMessage !== 'function' || !message?.chat || !message?.key) return createNoopPluginProgress();
-  const state = { started: false, finished: false, status: 'running', statusMessage: null, steps: [], current: null, startedAt: 0, deliveryUnavailable: false };
+function createPluginProgress({
+  client,
+  message,
+  plugin,
+  command,
+  commandLabel = '',
+  logger = console,
+  botName = 'MUSE-MD'
+} = {}) {
+  if (!client || typeof client.sendMessage !== 'function' || !message?.chat || !message?.key)
+    return createNoopPluginProgress();
+  const state = {
+    started: false,
+    finished: false,
+    status: 'running',
+    statusMessage: null,
+    steps: [],
+    current: null,
+    startedAt: 0,
+    deliveryUnavailable: false
+  };
 
   function render() {
     const elapsed = state.startedAt ? Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)) : 0;
@@ -42,7 +60,9 @@ function createPluginProgress({ client, message, plugin, command, commandLabel =
       '╭─〔 MUSE-MD PROCESS 〕',
       '│ Plugin  : *' + clean(plugin?.name, 'unknown') + '*',
       '│ Command : *' + clean(command, '-') + '*',
-      '│ Status  : *' + (state.status === 'success' ? 'BERHASIL' : state.status === 'failed' ? 'GAGAL' : 'SEDANG DIPROSES') + '*',
+      '│ Status  : *' +
+        (state.status === 'success' ? 'BERHASIL' : state.status === 'failed' ? 'GAGAL' : 'SEDANG DIPROSES') +
+        '*',
       '├──────────────────'
     ];
     for (const step of state.steps.slice(-MAX_STEPS)) {
@@ -68,16 +88,27 @@ function createPluginProgress({ client, message, plugin, command, commandLabel =
       if (state.statusMessage?.key) {
         await client.sendMessage(message.chat, { ...content, edit: state.statusMessage.key });
       } else {
-        state.statusMessage = await client.sendMessage(message.chat, content, { quoted: createFakeQuoted(botName, true, message.chat) });
+        state.statusMessage = await client.sendMessage(message.chat, content, {
+          quoted: createFakeQuoted(botName, true, message.chat)
+        });
       }
       if (reaction) {
-        try { await client.sendMessage(message.chat, { react: { text: reaction, key: message.key } }); }
-        catch (error) { logger.debug?.('Reaksi progres tidak dapat dikirim.', { plugin: plugin?.name, error: error.message }); }
+        try {
+          await client.sendMessage(message.chat, { react: { text: reaction, key: message.key } });
+        } catch (error) {
+          logger.debug?.('Reaksi progres tidak dapat dikirim.', {
+            plugin: plugin?.name,
+            error: error.message
+          });
+        }
       }
       return true;
     } catch (error) {
       state.deliveryUnavailable = true;
-      logger.warn?.('Pesan progres plugin tidak dapat dikirim atau diperbarui; proses plugin tetap dilanjutkan.', { plugin: plugin?.name, command, error: error.message });
+      logger.warn?.(
+        'Pesan progres plugin tidak dapat dikirim atau diperbarui; proses plugin tetap dilanjutkan.',
+        { plugin: plugin?.name, command, error: error.message }
+      );
       return false;
     }
   }
@@ -132,8 +163,19 @@ function createPluginProgress({ client, message, plugin, command, commandLabel =
   process.fail = fail;
   process.isStarted = () => state.started;
   process.isFinished = () => state.finished;
-  process.snapshot = () => ({ started: state.started, finished: state.finished, status: state.status, steps: state.steps.map(step => ({ ...step })), current: state.current ? { ...state.current } : null });
+  process.snapshot = () => ({
+    started: state.started,
+    finished: state.finished,
+    status: state.status,
+    steps: state.steps.map(step => ({ ...step })),
+    current: state.current ? { ...state.current } : null
+  });
   return process;
 }
 
-module.exports = { createPluginProgress, createNoopPluginProgress, getPluginProgress, cleanProgressLabel: clean };
+module.exports = {
+  createPluginProgress,
+  createNoopPluginProgress,
+  getPluginProgress,
+  cleanProgressLabel: clean
+};

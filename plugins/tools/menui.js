@@ -9,11 +9,16 @@ function cleanText(value, fallback, limit) {
     .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return Array.from(text || fallback).slice(0, limit).join('');
+  return Array.from(text || fallback)
+    .slice(0, limit)
+    .join('');
 }
 
 function categorySlug(value) {
-  return String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g, '-');
+  return String(value || '')
+    .trim()
+    .toLocaleLowerCase('id-ID')
+    .replace(/\s+/g, '-');
 }
 
 function getPrefix(ctx) {

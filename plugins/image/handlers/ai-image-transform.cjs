@@ -5,11 +5,36 @@ const FormData = require('form-data');
 const { getPluginProgress } = require('../../../src/core/plugins/plugin-progress.service');
 
 const COMMANDS = [
-  'tobotak', 'tochibi', 'tofunk', 'tofigura', 'tofigurav2', 'tofigurav3',
-  'toghibli', 'tohijab', 'tojapanese', 'tojepang', 'tokacamata', 'tokamboja',
-  'tolego', 'toliquor', 'tomaid', 'tomirror', 'tomoai', 'tomonyet',
-  'topacar', 'topeci', 'topiramida', 'toputih', 'toreal', 'toroblox',
-  'toroh', 'totato', 'totua', 'toviking', 'tozombie', 'tounderground',
+  'tobotak',
+  'tochibi',
+  'tofunk',
+  'tofigura',
+  'tofigurav2',
+  'tofigurav3',
+  'toghibli',
+  'tohijab',
+  'tojapanese',
+  'tojepang',
+  'tokacamata',
+  'tokamboja',
+  'tolego',
+  'toliquor',
+  'tomaid',
+  'tomirror',
+  'tomoai',
+  'tomonyet',
+  'topacar',
+  'topeci',
+  'topiramida',
+  'toputih',
+  'toreal',
+  'toroblox',
+  'toroh',
+  'totato',
+  'totua',
+  'toviking',
+  'tozombie',
+  'tounderground',
   'tohitam'
 ];
 const MAX_INPUT_BYTES = 8 * 1024 * 1024;
@@ -18,10 +43,12 @@ const USER_AGENT = 'MUSE-MD/2.0 (image-transform)';
 
 function detectImageFormat(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
-  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))
+    return 'png';
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'jpeg';
   if (buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return 'webp';
-  if (buffer.toString('ascii', 0, 6) === 'GIF87a' || buffer.toString('ascii', 0, 6) === 'GIF89a') return 'gif';
+  if (buffer.toString('ascii', 0, 6) === 'GIF87a' || buffer.toString('ascii', 0, 6) === 'GIF89a')
+    return 'gif';
   return null;
 }
 
@@ -46,7 +73,8 @@ async function uploadImage(buffer) {
 }
 
 async function convertImage(command, imageUrl) {
-  const endpoint = 'https://api-faa.my.id/faa/' + encodeURIComponent(command) + '?url=' + encodeURIComponent(imageUrl);
+  const endpoint =
+    'https://api-faa.my.id/faa/' + encodeURIComponent(command) + '?url=' + encodeURIComponent(imageUrl);
   const response = await axios.get(endpoint, {
     responseType: 'arraybuffer',
     timeout: 60000,
@@ -84,7 +112,8 @@ module.exports = {
       if (!Buffer.isBuffer(input) || input.length === 0 || input.length > MAX_INPUT_BYTES) {
         throw new Error('Gambar kosong atau melebihi batas 8 MB.');
       }
-      if (!detectImageFormat(input)) throw new Error('Format gambar tidak valid. Gunakan JPEG, PNG, WebP, atau GIF.');
+      if (!detectImageFormat(input))
+        throw new Error('Format gambar tidak valid. Gunakan JPEG, PNG, WebP, atau GIF.');
       await progress.update('Mengunggah gambar sumber', {
         detail: 'Mengunggah sementara ke layanan pemrosesan gambar.'
       });
@@ -96,10 +125,14 @@ module.exports = {
       await progress.update('Mengirim hasil transformasi', {
         detail: 'Hasil gambar sudah divalidasi dan siap dikirim.'
       });
-      await ctx.sendMessage(ctx.chat, {
-        image: output,
-        caption: 'Hasil transformasi: ' + ctx.command
-      }, { quoted: ctx.m.raw });
+      await ctx.sendMessage(
+        ctx.chat,
+        {
+          image: output,
+          caption: 'Hasil transformasi: ' + ctx.command
+        },
+        { quoted: ctx.m.raw }
+      );
     } catch (error) {
       await progress.fail('Transformasi gambar gagal', {
         detail: 'Provider tidak tersedia atau hasilnya tidak valid.'
@@ -108,7 +141,9 @@ module.exports = {
         command: ctx.command,
         error: error?.message || 'Unknown error'
       });
-      await ctx.reply('Gagal memproses gambar: ' + String(error?.message || 'provider tidak tersedia').slice(0, 220));
+      await ctx.reply(
+        'Gagal memproses gambar: ' + String(error?.message || 'provider tidak tersedia').slice(0, 220)
+      );
     }
   }
 };

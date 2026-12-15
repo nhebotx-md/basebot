@@ -17,7 +17,10 @@ module.exports = {
     if (action !== 'status') await groups.updateSettings(ctx.chat, { antiStatusMention: action === 'on' });
     const profile = await groups.getGroup(ctx.chat);
     const enabled = profile?.settings?.antiStatusMention !== false;
-    return ctx.reply('Anti-status-mention grup ini ' + (enabled ? 'aktif.' : 'nonaktif.') +
-      '\nPesan status yang menandai grup akan dihapus ketika fitur aktif.');
+    return ctx.reply(
+      'Anti-status-mention grup ini ' +
+        (enabled ? 'aktif.' : 'nonaktif.') +
+        '\nPesan status yang menandai grup akan dihapus ketika fitur aktif.'
+    );
   }
 };

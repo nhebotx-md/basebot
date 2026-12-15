@@ -12,7 +12,8 @@ function isPhoneIdentity(value) {
 
 class IdentityResolver {
   constructor(client, { ttlMs = DEFAULT_TTL_MS, maxEntries = DEFAULT_MAX_ENTRIES, clock = Date.now } = {}) {
-    if (!client || (typeof client !== 'object' && typeof client !== 'function')) throw new TypeError('IdentityResolver membutuhkan client WhatsApp.');
+    if (!client || (typeof client !== 'object' && typeof client !== 'function'))
+      throw new TypeError('IdentityResolver membutuhkan client WhatsApp.');
     this.client = client;
     this.ttlMs = Math.max(1000, Number(ttlMs) || DEFAULT_TTL_MS);
     this.maxEntries = Math.max(100, Number(maxEntries) || DEFAULT_MAX_ENTRIES);
@@ -23,7 +24,10 @@ class IdentityResolver {
   _read(identity) {
     const cached = this.cache.get(identity);
     if (!cached) return null;
-    if (cached.expiresAt <= this.clock()) { this.cache.delete(identity); return null; }
+    if (cached.expiresAt <= this.clock()) {
+      this.cache.delete(identity);
+      return null;
+    }
     this.cache.delete(identity);
     this.cache.set(identity, cached);
     return cached.value;
@@ -49,8 +53,11 @@ class IdentityResolver {
     const mapping = this.client.signalRepository?.lidMapping;
 
     if (lid && typeof mapping?.getPNForLID === 'function') {
-      try { phoneNumber = normalizeIdentity(await mapping.getPNForLID(lid), decodeJid) || phoneNumber; }
-      catch { /* LID mapping is optional; retain the original identity. */ }
+      try {
+        phoneNumber = normalizeIdentity(await mapping.getPNForLID(lid), decodeJid) || phoneNumber;
+      } catch {
+        /* LID mapping is optional; retain the original identity. */
+      }
     }
 
     if (typeof this.client.findUserId === 'function') {
@@ -95,14 +102,27 @@ class IdentityResolver {
     return false;
   }
 
-  clear() { this.cache.clear(); }
-  get size() { return this.cache.size; }
+  clear() {
+    this.cache.clear();
+  }
+  get size() {
+    return this.cache.size;
+  }
 }
 
 function getIdentityResolver(client, options) {
   let resolver = resolverCache.get(client);
-  if (!resolver) { resolver = new IdentityResolver(client, options); resolverCache.set(client, resolver); }
+  if (!resolver) {
+    resolver = new IdentityResolver(client, options);
+    resolverCache.set(client, resolver);
+  }
   return resolver;
 }
 
-module.exports = { IdentityResolver, getIdentityResolver, isPhoneIdentity, DEFAULT_TTL_MS, DEFAULT_MAX_ENTRIES };
+module.exports = {
+  IdentityResolver,
+  getIdentityResolver,
+  isPhoneIdentity,
+  DEFAULT_TTL_MS,
+  DEFAULT_MAX_ENTRIES
+};

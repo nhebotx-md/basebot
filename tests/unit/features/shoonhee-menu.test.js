@@ -3,10 +3,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  toSmallCaps, toMonoUpperBold, getTimeGreeting, pickSymbolSet,
-  sortCategories, buildMenuText, renderAllMenuText,
-  renderCategoryIndexText, renderCategoryDetailText,
-  renderCategoryNotFound, renderAccessDenied, loadMenuAssets
+  toSmallCaps,
+  toMonoUpperBold,
+  getTimeGreeting,
+  pickSymbolSet,
+  sortCategories,
+  buildMenuText,
+  renderAllMenuText,
+  renderCategoryIndexText,
+  renderCategoryDetailText,
+  renderCategoryNotFound,
+  renderAccessDenied,
+  loadMenuAssets
 } = require('../../../src/features/menu/shoonhee-menu');
 
 test('toSmallCaps and toMonoUpperBold convert text to ShooNhee glyphs', () => {
@@ -35,7 +43,10 @@ test('sortCategories follows ShooNhee priority and hides owner for non-owners', 
     { slug: 'empty', label: 'empty', plugins: [] }
   ];
   const visible = sortCategories(categories, { isOwner: false });
-  assert.deepEqual(visible.map(item => item.slug), ['main', 'tools']);
+  assert.deepEqual(
+    visible.map(item => item.slug),
+    ['main', 'tools']
+  );
   assert.equal(visible[1].emoji, '🛠️');
   const ownerVisible = sortCategories(categories, { isOwner: true });
   assert.equal(ownerVisible[0].slug, 'owner');
@@ -43,9 +54,17 @@ test('sortCategories follows ShooNhee priority and hides owner for non-owners', 
 
 test('buildMenuText renders the main menu with copyable commands', () => {
   const text = buildMenuText({
-    botName: 'MUSE-MD', version: '2.0.0', mode: 'PUBLIC', prefix: '.',
-    uptime: '1j 1m 1dtk', ownerName: 'NheExplainer', pushname: 'Tester',
-    role: 'User', roleEmoji: '👤', time: '09:57', date: 'Rabu, 18 November 2026',
+    botName: 'MUSE-MD',
+    version: '2.0.0',
+    mode: 'PUBLIC',
+    prefix: '.',
+    uptime: '1j 1m 1dtk',
+    ownerName: 'NheExplainer',
+    pushname: 'Tester',
+    role: 'User',
+    roleEmoji: '👤',
+    time: '09:57',
+    date: 'Rabu, 18 November 2026',
     greeting: 'Selamat Pagi 🌅',
     categories: [{ slug: 'tools', emoji: '🛠️', commands: ['sample'] }],
     totalCommands: 1
@@ -59,13 +78,22 @@ test('buildMenuText renders the main menu with copyable commands', () => {
 
 test('renderAllMenuText renders header, legend and boxed category sections', () => {
   const text = renderAllMenuText({
-    botName: 'MUSE-MD', ownerName: 'NheExplainer', pushname: 'Tester',
-    role: 'User', roleEmoji: '👤', greeting: 'Selamat Pagi 🌅',
-    totalFeatures: 1, prefix: '.',
-    categories: [{
-      slug: 'tools', label: 'tools', emoji: '🛠️',
-      plugins: [{ name: 'sample-tool', commands: ['sample'], permissions: { adminOnly: true } }]
-    }]
+    botName: 'MUSE-MD',
+    ownerName: 'NheExplainer',
+    pushname: 'Tester',
+    role: 'User',
+    roleEmoji: '👤',
+    greeting: 'Selamat Pagi 🌅',
+    totalFeatures: 1,
+    prefix: '.',
+    categories: [
+      {
+        slug: 'tools',
+        label: 'tools',
+        emoji: '🛠️',
+        plugins: [{ name: 'sample-tool', commands: ['sample'], permissions: { adminOnly: true } }]
+      }
+    ]
   });
   assert.match(text, /MUSE-MD/);
   assert.ok(text.includes('*1 perintah* · 1 kategori'));
@@ -102,7 +130,10 @@ test('menu assets load from the repo assets directory', () => {
   assert.ok(Buffer.isBuffer(assets.imageBuffer));
   assert.ok(Buffer.isBuffer(assets.thumbBuffer));
   assert.ok(Buffer.isBuffer(assets.allmenuThumbBuffer));
-  for (const [key, file] of [['audioBuffer', 'audio/ShooNhee.mp3'], ['videoBuffer', 'video/ShooNhee.mp4']]) {
+  for (const [key, file] of [
+    ['audioBuffer', 'audio/ShooNhee.mp3'],
+    ['videoBuffer', 'video/ShooNhee.mp4']
+  ]) {
     const fs = require('node:fs');
     const path = 'assets/' + file;
     assert.deepEqual(assets[key], fs.existsSync(path) ? fs.readFileSync(path) : null);

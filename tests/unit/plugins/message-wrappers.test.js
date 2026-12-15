@@ -9,18 +9,37 @@ function context(command, mediaType = 'imageMessage', buffer = Buffer.from('medi
   const raw = { key: { id: 'command' } };
   const quoted = {
     mtype: mediaType,
-    msg: { mimetype: mediaType === 'videoMessage' ? 'video/mp4' : mediaType === 'imageMessage' ? 'image/jpeg' : 'audio/ogg' },
-    async download() { return buffer; }
+    msg: {
+      mimetype:
+        mediaType === 'videoMessage' ? 'video/mp4' : mediaType === 'imageMessage' ? 'image/jpeg' : 'audio/ogg'
+    },
+    async download() {
+      return buffer;
+    }
   };
   return {
-    command, prefix: '.', text: 'caption test', chat: 'chat', quoted, m: { raw },
-    mime: quoted.msg.mimetype, sent,
-    async sendMessage(...args) { sent.push(args); },
-    async reply(message) { sent.push(['reply', message]); }
+    command,
+    prefix: '.',
+    text: 'caption test',
+    chat: 'chat',
+    quoted,
+    m: { raw },
+    mime: quoted.msg.mimetype,
+    sent,
+    async sendMessage(...args) {
+      sent.push(args);
+    },
+    async reply(message) {
+      sent.push(['reply', message]);
+    }
   };
 }
 
-for (const [command, flag] of [['spoiler', 'spoiler'], ['viewonce', 'viewOnce'], ['ephemeral', 'ephemeral']]) {
+for (const [command, flag] of [
+  ['spoiler', 'spoiler'],
+  ['viewonce', 'viewOnce'],
+  ['ephemeral', 'ephemeral']
+]) {
   test(command + ' wrapper sends a quoted image with the matching Baileys flag', async () => {
     const ctx = context(command);
     await plugin.execute(ctx);

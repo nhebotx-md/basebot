@@ -26,7 +26,16 @@ async function fixture(t) {
     await fs.rm(directory, { recursive: true, force: true });
   });
   const registry = new PluginRegistry({ logger });
-  for (const cmd of ['welcome', 'leave', 'welcome-status', 'leave-status', 'welcome-model', 'leave-model', 'welcome-preview', 'leave-preview']) {
+  for (const cmd of [
+    'welcome',
+    'leave',
+    'welcome-status',
+    'leave-status',
+    'welcome-model',
+    'leave-model',
+    'welcome-preview',
+    'leave-preview'
+  ]) {
     registry.register(require('../../../plugins/group/' + cmd));
   }
   const groups = new GroupService({ database });
@@ -43,15 +52,29 @@ async function fixture(t) {
   const events = createBaileysEventDispatcher({ dispatcher, registry, config, logger });
   async function emit(action, participants = [sender]) {
     const results = await events.dispatch(client, 'group-participants.update', {
-      id: chat, action, participants, author: '456@s.whatsapp.net'
+      id: chat,
+      action,
+      participants,
+      author: '456@s.whatsapp.net'
     });
     assert.ok(results.every(result => result.ok));
   }
   async function run(command, args, overrides = {}) {
     const ctx = {
-      services: { groups, users: registry.userService }, config, sender, client, logger,
-      command, args, prefix: '.', chat, isGroup: true, isGroupAdmin: true, isRegistered: true,
-      reply: text => text, ...overrides
+      services: { groups, users: registry.userService },
+      config,
+      sender,
+      client,
+      logger,
+      command,
+      args,
+      prefix: '.',
+      chat,
+      isGroup: true,
+      isGroupAdmin: true,
+      isRegistered: true,
+      reply: text => text,
+      ...overrides
     };
     return registry.getByCommand(command).execute(ctx);
   }
@@ -109,7 +132,9 @@ test('events honor switches, ignore the bot and duplicates, and preserve admin a
   assert.equal(sent.length, 0);
   await run('welcome', ['on']);
   let photos = 0;
-  client.profilePictureUrl = () => { photos++; };
+  client.profilePictureUrl = () => {
+    photos++;
+  };
   await emit('add', [client.user.id, { id: client.user.lid }, sender, { id: sender }]);
   await emit('remove');
   assert.equal(sent.length, 1);
@@ -132,7 +157,9 @@ test('events honor switches, ignore the bot and duplicates, and preserve admin a
 
 test('legacy groups retain their departure switch when welcome changes', async t => {
   const { database, groups, run, emit, sent } = await fixture(t);
-  await database.update('groups', data => { data[chat] = { settings: { welcome: true, antiLink: true } }; });
+  await database.update('groups', data => {
+    data[chat] = { settings: { welcome: true, antiLink: true } };
+  });
   await run('welcome', ['off']);
   await emit('remove');
   assert.equal(sent.length, 1);
@@ -142,7 +169,9 @@ test('legacy groups retain their departure switch when welcome changes', async t
 test('missing metadata and rejected media fall back to text for each member', async t => {
   const { client, run, emit, sent } = await fixture(t);
   await run('welcome', ['on']);
-  client.groupMetadata = async () => { throw new Error('unavailable'); };
+  client.groupMetadata = async () => {
+    throw new Error('unavailable');
+  };
   client.sendMessage = async (id, content) => {
     if (content.image) throw new Error('upload failed');
     sent.push(content);

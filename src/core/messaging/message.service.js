@@ -3,7 +3,12 @@
 const { createFakeQuoted } = require('./fake-quoted');
 
 function createMessageService(client, { botName = 'MUSE-MD', verified = true, commandQuote = '' } = {}) {
-  const commandHeader = commandQuote ? '> ' + String(commandQuote).replace(/[\r\n]/g, '').trim() : '';
+  const commandHeader = commandQuote
+    ? '> ' +
+      String(commandQuote)
+        .replace(/[\r\n]/g, '')
+        .trim()
+    : '';
 
   function formatCommandContent(content) {
     if (!commandHeader || !content || typeof content !== 'object' || Array.isArray(content)) return content;
@@ -25,10 +30,15 @@ function createMessageService(client, { botName = 'MUSE-MD', verified = true, co
   }
 
   return Object.freeze({
-    sendMessage: (jid, content, options = {}) => client.sendMessage(jid, formatCommandContent(content), withDefaultQuote(jid, options)),
+    sendMessage: (jid, content, options = {}) =>
+      client.sendMessage(jid, formatCommandContent(content), withDefaultQuote(jid, options)),
     reply: (message, text, options = {}) => {
       const jid = message.chat || message.key?.remoteJid;
-      return client.sendMessage(jid, formatCommandContent({ text: String(text) }), withDefaultQuote(jid, options));
+      return client.sendMessage(
+        jid,
+        formatCommandContent({ text: String(text) }),
+        withDefaultQuote(jid, options)
+      );
     },
     react: (message, emoji) => client.sendMessage(message.chat, { react: { text: emoji, key: message.key } }),
     delete: (jid, key) => client.sendMessage(jid, { delete: key })

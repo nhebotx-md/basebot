@@ -30,9 +30,10 @@ module.exports = {
     const participants = Array.isArray(metadata.participants) ? metadata.participants : [];
     const expiry = Number(metadata.ephemeralDuration) || 0;
     const disappearing = expiry === 0 ? 'nonaktif' : `${Math.round(expiry / 3600)} jam`;
-    const description = typeof metadata.desc === 'string' && metadata.desc.trim()
-      ? `\nDeskripsi: ${metadata.desc.trim().slice(0, MAX_DESCRIPTION_LENGTH)}${metadata.desc.trim().length > MAX_DESCRIPTION_LENGTH ? '…' : ''}`
-      : '';
+    const description =
+      typeof metadata.desc === 'string' && metadata.desc.trim()
+        ? `\nDeskripsi: ${metadata.desc.trim().slice(0, MAX_DESCRIPTION_LENGTH)}${metadata.desc.trim().length > MAX_DESCRIPTION_LENGTH ? '…' : ''}`
+        : '';
     const rows = [
       `*${String(metadata.subject || 'Grup').slice(0, 100)}*`,
       `Jumlah anggota: ${participants.length || Number(metadata.size) || 0}`,

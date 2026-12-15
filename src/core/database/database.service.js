@@ -51,7 +51,12 @@ class DatabaseService {
       throw new Error('Versi database lebih baru daripada versi MUSE-MD. Upgrade aplikasi diperlukan.');
     }
     if (version < 1) {
-      meta = { ...meta, schemaVersion: 1, createdAt: meta.createdAt || new Date().toISOString(), migratedAt: new Date().toISOString() };
+      meta = {
+        ...meta,
+        schemaVersion: 1,
+        createdAt: meta.createdAt || new Date().toISOString(),
+        migratedAt: new Date().toISOString()
+      };
     }
 
     for (const name of COLLECTIONS) {
@@ -61,20 +66,30 @@ class DatabaseService {
         parsed = JSON.parse(await fs.readFile(filePath, 'utf8'));
       } catch (error) {
         if (error.code !== 'ENOENT') {
-          this.logger.warn?.('File database rusak; mencoba backup terakhir.', { collection: name, error: error.message });
+          this.logger.warn?.('File database rusak; mencoba backup terakhir.', {
+            collection: name,
+            error: error.message
+          });
           try {
             parsed = JSON.parse(await fs.readFile(filePath + '.bak', 'utf8'));
           } catch {
-            throw new Error('File database "' + name + '" rusak dan backup tidak tersedia.', { cause: error });
+            throw new Error('File database "' + name + '" rusak dan backup tidak tersedia.', {
+              cause: error
+            });
           }
         }
       }
-      if (isRecord(parsed) && Number.isInteger(parsed.schemaVersion) && parsed.schemaVersion > CURRENT_SCHEMA_VERSION) {
+      if (
+        isRecord(parsed) &&
+        Number.isInteger(parsed.schemaVersion) &&
+        parsed.schemaVersion > CURRENT_SCHEMA_VERSION
+      ) {
         throw new Error('Collection "' + name + '" menggunakan skema lebih baru daripada aplikasi.');
       }
-      const data = isRecord(parsed) && Object.hasOwn(parsed, 'data') && Number.isInteger(parsed.schemaVersion)
-        ? parsed.data
-        : parsed;
+      const data =
+        isRecord(parsed) && Object.hasOwn(parsed, 'data') && Number.isInteger(parsed.schemaVersion)
+          ? parsed.data
+          : parsed;
       if (!isRecord(data)) throw new Error('Struktur collection "' + name + '" tidak valid.');
       this.collections.set(name, clone(data));
       await this._atomicWrite(filePath, this._serializeCollection(data), { backup: false });
@@ -82,7 +97,10 @@ class DatabaseService {
 
     await this._atomicWrite(metaPath, JSON.stringify(meta, null, 2) + '\n', { backup: true });
     this.initialized = true;
-    this.logger.info?.('JSON database siap.', { directory: this.directory, schemaVersion: CURRENT_SCHEMA_VERSION });
+    this.logger.info?.('JSON database siap.', {
+      directory: this.directory,
+      schemaVersion: CURRENT_SCHEMA_VERSION
+    });
     return this;
   }
 
@@ -91,7 +109,13 @@ class DatabaseService {
   }
 
   _serializeCollection(data) {
-    return JSON.stringify({ schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), data }, null, 2) + '\n';
+    return (
+      JSON.stringify(
+        { schemaVersion: CURRENT_SCHEMA_VERSION, updatedAt: new Date().toISOString(), data },
+        null,
+        2
+      ) + '\n'
+    );
   }
 
   async _atomicWrite(filePath, content, { backup = true } = {}) {
@@ -115,7 +139,9 @@ class DatabaseService {
         const directoryHandle = await fs.open(path.dirname(filePath), 'r');
         await directoryHandle.sync();
         await directoryHandle.close();
-      } catch { /* directory fsync is not supported on every platform */ }
+      } catch {
+        /* directory fsync is not supported on every platform */
+      }
     } catch (error) {
       if (handle) await handle.close().catch(() => {});
       await fs.rm(temporary, { force: true }).catch(() => {});
@@ -140,14 +166,19 @@ class DatabaseService {
 
   restoreSnapshot(files) {
     this._assertReady();
-    if (!isRecord(files) || !['meta.json', ...[...COLLECTIONS].map(name => name + '.json')].every(name => typeof files[name] === 'string')) {
+    if (
+      !isRecord(files) ||
+      !['meta.json', ...[...COLLECTIONS].map(name => name + '.json')].every(
+        name => typeof files[name] === 'string'
+      )
+    ) {
       throw new TypeError('Snapshot database tidak lengkap.');
     }
     const parsed = {};
     for (const name of COLLECTIONS) {
       const envelope = JSON.parse(files[name + '.json']);
       const data = isRecord(envelope) && Object.hasOwn(envelope, 'data') ? envelope.data : envelope;
-      if (!isRecord(data) || (Number(envelope.schemaVersion || 0) > CURRENT_SCHEMA_VERSION)) {
+      if (!isRecord(data) || Number(envelope.schemaVersion || 0) > CURRENT_SCHEMA_VERSION) {
         throw new Error('Snapshot collection "' + name + '" tidak valid atau memakai skema lebih baru.');
       }
       parsed[name] = clone(data);
@@ -190,12 +221,21 @@ class DatabaseService {
           const rollback = target + '.' + nonce + '.rollback.tmp';
           try {
             const handle = await fs.open(rollback, 'wx', 0o600);
-            try { await handle.writeFile(originals.get(name)); await handle.sync(); }
-            finally { await handle.close(); }
+            try {
+              await handle.writeFile(originals.get(name));
+              await handle.sync();
+            } finally {
+              await handle.close();
+            }
             await fs.rename(rollback, target);
           } catch (rollbackError) {
-            this.logger.error?.('Rollback database gagal; periksa file database secara manual.', { file: name, error: rollbackError });
-            throw new Error('Restore gagal dan rollback file "' + name + '" juga gagal.', { cause: rollbackError });
+            this.logger.error?.('Rollback database gagal; periksa file database secara manual.', {
+              file: name,
+              error: rollbackError
+            });
+            throw new Error('Restore gagal dan rollback file "' + name + '" juga gagal.', {
+              cause: rollbackError
+            });
           }
         }
         throw error;
@@ -230,7 +270,9 @@ class DatabaseService {
       this.collections.set(collection, clone(next));
       return clone(next);
     });
-    const tracked = operation.finally(() => { this.pendingWrites = Math.max(0, this.pendingWrites - 1); });
+    const tracked = operation.finally(() => {
+      this.pendingWrites = Math.max(0, this.pendingWrites - 1);
+    });
     this.writeQueue = tracked.catch(error => {
       this.logger.error?.('Penyimpanan JSON database gagal.', { collection, error });
     });

@@ -7,11 +7,7 @@
 ╰─────────────────────────────────────────
 */
 
-const { 
-  readdirSync,
-  statSync,
-  unlinkSync
-} = require('fs');
+const { readdirSync, statSync, unlinkSync } = require('fs');
 
 const { join } = require('path');
 
@@ -21,7 +17,7 @@ const handler = async (m, { config, reply, args }) => {
 
   sesi.forEach(dirname => {
     readdirSync(dirname).forEach(file => {
-      if (file !== 'creds.json') { 
+      if (file !== 'creds.json') {
         array.push(join(dirname, file));
       }
     });
@@ -52,18 +48,28 @@ const handler = async (m, { config, reply, args }) => {
 };
 
 module.exports = {
-  name: "clearsesion",
-  commands: ["csesi", "clearsesi"],
-  category: "owner",
-  description: "clearsession",
-  usage: ".csesi",
+  name: 'clearsesion',
+  commands: ['csesi', 'clearsesi'],
+  category: 'owner',
+  description: 'clearsession',
+  usage: '.csesi',
   permissions: { ownerOnly: true },
   async execute(ctx) {
     return handler(ctx.m, {
-      client: ctx.client, text: ctx.text, reply: ctx.reply, reaction: ctx.react,
-      prefix: ctx.prefix, command: ctx.command, args: ctx.args, quoted: ctx.quoted,
-      mime: ctx.mime, pushname: ctx.pushname, Access: ctx.isOwner,
-      sleep: ctx.services.sleep, fetchJson: ctx.services.fetchJson, config: ctx.config
+      client: ctx.client,
+      text: ctx.text,
+      reply: ctx.reply,
+      reaction: ctx.react,
+      prefix: ctx.prefix,
+      command: ctx.command,
+      args: ctx.args,
+      quoted: ctx.quoted,
+      mime: ctx.mime,
+      pushname: ctx.pushname,
+      Access: ctx.isOwner,
+      sleep: ctx.services.sleep,
+      fetchJson: ctx.services.fetchJson,
+      config: ctx.config
     });
   }
 };

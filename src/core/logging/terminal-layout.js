@@ -1,11 +1,21 @@
 'use strict';
 
 const ANSI = {
-  reset: '\x1b[0m', bold: '\x1b[1m', dim: '\x1b[2m',
-  teal: '\x1b[38;2;58;217;226m', blue: '\x1b[38;2;96;165;250m', violet: '\x1b[38;2;178;146;255m',
-  green: '\x1b[38;2;52;211;153m', yellow: '\x1b[38;2;251;191;36m', red: '\x1b[38;2;248;113;113m',
-  gray: '\x1b[38;2;156;163;175m', white: '\x1b[38;2;248;250;252m', pink: '\x1b[38;2;244;114;182m',
-  orange: '\x1b[38;2;251;146;60m', lime: '\x1b[38;2;163;230;53m', border: '\x1b[38;2;83;104;130m'
+  reset: '\x1b[0m',
+  bold: '\x1b[1m',
+  dim: '\x1b[2m',
+  teal: '\x1b[38;2;58;217;226m',
+  blue: '\x1b[38;2;96;165;250m',
+  violet: '\x1b[38;2;178;146;255m',
+  green: '\x1b[38;2;52;211;153m',
+  yellow: '\x1b[38;2;251;191;36m',
+  red: '\x1b[38;2;248;113;113m',
+  gray: '\x1b[38;2;156;163;175m',
+  white: '\x1b[38;2;248;250;252m',
+  pink: '\x1b[38;2;244;114;182m',
+  orange: '\x1b[38;2;251;146;60m',
+  lime: '\x1b[38;2;163;230;53m',
+  border: '\x1b[38;2;83;104;130m'
 };
 
 const segmenter = new Intl.Segmenter('id', { granularity: 'grapheme' });
@@ -16,7 +26,11 @@ function stripAnsi(value) {
 
 function cellWidth(cluster) {
   if (/^[\p{Mark}\p{Cf}]+$/u.test(cluster)) return 0;
-  return /[\p{Emoji_Presentation}\uFE0F\u20E3\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE6F\uFF01-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}]/u.test(cluster) ? 2 : 1;
+  return /[\p{Emoji_Presentation}\uFE0F\u20E3\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE6F\uFF01-\uFF60\uFFE0-\uFFE6\u{20000}-\u{3FFFD}]/u.test(
+    cluster
+  )
+    ? 2
+    : 1;
 }
 
 function visibleWidth(value) {
@@ -35,7 +49,10 @@ function fitVisible(value, width) {
   let out = '';
   let used = 0;
   for (const part of text.split(/(\x1b\[[0-9;]*m)/)) {
-    if (part.startsWith('\x1b[')) { out += part; continue; }
+    if (part.startsWith('\x1b[')) {
+      out += part;
+      continue;
+    }
     for (const { segment } of segmenter.segment(part)) {
       used += cellWidth(segment);
       if (used >= width) return out + '…' + (out.includes('\x1b') ? ANSI.reset : '');
@@ -56,13 +73,20 @@ function wrapText(value, width) {
   let line = '';
   for (const word of String(value).trim().split(/\s+/)) {
     const next = line ? line + ' ' + word : word;
-    if (visibleWidth(next) <= width) { line = next; continue; }
+    if (visibleWidth(next) <= width) {
+      line = next;
+      continue;
+    }
     if (line) lines.push(line);
     line = '';
     let used = 0;
     for (const { segment } of segmenter.segment(word)) {
       const size = cellWidth(segment);
-      if (used + size > width) { lines.push(line); line = ''; used = 0; }
+      if (used + size > width) {
+        lines.push(line);
+        line = '';
+        used = 0;
+      }
       line += segment;
       used += size;
     }
@@ -117,9 +141,10 @@ function createLayout({ columns, colors, write }) {
       }
     }
     border('╭', '╮');
-    const mark = accent === ANSI.teal && inner >= 52
-      ? paint(ANSI.blue, '▌') + paint(ANSI.violet, '▌') + paint(ANSI.teal, '▌ ')
-      : paint(accent, '▌ ');
+    const mark =
+      accent === ANSI.teal && inner >= 52
+        ? paint(ANSI.blue, '▌') + paint(ANSI.violet, '▌') + paint(ANSI.teal, '▌ ')
+        : paint(accent, '▌ ');
     const heading = mark + paint(ANSI.white, title, true);
     const badge = paint(accent, status, true);
     if (visibleWidth(heading) + visibleWidth(status) + 2 > inner) {
@@ -148,6 +173,15 @@ function createLayout({ columns, colors, write }) {
 }
 
 module.exports = {
-  ANSI, autoColorEnabled, colorize, createLayout, fitVisible, getPanelWidth,
-  pad, stripAnsi, terminalWidth, visibleWidth, wrapText
+  ANSI,
+  autoColorEnabled,
+  colorize,
+  createLayout,
+  fitVisible,
+  getPanelWidth,
+  pad,
+  stripAnsi,
+  terminalWidth,
+  visibleWidth,
+  wrapText
 };

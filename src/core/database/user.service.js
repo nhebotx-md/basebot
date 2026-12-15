@@ -7,10 +7,19 @@ function levelForExp(exp) {
 function ensureUser(users, id, name, now) {
   if (!users[id]) {
     users[id] = {
-      id, name: String(name || 'Pengguna').slice(0, 80), exp: 0, level: 1, coins: 0,
+      id,
+      name: String(name || 'Pengguna').slice(0, 80),
+      exp: 0,
+      level: 1,
+      coins: 0,
       stats: { messages: 0, commands: 0, groups: 0 },
-      registered: false, role: 'user', access: { commands: [], categories: [] },
-      createdAt: now, updatedAt: now, lastSeenAt: now, lastExpAt: 0
+      registered: false,
+      role: 'user',
+      access: { commands: [], categories: [] },
+      createdAt: now,
+      updatedAt: now,
+      lastSeenAt: now,
+      lastExpAt: 0
     };
   }
   const user = users[id];
@@ -18,8 +27,20 @@ function ensureUser(users, id, name, now) {
   user.registered = user.registered === true;
   user.role = ['user', 'premium', 'moderator'].includes(user.role) ? user.role : 'user';
   user.access = user.access && typeof user.access === 'object' ? user.access : {};
-  user.access.commands = [...new Set((Array.isArray(user.access.commands) ? user.access.commands : []).map(value => String(value).toLowerCase()).filter(Boolean))];
-  user.access.categories = [...new Set((Array.isArray(user.access.categories) ? user.access.categories : []).map(value => String(value).toLowerCase()).filter(Boolean))];
+  user.access.commands = [
+    ...new Set(
+      (Array.isArray(user.access.commands) ? user.access.commands : [])
+        .map(value => String(value).toLowerCase())
+        .filter(Boolean)
+    )
+  ];
+  user.access.categories = [
+    ...new Set(
+      (Array.isArray(user.access.categories) ? user.access.categories : [])
+        .map(value => String(value).toLowerCase())
+        .filter(Boolean)
+    )
+  ];
   for (const key of ['messages', 'commands', 'groups']) user.stats[key] = Number(user.stats[key]) || 0;
   user.exp = Math.max(0, Number(user.exp) || 0);
   user.points = Math.max(0, Math.floor(Number(user.points) || 0));
@@ -166,12 +187,16 @@ class UserService {
 
   async spendCoins(id, amount, name) {
     const value = Math.floor(Number(amount));
-    if (!id || !Number.isSafeInteger(value) || value <= 0) return { success: false, reason: 'invalid-amount' };
+    if (!id || !Number.isSafeInteger(value) || value <= 0)
+      return { success: false, reason: 'invalid-amount' };
     const now = new Date(this.clock()).toISOString();
     let result;
     await this.database.update('users', users => {
       const user = ensureUser(users, id, name, now);
-      if (user.coins < value) { result = { success: false, reason: 'insufficient-funds', balance: user.coins }; return users; }
+      if (user.coins < value) {
+        result = { success: false, reason: 'insufficient-funds', balance: user.coins };
+        return users;
+      }
       user.coins -= value;
       result = { success: true, balance: user.coins, profile: user };
       return users;
@@ -181,7 +206,8 @@ class UserService {
 
   async _changeBalance(id, field, amount, name) {
     const value = Math.floor(Number(amount));
-    if (!id || !Number.isSafeInteger(value) || value <= 0) throw new TypeError('ID dan jumlah harus valid dan positif.');
+    if (!id || !Number.isSafeInteger(value) || value <= 0)
+      throw new TypeError('ID dan jumlah harus valid dan positif.');
     const now = new Date(this.clock()).toISOString();
     const result = await this.database.update('users', users => {
       const user = ensureUser(users, id, name, now);

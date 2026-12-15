@@ -7,7 +7,11 @@ const MAX_REDIRECTS = 5;
 
 async function downloadBuffer(url, { maxBytes = 20 * 1024 * 1024, timeoutMs = 15000, headers = {} } = {}) {
   let current;
-  try { current = new URL(url); } catch { throw new Error('URL media tidak valid.'); }
+  try {
+    current = new URL(url);
+  } catch {
+    throw new Error('URL media tidak valid.');
+  }
   if (current.protocol !== 'https:') throw new Error('URL media harus menggunakan HTTPS.');
   // CDN media (TikTok/Akamai, Instagram/fbcdn) sering menolak request tanpa
   // User-Agent dengan HTTP 403. Kirim UA browser bila pemanggil tidak
@@ -25,7 +29,11 @@ async function downloadBuffer(url, { maxBytes = 20 * 1024 * 1024, timeoutMs = 15
       const location = response.headers.get('location');
       if (!location) throw new Error('Server media mengirim redirect tanpa alamat tujuan.');
       let next;
-      try { next = new URL(location, current); } catch { throw new Error('Alamat redirect media tidak valid.'); }
+      try {
+        next = new URL(location, current);
+      } catch {
+        throw new Error('Alamat redirect media tidak valid.');
+      }
       if (next.protocol !== 'https:') throw new Error('Redirect media ke koneksi non-HTTPS ditolak.');
       current = next;
       continue;

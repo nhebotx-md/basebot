@@ -6,7 +6,8 @@ const SOCLIP_ENDPOINT = 'https://api.soclip.dev/v1/media';
 
 function normalizeSoclipResponse(payload) {
   if (!payload?.success || !payload?.data || !Array.isArray(payload.data.medias)) {
-    const message = typeof payload?.error === 'string' ? payload.error : 'Soclip tidak mengembalikan daftar media.';
+    const message =
+      typeof payload?.error === 'string' ? payload.error : 'Soclip tidak mengembalikan daftar media.';
     throw new Error(message.slice(0, 240));
   }
   const medias = payload.data.medias
@@ -27,21 +28,30 @@ function normalizeSoclipResponse(payload) {
     thumbnail: typeof payload.data.thumbnail === 'string' ? payload.data.thumbnail : '',
     medias,
     creditsUsed: Number(payload.credits_used) || 0,
-    creditsRemaining: Number.isFinite(Number(payload.credits_remaining)) ? Number(payload.credits_remaining) : null
+    creditsRemaining: Number.isFinite(Number(payload.credits_remaining))
+      ? Number(payload.credits_remaining)
+      : null
   };
 }
 
 async function soclipResolve(input, { apiKey, post = postPublicJson } = {}) {
   if (!apiKey) throw new Error('SOCLIP_API_KEY belum diatur pada file .env.');
-  const response = await post(SOCLIP_ENDPOINT, { url: input }, {
-    timeoutMs: 30000,
-    maxBytes: 1024 * 1024,
-    maxRequestBytes: 16 * 1024,
-    headers: { authorization: `Bearer ${apiKey}` }
-  });
+  const response = await post(
+    SOCLIP_ENDPOINT,
+    { url: input },
+    {
+      timeoutMs: 30000,
+      maxBytes: 1024 * 1024,
+      maxRequestBytes: 16 * 1024,
+      headers: { authorization: `Bearer ${apiKey}` }
+    }
+  );
   let payload;
-  try { payload = JSON.parse(response.buffer.toString('utf8')); }
-  catch { throw new Error(`Soclip mengirim JSON tidak valid (HTTP ${response.status}).`); }
+  try {
+    payload = JSON.parse(response.buffer.toString('utf8'));
+  } catch {
+    throw new Error(`Soclip mengirim JSON tidak valid (HTTP ${response.status}).`);
+  }
   if (!response.ok) {
     const detail = typeof payload?.error === 'string' ? payload.error : payload?.message;
     throw new Error(`Soclip HTTP ${response.status}: ${String(detail || 'request gagal').slice(0, 180)}`);

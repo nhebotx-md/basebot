@@ -5,7 +5,7 @@ const { THEMES, renderMemberSvg } = require('./member-card');
 const { avatar } = require('../leveling/level.service');
 
 function preferences(settings = {}) {
-  const theme = (key, fallback) => THEMES.includes(settings[key]) ? settings[key] : fallback;
+  const theme = (key, fallback) => (THEMES.includes(settings[key]) ? settings[key] : fallback);
   return {
     welcome: settings.welcome === true,
     // Older groups had one switch covering both arrivals and departures.
@@ -17,8 +17,11 @@ function preferences(settings = {}) {
 
 async function groupInfo(ctx, id, saved) {
   let data;
-  try { data = ctx.groupMetadata || await ctx.client.groupMetadata(id); }
-  catch { /* A cached subject still works if the bot cannot fetch metadata. */ }
+  try {
+    data = ctx.groupMetadata || (await ctx.client.groupMetadata(id));
+  } catch {
+    /* A cached subject still works if the bot cannot fetch metadata. */
+  }
   return {
     subject: data?.subject || saved?.subject || 'Grup WhatsApp',
     count: data?.participants?.length ?? data?.size
@@ -58,7 +61,10 @@ async function configureGreeting(ctx, kind) {
     'Aktifkan → ' + cmd + ' on orbit',
     'Matikan → ' + cmd + ' off'
   ].join('\n');
-  if (args.length > 2 || (model && (!['on', 'model', 'preview'].includes(action) || !THEMES.includes(model)))) {
+  if (
+    args.length > 2 ||
+    (model && (!['on', 'model', 'preview'].includes(action) || !THEMES.includes(model)))
+  ) {
     return ctx.reply(help);
   }
   if (action === 'preview') {
@@ -67,7 +73,12 @@ async function configureGreeting(ctx, kind) {
     const user = await ctx.services.users?.getProfile(ctx.sender);
     const photo = await avatar(ctx, user || {});
     const caption = `*Pratinjau ${kind} · ${theme}*\nPengaturan tidak berubah. Untuk mengaktifkan, ketik ${cmd} on ${theme}`;
-    return sendCard(ctx, ctx.chat, { ...info, kind, theme, name: ctx.pushname || user?.name, photo }, caption);
+    return sendCard(
+      ctx,
+      ctx.chat,
+      { ...info, kind, theme, name: ctx.pushname || user?.name, photo },
+      caption
+    );
   }
   const patch = {};
   if (action === 'on' || action === 'off') {
@@ -82,17 +93,23 @@ async function configureGreeting(ctx, kind) {
     const updated = await groups.updateSettings(ctx.chat, patch);
     prefs = preferences(updated.settings);
   }
-  const state = flag => flag ? 'aktif' : 'nonaktif';
-  return ctx.reply([
-    `*${kind === 'welcome' ? 'Welcome' : 'Leave'}* · ${state(prefs[kind])} · ${prefs[key]}`,
-    ctx.config?.welcomeEnabled === false && 'Notifikasi otomatis dimatikan secara global (welcomeEnabled: false).',
-    'Lihat pilihan → ' + cmd + '-model'
-  ].filter(Boolean).join('\n'));
+  const state = flag => (flag ? 'aktif' : 'nonaktif');
+  return ctx.reply(
+    [
+      `*${kind === 'welcome' ? 'Welcome' : 'Leave'}* · ${state(prefs[kind])} · ${prefs[key]}`,
+      ctx.config?.welcomeEnabled === false &&
+        'Notifikasi otomatis dimatikan secara global (welcomeEnabled: false).',
+      'Lihat pilihan → ' + cmd + '-model'
+    ]
+      .filter(Boolean)
+      .join('\n')
+  );
 }
 
 async function handleParticipants(ctx, event, kind) {
   const id = event.id;
-  if (!id?.endsWith('@g.us') || !Array.isArray(event.participants) || ctx.config?.welcomeEnabled === false) return;
+  if (!id?.endsWith('@g.us') || !Array.isArray(event.participants) || ctx.config?.welcomeEnabled === false)
+    return;
   const saved = await ctx.services?.groups?.getGroup(id);
   const settings = preferences(saved?.settings);
   if (!settings[kind]) return;
@@ -105,30 +122,39 @@ async function handleParticipants(ctx, event, kind) {
     if (!jid || botIds.has(jid)) continue;
     try {
       const candidates = [jid, item?.phoneNumber, item?.lid].filter(Boolean);
-      const primary = await ctx.services.identity?.resolveBest(candidates) || jid;
-      if (candidates.some(value => botIds.has(normalize(value))) || botIds.has(primary) || seen.has(primary)) continue;
+      const primary = (await ctx.services.identity?.resolveBest(candidates)) || jid;
+      if (candidates.some(value => botIds.has(normalize(value))) || botIds.has(primary) || seen.has(primary))
+        continue;
       seen.add(primary);
       const tag = '@' + jid.split('@')[0];
       if (event.action === 'promote' || event.action === 'demote') {
         const actor = normalize(event.author);
         if (!actor) continue;
         const by = '@' + actor.split('@')[0];
-        const text = event.action === 'promote'
-          ? `${by} menjadikan ${tag} admin grup *${info.subject}*.`
-          : `${by} mencabut status admin ${tag} di grup *${info.subject}*.`;
+        const text =
+          event.action === 'promote'
+            ? `${by} menjadikan ${tag} admin grup *${info.subject}*.`
+            : `${by} mencabut status admin ${tag} di grup *${info.subject}*.`;
         await ctx.client.sendMessage(id, { text, mentions: [actor, jid] });
         continue;
       }
       let user;
-      try { user = await ctx.services.users?.getProfile(primary); }
-      catch { /* An unknown participant can still receive a generic card. */ }
-      const name = [user?.name, item?.notify, item?.pushName].find(value =>
-        typeof value === 'string' && value.trim() && !/^(No Name|Pengguna)$/i.test(value));
+      try {
+        user = await ctx.services.users?.getProfile(primary);
+      } catch {
+        /* An unknown participant can still receive a generic card. */
+      }
+      const name = [user?.name, item?.notify, item?.pushName].find(
+        value => typeof value === 'string' && value.trim() && !/^(No Name|Pengguna)$/i.test(value)
+      );
       const photo = await avatar({ client: ctx.client, sender: primary, isGroup: true }, user || {});
-      const caption = kind === 'welcome'
-        ? `Selamat datang ${tag} di *${info.subject}*!`
-        : `Sampai jumpa, ${tag}! Terima kasih sudah menjadi bagian dari *${info.subject}*.`;
-      await sendCard(ctx, id, { ...info, name, kind, theme: settings[kind + 'Theme'], photo }, caption, [jid]);
+      const caption =
+        kind === 'welcome'
+          ? `Selamat datang ${tag} di *${info.subject}*!`
+          : `Sampai jumpa, ${tag}! Terima kasih sudah menjadi bagian dari *${info.subject}*.`;
+      await sendCard(ctx, id, { ...info, name, kind, theme: settings[kind + 'Theme'], photo }, caption, [
+        jid
+      ]);
     } catch {
       ctx.logger?.warn?.('Notifikasi satu anggota gagal. Melanjutkan peserta berikutnya.');
     }

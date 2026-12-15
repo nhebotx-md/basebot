@@ -29,13 +29,25 @@ function createRegistry(execute) {
     usage: '.ping',
     execute
   };
-  return { getByCommand: command => command === 'ping' ? plugin : null, list: () => [plugin] };
+  return { getByCommand: command => (command === 'ping' ? plugin : null), list: () => [plugin] };
 }
 
 test('successful command keeps one correlation reference in context, activity and result', async () => {
   const activities = [];
-  const logger = { info() {}, warn() {}, error() {}, debug() {}, activity(entry) { activities.push(entry); } };
-  const dispatcher = new CommandDispatcher({ registry: createRegistry(async () => {}), logger, rateLimit: 0 });
+  const logger = {
+    info() {},
+    warn() {},
+    error() {},
+    debug() {},
+    activity(entry) {
+      activities.push(entry);
+    }
+  };
+  const dispatcher = new CommandDispatcher({
+    registry: createRegistry(async () => {}),
+    logger,
+    rateLimit: 0
+  });
   const ctx = createContext();
   const result = await dispatcher.dispatch(ctx);
 
@@ -49,9 +61,19 @@ test('successful command keeps one correlation reference in context, activity an
 test('plugin failure uses the same correlation reference in logs and user report', async () => {
   const errors = [];
   const replies = [];
-  const logger = { info() {}, warn() {}, debug() {}, activity() {}, error(message, meta) { errors.push({ message, meta }); } };
+  const logger = {
+    info() {},
+    warn() {},
+    debug() {},
+    activity() {},
+    error(message, meta) {
+      errors.push({ message, meta });
+    }
+  };
   const dispatcher = new CommandDispatcher({
-    registry: createRegistry(async () => { throw new Error('controlled failure'); }),
+    registry: createRegistry(async () => {
+      throw new Error('controlled failure');
+    }),
     logger,
     rateLimit: 0
   });

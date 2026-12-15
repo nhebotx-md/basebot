@@ -11,28 +11,54 @@ function makeContext(command, args, { downloadBuffer } = {}) {
   const replies = [];
   const progressEvents = [];
   const progress = Object.assign(async () => {}, {
-    async start(label) { progressEvents.push(['start', label]); },
-    async update(label) { progressEvents.push(['update', label]); },
-    async step(label) { progressEvents.push(['update', label]); },
-    async complete(label) { progressEvents.push(['complete', label]); },
-    async fail(label) { progressEvents.push(['fail', label]); },
-    isStarted() { return progressEvents.length > 0; },
-    isFinished() { return false; }
+    async start(label) {
+      progressEvents.push(['start', label]);
+    },
+    async update(label) {
+      progressEvents.push(['update', label]);
+    },
+    async step(label) {
+      progressEvents.push(['update', label]);
+    },
+    async complete(label) {
+      progressEvents.push(['complete', label]);
+    },
+    async fail(label) {
+      progressEvents.push(['fail', label]);
+    },
+    isStarted() {
+      return progressEvents.length > 0;
+    },
+    isFinished() {
+      return false;
+    }
   });
   return {
     ctx: {
-      command, args, prefix: '.', chat: 'chat@s.whatsapp.net',
+      command,
+      args,
+      prefix: '.',
+      chat: 'chat@s.whatsapp.net',
       m: { raw: { key: { id: 'm1' } } },
       config: { sticker: { packname: 'MUSE-MD', author: 'test' } },
-      progress, services: { media: { downloadBuffer } },
+      progress,
+      services: { media: { downloadBuffer } },
       client: {
-        async sendImageAsSticker(...values) { sent.push(['image', ...values]); },
-        async sendVideoAsSticker(...values) { sent.push(['video', ...values]); }
+        async sendImageAsSticker(...values) {
+          sent.push(['image', ...values]);
+        },
+        async sendVideoAsSticker(...values) {
+          sent.push(['video', ...values]);
+        }
       },
       logger: { debug() {} },
-      async reply(message) { replies.push(message); }
+      async reply(message) {
+        replies.push(message);
+      }
     },
-    sent, replies, progressEvents
+    sent,
+    replies,
+    progressEvents
   };
 }
 
@@ -92,7 +118,10 @@ test('wrong or invalid media is never passed to the sticker converter', async ()
 test('text length is limited before calling the provider', async () => {
   let calls = 0;
   const { ctx, sent, replies } = makeContext('brat', ['x'.repeat(301)], {
-    downloadBuffer: async () => { calls += 1; return { buffer: PNG, contentType: 'image/png' }; }
+    downloadBuffer: async () => {
+      calls += 1;
+      return { buffer: PNG, contentType: 'image/png' };
+    }
   });
   await plugin.execute(ctx);
   assert.equal(calls, 0);
@@ -103,7 +132,10 @@ test('text length is limited before calling the provider', async () => {
 test('unknown mode is rejected without outbound request', async () => {
   let calls = 0;
   const { ctx, replies } = makeContext('stickerapi', ['unknown', 'hello'], {
-    downloadBuffer: async () => { calls += 1; throw new Error('must not be called'); }
+    downloadBuffer: async () => {
+      calls += 1;
+      throw new Error('must not be called');
+    }
   });
   await plugin.execute(ctx);
   assert.equal(calls, 0);

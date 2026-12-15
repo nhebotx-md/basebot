@@ -9,7 +9,11 @@ const API_URL = 'https://api.siputzx.my.id/api/m/brat';
 
 function detectMedia(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) return null;
-  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (
+    buffer.length >= 8 &&
+    buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  )
+    return 'png';
   if (buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.toString('ascii', 0, 6))) return 'gif';
   return null;
 }
@@ -25,7 +29,13 @@ function resolveMode(command, args) {
 
 async function fetchGeneratedMedia(ctx, mode, text) {
   const animated = mode === 'animated';
-  const url = API_URL + '?text=' + encodeURIComponent(text) + '&isAnimated=' + String(animated) + (animated ? '&delay=500' : '');
+  const url =
+    API_URL +
+    '?text=' +
+    encodeURIComponent(text) +
+    '&isAnimated=' +
+    String(animated) +
+    (animated ? '&delay=500' : '');
   const result = await ctx.services.media.downloadBuffer(url, {
     maxBytes: MAX_MEDIA_BYTES,
     timeoutMs: REQUEST_TIMEOUT_MS
@@ -49,13 +59,15 @@ module.exports = {
     const text = words.join(' ').trim();
 
     if (!text || mode === 'help') {
-      return ctx.reply([
-        'Sticker Brat',
-        ctx.prefix + 'brat <teks> — sticker statis',
-        ctx.prefix + 'bratvid <teks> — sticker animasi',
-        ctx.prefix + 'stickerapi <brat|animated> <teks> — format alternatif',
-        'Teks maksimal ' + MAX_TEXT_LENGTH + ' karakter.'
-      ].join('\n'));
+      return ctx.reply(
+        [
+          'Sticker Brat',
+          ctx.prefix + 'brat <teks> — sticker statis',
+          ctx.prefix + 'bratvid <teks> — sticker animasi',
+          ctx.prefix + 'stickerapi <brat|animated> <teks> — format alternatif',
+          'Teks maksimal ' + MAX_TEXT_LENGTH + ' karakter.'
+        ].join('\n')
+      );
     }
     if (!['brat', 'animated'].includes(mode)) {
       return ctx.reply('Mode tidak dikenal. Gunakan .brat, .bratvid, atau .stickerapi brat|animated.');
@@ -74,14 +86,21 @@ module.exports = {
         detail: 'Format hasil sudah divalidasi. Menyiapkan metadata sticker.'
       });
       const options = { packname: ctx.config.sticker.packname, author: ctx.config.sticker.author };
-      if (mode === 'animated') await ctx.client.sendVideoAsSticker(ctx.chat, media.buffer, ctx.m.raw, options);
+      if (mode === 'animated')
+        await ctx.client.sendVideoAsSticker(ctx.chat, media.buffer, ctx.m.raw, options);
       else await ctx.client.sendImageAsSticker(ctx.chat, media.buffer, ctx.m.raw, options);
-      ctx.logger?.debug?.('Sticker berhasil dibuat.', { provider: media.provider, mode, mediaBytes: media.buffer.length });
+      ctx.logger?.debug?.('Sticker berhasil dibuat.', {
+        provider: media.provider,
+        mode,
+        mediaBytes: media.buffer.length
+      });
     } catch {
       await progress.fail('Sticker gagal dibuat', {
         detail: 'Siputzx API tidak tersedia atau hasil media tidak lolos validasi.'
       });
-      await ctx.reply('Sticker gagal dibuat. Siputzx API sedang tidak tersedia atau mengirim media yang tidak valid. Coba lagi nanti.');
+      await ctx.reply(
+        'Sticker gagal dibuat. Siputzx API sedang tidak tersedia atau mengirim media yang tidak valid. Coba lagi nanti.'
+      );
     }
   }
 };

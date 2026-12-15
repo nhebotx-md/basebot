@@ -39,7 +39,9 @@ function resolveSettingsPath(root = path.resolve(__dirname, '../..')) {
   const example = path.join(root, 'settings.example.js');
   if (fs.existsSync(local)) return local;
   if (fs.existsSync(example)) return example;
-  throw new Error('Konfigurasi tidak ditemukan. Salin settings.example.js menjadi settings.js lalu sesuaikan konfigurasi bot.');
+  throw new Error(
+    'Konfigurasi tidak ditemukan. Salin settings.example.js menjadi settings.js lalu sesuaikan konfigurasi bot.'
+  );
 }
 
 function getSettingsSource(root = path.resolve(__dirname, '../..')) {
@@ -54,13 +56,19 @@ function loadConfig(env = readDotEnv(), settings = require(resolveSettingsPath()
   const config = {
     botName: source.botName || 'MUSE-MD',
     ownerName: source.ownerName || 'Owner',
-    owners: Array.isArray(source.owners) ? source.owners.map(value => String(value).replace(/\D/g, '')).filter(Boolean) : [],
+    owners: Array.isArray(source.owners)
+      ? source.owners.map(value => String(value).replace(/\D/g, '')).filter(Boolean)
+      : [],
     prefix: String(source.prefix ?? '.'),
     publicMode: parseBoolean(source.publicMode, true),
     pairing: { phone: String(source.pairing?.phone || ''), code: String(source.pairing?.code || '') },
     pingIsp: parseBoolean(source.pingIsp, true),
     welcomeEnabled: parseBoolean(source.welcomeEnabled, true),
-    newsletter: { name: source.newsletter?.name || '', id: source.newsletter?.id || '', url: source.newsletter?.url || '' },
+    newsletter: {
+      name: source.newsletter?.name || '',
+      id: source.newsletter?.id || '',
+      url: source.newsletter?.url || ''
+    },
     timezone: source.timezone || 'Asia/Jakarta',
     sticker: {
       packname: source.sticker?.packname || 'MUSE-MD',

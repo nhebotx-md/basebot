@@ -19,29 +19,56 @@ class JobQueue {
     this.failed = 0;
     this.cancelled = 0;
   }
-  get activeCount() { return this.active.size; }
-  get pendingCount() { return this.queue.length; }
-  isFull() { return this.closed || (this.queue.length >= this.maxQueued && this.active.size >= this.concurrency); }
+  get activeCount() {
+    return this.active.size;
+  }
+  get pendingCount() {
+    return this.queue.length;
+  }
+  isFull() {
+    return this.closed || (this.queue.length >= this.maxQueued && this.active.size >= this.concurrency);
+  }
 
   async _waitForRunning(running, timeoutMs) {
     if (!running.length) return;
     let timer;
     try {
-      await Promise.race([Promise.allSettled(running), new Promise(resolve => { timer = setTimeout(resolve, Math.max(0, timeoutMs)); })]);
-    } finally { if (timer) clearTimeout(timer); }
+      await Promise.race([
+        Promise.allSettled(running),
+        new Promise(resolve => {
+          timer = setTimeout(resolve, Math.max(0, timeoutMs));
+        })
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   add(task, { priority = 0, metadata = {}, signal } = {}) {
     if (typeof task !== 'function') return Promise.reject(new TypeError('Job harus berupa function.'));
     if (this.closed) return Promise.reject(new Error('JobQueue sudah ditutup.'));
     if (signal?.aborted) return Promise.reject(abortError());
-    if (this.isFull()) return Promise.reject(Object.assign(new Error('Antrean pekerjaan sedang penuh.'), { code: 'JOB_QUEUE_FULL' }));
+    if (this.isFull())
+      return Promise.reject(
+        Object.assign(new Error('Antrean pekerjaan sedang penuh.'), { code: 'JOB_QUEUE_FULL' })
+      );
 
     let job;
     const promise = new Promise((resolve, reject) => {
-      job = { id: randomUUID(), task, priority: Number.isFinite(Number(priority)) ? Number(priority) : 0,
-        sequence: this.sequence++, metadata: { ...metadata }, signal, controller: new AbortController(),
-        resolve, reject, status: 'queued', enqueuedAt: this.clock(), abortHandler: null };
+      job = {
+        id: randomUUID(),
+        task,
+        priority: Number.isFinite(Number(priority)) ? Number(priority) : 0,
+        sequence: this.sequence++,
+        metadata: { ...metadata },
+        signal,
+        controller: new AbortController(),
+        resolve,
+        reject,
+        status: 'queued',
+        enqueuedAt: this.clock(),
+        abortHandler: null
+      };
       if (signal) {
         job.abortHandler = () => {
           job.controller.abort();
@@ -119,9 +146,16 @@ class JobQueue {
   }
 
   stats() {
-    return { active: this.active.size, queued: this.queue.length, concurrency: this.concurrency,
-      maxQueued: this.maxQueued, completed: this.completed, failed: this.failed,
-      cancelled: this.cancelled, closed: this.closed };
+    return {
+      active: this.active.size,
+      queued: this.queue.length,
+      concurrency: this.concurrency,
+      maxQueued: this.maxQueued,
+      completed: this.completed,
+      failed: this.failed,
+      cancelled: this.cancelled,
+      closed: this.closed
+    };
   }
 
   async close({ timeoutMs = 5000 } = {}) {

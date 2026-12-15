@@ -16,12 +16,20 @@ function createClient({ fail = false } = {}) {
   };
 }
 
-const message = { chat: '628000000000@s.whatsapp.net', key: { remoteJid: '628000000000@s.whatsapp.net', id: 'incoming' }, raw: { key: { id: 'incoming' } } };
+const message = {
+  chat: '628000000000@s.whatsapp.net',
+  key: { remoteJid: '628000000000@s.whatsapp.net', id: 'incoming' },
+  raw: { key: { id: 'incoming' } }
+};
 
 test('plugin progress begins with the invoked command as a WhatsApp blockquote', async () => {
   const client = createClient();
   const progress = createPluginProgress({
-    client, message, plugin: { name: 'tiktok' }, command: 'tt', commandLabel: '.tt'
+    client,
+    message,
+    plugin: { name: 'tiktok' },
+    command: 'tt',
+    commandLabel: '.tt'
   });
   await progress.start('Memvalidasi tautan');
   assert.match(client.calls[0].content.text, /^> \.tt\n\n╭─〔 MUSE-MD PROCESS 〕/);
@@ -58,7 +66,13 @@ test('plugin progress records a failure and sends a failure reaction', async () 
 test('progress delivery failure never interrupts plugin execution', async () => {
   const client = createClient({ fail: true });
   const warnings = [];
-  const progress = createPluginProgress({ client, message, plugin: { name: 'igdl' }, command: 'igdl', logger: { warn: (...args) => warnings.push(args) } });
+  const progress = createPluginProgress({
+    client,
+    message,
+    plugin: { name: 'igdl' },
+    command: 'igdl',
+    logger: { warn: (...args) => warnings.push(args) }
+  });
   await assert.doesNotReject(progress.start('Memvalidasi tautan'));
   await assert.doesNotReject(progress.update('Mengunduh media'));
   assert.equal(progress.isStarted(), true);

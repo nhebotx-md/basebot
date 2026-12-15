@@ -13,7 +13,8 @@ test('loader sorts recursively, ignores hidden/dependency folders, and logs impo
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.mkdir(path.join(root, 'system', '.hidden'), { recursive: true });
   await fs.mkdir(path.join(root, 'node_modules', 'ignored'), { recursive: true });
-  const valid = name => `module.exports = {name:'${name}',commands:['${name}'],category:'test',description:'desc',usage:'.${name}',permissions:{},execute:async()=>{}};`;
+  const valid = name =>
+    `module.exports = {name:'${name}',commands:['${name}'],category:'test',description:'desc',usage:'.${name}',permissions:{},execute:async()=>{}};`;
   await fs.writeFile(path.join(root, 'z.js'), valid('z'));
   await fs.writeFile(path.join(root, 'a.js'), valid('a'));
   await fs.writeFile(path.join(root, 'bad.js'), 'module.exports = {};');
@@ -24,8 +25,22 @@ test('loader sorts recursively, ignores hidden/dependency folders, and logs impo
   assert.deepEqual(files, ['a.js', 'bad.js', 'system/child.js', 'z.js']);
   const errors = [];
   const registry = new PluginRegistry();
-  const loaded = loadPlugins({ directory: root, registry, logger: { error(...args) { errors.push(args); }, info() {}, warn() {}, debug() {} } });
-  assert.deepEqual(loaded.map(plugin => plugin.name), ['a', 'child', 'z']);
+  const loaded = loadPlugins({
+    directory: root,
+    registry,
+    logger: {
+      error(...args) {
+        errors.push(args);
+      },
+      info() {},
+      warn() {},
+      debug() {}
+    }
+  });
+  assert.deepEqual(
+    loaded.map(plugin => plugin.name),
+    ['a', 'child', 'z']
+  );
   assert.equal(errors.length, 1);
   assert.equal(errors[0][1].file, 'bad.js');
   assert.equal(errors[0][1].stage, 'metadata-validation/registration');
@@ -38,8 +53,9 @@ test('voicechanger registers all aliases even when its optional FFmpeg binary is
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const pluginPath = require.resolve('../../../plugins/media/handlers/voicechanger.cjs');
   const originalLoad = Module._load;
-  Module._load = function(request, parent, isMain) {
-    if (request === '@ffmpeg-installer/ffmpeg') throw Object.assign(new Error('simulated missing binary package'), { code: 'MODULE_NOT_FOUND' });
+  Module._load = function (request, parent, isMain) {
+    if (request === '@ffmpeg-installer/ffmpeg')
+      throw Object.assign(new Error('simulated missing binary package'), { code: 'MODULE_NOT_FOUND' });
     return originalLoad.call(this, request, parent, isMain);
   };
   try {
@@ -48,12 +64,23 @@ test('voicechanger registers all aliases even when its optional FFmpeg binary is
     assert.equal(plugin.commands.length, 12);
     const replies = [];
     await plugin.execute({
-      mime: 'audio/ogg', prefix: '.', command: 'bass', chat: 'test@s.whatsapp.net',
+      mime: 'audio/ogg',
+      prefix: '.',
+      command: 'bass',
+      chat: 'test@s.whatsapp.net',
       config: { paths: { temp: root } },
-      quoted: { async download() { return Buffer.from('audio'); } },
+      quoted: {
+        async download() {
+          return Buffer.from('audio');
+        }
+      },
       m: { raw: {} },
-      async reply(text) { replies.push(text); },
-      async sendMessage() { throw new Error('FFmpeg should not be invoked'); }
+      async reply(text) {
+        replies.push(text);
+      },
+      async sendMessage() {
+        throw new Error('FFmpeg should not be invoked');
+      }
     });
     assert.ok(replies.some(text => /npm ci/i.test(text)));
   } finally {

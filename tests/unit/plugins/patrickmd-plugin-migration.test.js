@@ -29,8 +29,14 @@ test('migrated features register as independent command plugins', () => {
 
 test('AI image transform validates file signatures and retains its complete handler catalog', () => {
   assert.ok(makerHandler.COMMANDS.length >= 30);
-  assert.equal(makerHandler.detectImageFormat(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])), 'png');
-  assert.equal(makerHandler.detectImageFormat(Buffer.from([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0])), 'jpeg');
+  assert.equal(
+    makerHandler.detectImageFormat(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])),
+    'png'
+  );
+  assert.equal(
+    makerHandler.detectImageFormat(Buffer.from([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
+    'jpeg'
+  );
   assert.equal(makerHandler.detectImageFormat(Buffer.from('RIFF0000WEBP')), 'webp');
   assert.equal(makerHandler.detectImageFormat(Buffer.from('GIF89a000000')), 'gif');
   assert.equal(makerHandler.detectImageFormat(Buffer.from('<html>invalid</html>')), null);

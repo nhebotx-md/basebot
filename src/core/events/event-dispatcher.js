@@ -26,14 +26,31 @@ const BAILEYS_PLUGIN_EVENTS = Object.freeze([
 
 function eventChat(event) {
   if (Array.isArray(event)) return event[0]?.key?.remoteJid || event[0]?.id || '';
-  return event?.newsletterJid || event?.newsletter_id || event?.remoteJid || event?.id || event?.jid || event?.key?.remoteJid || event?.chat || '';
+  return (
+    event?.newsletterJid ||
+    event?.newsletter_id ||
+    event?.remoteJid ||
+    event?.id ||
+    event?.jid ||
+    event?.key?.remoteJid ||
+    event?.chat ||
+    ''
+  );
 }
 
-function createBaileysEventDispatcher({ dispatcher, config, registry, logger = console, events = BAILEYS_PLUGIN_EVENTS } = {}) {
-  if (!dispatcher || typeof dispatcher.dispatchEvent !== 'function') throw new TypeError('Event dispatcher membutuhkan CommandDispatcher.');
+function createBaileysEventDispatcher({
+  dispatcher,
+  config,
+  registry,
+  logger = console,
+  events = BAILEYS_PLUGIN_EVENTS
+} = {}) {
+  if (!dispatcher || typeof dispatcher.dispatchEvent !== 'function')
+    throw new TypeError('Event dispatcher membutuhkan CommandDispatcher.');
   const allowed = new Set(BAILEYS_PLUGIN_EVENTS);
   const names = [...new Set(events)];
-  for (const name of names) if (!allowed.has(name)) throw new TypeError('Event Baileys tidak diizinkan: ' + name);
+  for (const name of names)
+    if (!allowed.has(name)) throw new TypeError('Event Baileys tidak diizinkan: ' + name);
   let boundClient = null;
   let listeners = new Map();
 
@@ -42,12 +59,19 @@ function createBaileysEventDispatcher({ dispatcher, config, registry, logger = c
     const chat = eventChat(payload);
     const messages = createMessageService(client, { botName: config?.botName || 'MUSE-MD', verified: true });
     const context = {
-      client, sock: client, config, registry, logger, chat,
+      client,
+      sock: client,
+      config,
+      registry,
+      logger,
+      chat,
       isGroup: typeof chat === 'string' && chat.endsWith('@g.us'),
       isPrivate: typeof chat === 'string' && (chat.endsWith('@s.whatsapp.net') || chat.endsWith('@lid')),
       isNewsletter: typeof chat === 'string' && chat.endsWith('@newsletter'),
       services: {
-        ...messages, config, logger,
+        ...messages,
+        config,
+        logger,
         identity: getIdentityResolver(client),
         richMessage: createRichMessageService(messages.sendMessage),
         database: registry?.databaseService || null,
@@ -62,7 +86,8 @@ function createBaileysEventDispatcher({ dispatcher, config, registry, logger = c
   }
 
   function bind(client) {
-    if (!client?.ev || typeof client.ev.on !== 'function') throw new TypeError('Socket tidak menyediakan event emitter Baileys.');
+    if (!client?.ev || typeof client.ev.on !== 'function')
+      throw new TypeError('Socket tidak menyediakan event emitter Baileys.');
     if (boundClient === client) return { bound: false, eventCount: listeners.size };
     if (boundClient && typeof boundClient.ev?.off === 'function') {
       for (const [name, listener] of listeners) boundClient.ev.off(name, listener);
@@ -72,7 +97,11 @@ function createBaileysEventDispatcher({ dispatcher, config, registry, logger = c
     for (const name of names) {
       const listener = payload => {
         Promise.resolve(dispatch(client, name, payload)).catch(error => {
-          logger.error?.('Dispatcher event Baileys gagal.', { eventName: name, errorName: error?.name, errorMessage: error?.message });
+          logger.error?.('Dispatcher event Baileys gagal.', {
+            eventName: name,
+            errorName: error?.name,
+            errorMessage: error?.message
+          });
         });
       };
       listeners.set(name, listener);
@@ -92,7 +121,17 @@ function createBaileysEventDispatcher({ dispatcher, config, registry, logger = c
     return count;
   }
 
-  return Object.freeze({ bind, unbind, dispatch, get eventNames() { return [...names]; }, get bound() { return Boolean(boundClient); } });
+  return Object.freeze({
+    bind,
+    unbind,
+    dispatch,
+    get eventNames() {
+      return [...names];
+    },
+    get bound() {
+      return Boolean(boundClient);
+    }
+  });
 }
 
 module.exports = { BAILEYS_PLUGIN_EVENTS, createBaileysEventDispatcher, eventChat };

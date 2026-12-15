@@ -51,9 +51,30 @@ test('sanitizeText masks authorization credentials and bearer tokens', () => {
 test('startup dashboard renders one consolidated runtime panel', () => {
   const { createLogger } = require('../../../src/core/logging/logger.service');
   const lines = [];
-  const sink = { log(line) { lines.push(String(line)); }, info(line) { lines.push(String(line)); }, warn(line) { lines.push(String(line)); }, error(line) { lines.push(String(line)); } };
+  const sink = {
+    log(line) {
+      lines.push(String(line));
+    },
+    info(line) {
+      lines.push(String(line));
+    },
+    warn(line) {
+      lines.push(String(line));
+    },
+    error(line) {
+      lines.push(String(line));
+    }
+  };
   const logger = createLogger({ format: 'pretty', colors: false, sink });
-  logger.startup({ name: 'MUSE-MD', version: '2.0.0', mode: 'public', node: 'v22.23.4', prefix: '.', timezone: 'Asia/Jakarta', logLevel: 'info' });
+  logger.startup({
+    name: 'MUSE-MD',
+    version: '2.0.0',
+    mode: 'public',
+    node: 'v22.23.4',
+    prefix: '.',
+    timezone: 'Asia/Jakarta',
+    logLevel: 'info'
+  });
   const output = lines.join(' ');
   assert.ok(output.includes('MUSE-MD'));
   assert.ok(output.includes('Node.js v22.23.4'));
@@ -66,7 +87,20 @@ test('startup dashboard renders one consolidated runtime panel', () => {
 test('plugin dashboard bounds its module preview as the ecosystem grows', () => {
   const { createLogger } = require('../../../src/core/logging/logger.service');
   const lines = [];
-  const sink = { log(line) { lines.push(String(line)); }, info(line) { lines.push(String(line)); }, warn(line) { lines.push(String(line)); }, error(line) { lines.push(String(line)); } };
+  const sink = {
+    log(line) {
+      lines.push(String(line));
+    },
+    info(line) {
+      lines.push(String(line));
+    },
+    warn(line) {
+      lines.push(String(line));
+    },
+    error(line) {
+      lines.push(String(line));
+    }
+  };
   const logger = createLogger({ format: 'pretty', colors: false, sink });
   const plugins = Array.from({ length: 120 }, (_, index) => 'plugin-' + String(index + 1).padStart(3, '0'));
   for (const plugin of plugins) logger.plugin(plugin, plugin.includes('001') ? 'owner' : 'general');

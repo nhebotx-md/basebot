@@ -3,14 +3,35 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
-const { imageToWebp, videoToWebp, addExif, writeExifImg, writeExifVid } = require('../../../src/features/sticker/sticker.service');
+const {
+  imageToWebp,
+  videoToWebp,
+  addExif,
+  writeExifImg,
+  writeExifVid
+} = require('../../../src/features/sticker/sticker.service');
 const legacyExif = require('../../../start/lib/exif');
 
-const PNG_FIXTURE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAmklEQVR4nO3QQRHAIADAMEAD/g9heBky8lijoNe5z/3Gjy0doDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA9gC2qAMPikGtXAAAAABJRU5ErkJggg==', 'base64');
-const GIF_FIXTURE = Buffer.from('R0lGODlhQABAAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAQABAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAAh+QQBFAABACwAAAAAQABAAIEAAP8AAAAAAAAAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAA7', 'base64');
+const PNG_FIXTURE = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAmklEQVR4nO3QQRHAIADAMEAD/g9heBky8lijoNe5z/3Gjy0doDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA9gC2qAMPikGtXAAAAABJRU5ErkJggg==',
+  'base64'
+);
+const GIF_FIXTURE = Buffer.from(
+  'R0lGODlhQABAAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAQABAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAAh+QQBFAABACwAAAAAQABAAIEAAP8AAAAAAAAAAAAIaQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRo0iTKl3KtKnTp1CjSp1KtarVq1izagUQEAA7',
+  'base64'
+);
 
 test('legacy EXIF facade preserves the public helper API', () => {
-  for (const name of ['imageToWebp', 'videoToWebp', 'writeExifImg', 'writeExifVid', 'writeExif', 'exifAvatar', 'addExif']) assert.equal(typeof legacyExif[name], 'function');
+  for (const name of [
+    'imageToWebp',
+    'videoToWebp',
+    'writeExifImg',
+    'writeExifVid',
+    'writeExif',
+    'exifAvatar',
+    'addExif'
+  ])
+    assert.equal(typeof legacyExif[name], 'function');
 });
 
 function tempStickerDirectories() {
@@ -36,7 +57,9 @@ test('metadata sticker file has private permissions and is caller-cleanable', as
     assert.equal(stat.mode & 0o777, 0o600);
     const buffer = fs.readFileSync(stickerPath);
     assert.equal(buffer.toString('ascii', 8, 12), 'WEBP');
-  } finally { fs.rmSync(stickerPath, { force: true }); }
+  } finally {
+    fs.rmSync(stickerPath, { force: true });
+  }
 });
 
 test('animated GIF converts to animated WebP and EXIF sticker without leaving temporary folders', async () => {
@@ -45,8 +68,11 @@ test('animated GIF converts to animated WebP and EXIF sticker without leaving te
   assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
   assert.ok(webp.includes(Buffer.from('ANIM')) || webp.includes(Buffer.from('ANMF')));
   const stickerPath = await writeExifVid(GIF_FIXTURE, { packname: 'MUSE-MD', author: 'Test' });
-  try { assert.equal(fs.readFileSync(stickerPath).toString('ascii', 8, 12), 'WEBP'); }
-  finally { fs.rmSync(stickerPath, { force: true }); }
+  try {
+    assert.equal(fs.readFileSync(stickerPath).toString('ascii', 8, 12), 'WEBP');
+  } finally {
+    fs.rmSync(stickerPath, { force: true });
+  }
   assert.deepEqual(tempStickerDirectories(), before);
 });
 

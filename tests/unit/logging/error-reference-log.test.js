@@ -10,7 +10,8 @@ const { findErrorByReference, normalizeReference } = require('../../../src/core/
 const { CommandDispatcher } = require('../../../src/core/messaging/command-dispatcher');
 const logref = require('../../../plugins/owner/logref.js');
 
-const LONG_MESSAGE = 'TikTok downloader gagal. TikWM: TikWM tidak menemukan media TikTok. | Soclip: SOCLIP_API_KEY belum diatur pada file .env. | provider TikTok cadangan: Provider TikTok lama tidak menemukan media.';
+const LONG_MESSAGE =
+  'TikTok downloader gagal. TikWM: TikWM tidak menemukan media TikTok. | Soclip: SOCLIP_API_KEY belum diatur pada file .env. | provider TikTok cadangan: Provider TikTok lama tidak menemukan media.';
 
 async function makeTempDir(t) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'muse-md-error-log-'));
@@ -22,22 +23,39 @@ function makeSink() {
   const lines = [];
   return {
     lines,
-    log(line) { lines.push(String(line)); },
-    info(line) { lines.push(String(line)); },
-    warn(line) { lines.push(String(line)); },
-    error(line) { lines.push(String(line)); }
+    log(line) {
+      lines.push(String(line));
+    },
+    info(line) {
+      lines.push(String(line));
+    },
+    warn(line) {
+      lines.push(String(line));
+    },
+    error(line) {
+      lines.push(String(line));
+    }
   };
 }
 
 test('errorReference stores a searchable plugin-error JSON record with full message', async t => {
   const directory = await makeTempDir(t);
   const sink = makeSink();
-  const logger = createLogger({ format: 'json', colors: false, sink, file: { directory, filename: 'muse-md.jsonl' } });
+  const logger = createLogger({
+    format: 'json',
+    colors: false,
+    sink,
+    file: { directory, filename: 'muse-md.jsonl' }
+  });
   const error = new Error(LONG_MESSAGE);
   error.providerErrors = ['TikWM: boom', 'Soclip: 401 invalid key'];
   const returned = logger.errorReference({
-    reference: '6E397A04', plugin: 'downloader-tiktok', command: 'tiktok',
-    stage: 'execute', scope: 'group', error
+    reference: '6E397A04',
+    plugin: 'downloader-tiktok',
+    command: 'tiktok',
+    stage: 'execute',
+    scope: 'group',
+    error
   });
   assert.equal(returned, '6E397A04');
   await logger.flush();
@@ -57,10 +75,24 @@ test('errorReference stores a searchable plugin-error JSON record with full mess
 test('errorReference shows the full error message on a pretty terminal instead of clipping it', async t => {
   const directory = await makeTempDir(t);
   const sink = makeSink();
-  const logger = createLogger({ format: 'pretty', colors: false, sink, file: { directory, filename: 'muse-md.jsonl' } });
-  logger.errorReference({ reference: '6E397A04', plugin: 'downloader-tiktok', command: 'tiktok', error: new Error(LONG_MESSAGE) });
+  const logger = createLogger({
+    format: 'pretty',
+    colors: false,
+    sink,
+    file: { directory, filename: 'muse-md.jsonl' }
+  });
+  logger.errorReference({
+    reference: '6E397A04',
+    plugin: 'downloader-tiktok',
+    command: 'tiktok',
+    error: new Error(LONG_MESSAGE)
+  });
   await logger.flush();
-  const shown = sink.lines.join(' ').replace(/│/g, ' ').replace(/· [A-Z]+=/g, ' ').replace(/\s+/g, ' ');
+  const shown = sink.lines
+    .join(' ')
+    .replace(/│/g, ' ')
+    .replace(/· [A-Z]+=/g, ' ')
+    .replace(/\s+/g, ' ');
   assert.match(shown, /6E397A04/);
   assert.match(shown, /TikWM tidak menemukan media TikTok/);
   assert.match(shown, /SOCLIP_API_KEY belum diatur/);
@@ -71,10 +103,21 @@ test('errorReference shows the full error message on a pretty terminal instead o
 test('errorReference rejects invalid references and stays silent below error level', async t => {
   const directory = await makeTempDir(t);
   const sink = makeSink();
-  const logger = createLogger({ format: 'json', colors: false, sink, file: { directory, filename: 'muse-md.jsonl' } });
+  const logger = createLogger({
+    format: 'json',
+    colors: false,
+    sink,
+    file: { directory, filename: 'muse-md.jsonl' }
+  });
   assert.equal(logger.errorReference({ reference: 'xyz', plugin: 'x', error: new Error('nope') }), null);
   assert.equal(logger.errorReference({ plugin: 'x', error: new Error('nope') }), null);
-  const silent = createLogger({ level: 'silent', format: 'json', colors: false, sink, file: { directory, filename: 'other.jsonl' } });
+  const silent = createLogger({
+    level: 'silent',
+    format: 'json',
+    colors: false,
+    sink,
+    file: { directory, filename: 'other.jsonl' }
+  });
   assert.equal(silent.errorReference({ reference: '6E397A04', plugin: 'x', error: new Error('nope') }), null);
   await logger.close();
   await silent.close();
@@ -89,14 +132,30 @@ test('redact keeps providerErrors on Error objects', () => {
 
 test('findErrorByReference finds entries in the current and rotated log files', async t => {
   const directory = await makeTempDir(t);
-  const entry = (reference, plugin) => JSON.stringify({
-    timestamp: '2026-11-25T13:40:00.000Z', level: 'ERROR', component: 'MUSE-MD',
-    message: 'Plugin gagal saat dieksekusi.',
-    data: { kind: 'plugin-error', reference, plugin, command: 'tiktok', stage: 'execute', error: { name: 'Error', message: 'boom ' + reference } }
-  });
-  await fs.writeFile(path.join(directory, 'muse-md.jsonl'), entry('AAAAAAAA', 'old-plugin') + '\n' + entry('6E397A04', 'downloader-tiktok') + '\n');
+  const entry = (reference, plugin) =>
+    JSON.stringify({
+      timestamp: '2026-11-25T13:40:00.000Z',
+      level: 'ERROR',
+      component: 'MUSE-MD',
+      message: 'Plugin gagal saat dieksekusi.',
+      data: {
+        kind: 'plugin-error',
+        reference,
+        plugin,
+        command: 'tiktok',
+        stage: 'execute',
+        error: { name: 'Error', message: 'boom ' + reference }
+      }
+    });
+  await fs.writeFile(
+    path.join(directory, 'muse-md.jsonl'),
+    entry('AAAAAAAA', 'old-plugin') + '\n' + entry('6E397A04', 'downloader-tiktok') + '\n'
+  );
   await fs.writeFile(path.join(directory, 'muse-md.jsonl.1'), entry('BBBBBBBB', 'rotated-plugin') + '\n');
-  await fs.writeFile(path.join(directory, 'muse-md.jsonl.2'), 'not json {broken\n' + entry('CCCCCCCC', 'broken-prefix-plugin') + '\n');
+  await fs.writeFile(
+    path.join(directory, 'muse-md.jsonl.2'),
+    'not json {broken\n' + entry('CCCCCCCC', 'broken-prefix-plugin') + '\n'
+  );
 
   const found = await findErrorByReference({ directory, reference: '6e397a04' });
   assert.equal(found.data.plugin, 'downloader-tiktok');
@@ -111,17 +170,41 @@ test('findErrorByReference finds entries in the current and rotated log files', 
 
 test('dispatcher routes plugin failures to errorReference when available', async () => {
   const registry = {
-    getByCommand: () => ({ name: 'downloader-tiktok', category: 'downloader', commands: ['tiktok'], execute: async () => { throw new Error('controlled failure'); } }),
+    getByCommand: () => ({
+      name: 'downloader-tiktok',
+      category: 'downloader',
+      commands: ['tiktok'],
+      execute: async () => {
+        throw new Error('controlled failure');
+      }
+    }),
     list: () => []
   };
   const refs = [];
   const logger = {
-    info() {}, warn() {}, debug() {},
-    errorReference(details) { refs.push(details); return details.reference; },
-    error() { throw new Error('fallback error logger should not run'); }
+    info() {},
+    warn() {},
+    debug() {},
+    errorReference(details) {
+      refs.push(details);
+      return details.reference;
+    },
+    error() {
+      throw new Error('fallback error logger should not run');
+    }
   };
   const dispatcher = new CommandDispatcher({ registry, logger, rateLimit: 0 });
-  const ctx = { m: { id: 'error-ref-test' }, command: 'tiktok', prefix: '.', isOwner: false, isGroup: true, isPrivate: false, profile: { registered: true }, publicMode: true, reply: async () => {} };
+  const ctx = {
+    m: { id: 'error-ref-test' },
+    command: 'tiktok',
+    prefix: '.',
+    isOwner: false,
+    isGroup: true,
+    isPrivate: false,
+    profile: { registered: true },
+    publicMode: true,
+    reply: async () => {}
+  };
   const result = await dispatcher.dispatch(ctx);
   assert.equal(refs.length, 1);
   assert.equal(refs[0].reference, result.reference);
@@ -133,13 +216,36 @@ test('dispatcher routes plugin failures to errorReference when available', async
 
 test('dispatcher falls back to logger.error when errorReference is missing', async () => {
   const registry = {
-    getByCommand: () => ({ name: 'downloader-tiktok', category: 'downloader', commands: ['tiktok'], execute: async () => { throw new Error('controlled failure'); } }),
+    getByCommand: () => ({
+      name: 'downloader-tiktok',
+      category: 'downloader',
+      commands: ['tiktok'],
+      execute: async () => {
+        throw new Error('controlled failure');
+      }
+    }),
     list: () => []
   };
   const errors = [];
-  const logger = { info() {}, warn() {}, debug() {}, error(message, meta) { errors.push({ message, meta }); } };
+  const logger = {
+    info() {},
+    warn() {},
+    debug() {},
+    error(message, meta) {
+      errors.push({ message, meta });
+    }
+  };
   const dispatcher = new CommandDispatcher({ registry, logger, rateLimit: 0 });
-  const ctx = { m: { id: 'error-ref-fallback-test' }, command: 'tiktok', prefix: '.', isOwner: false, isGroup: false, isPrivate: true, publicMode: true, reply: async () => {} };
+  const ctx = {
+    m: { id: 'error-ref-fallback-test' },
+    command: 'tiktok',
+    prefix: '.',
+    isOwner: false,
+    isGroup: false,
+    isPrivate: true,
+    publicMode: true,
+    reply: async () => {}
+  };
   const result = await dispatcher.dispatch(ctx);
   assert.equal(errors.length, 1);
   assert.equal(errors[0].meta.reference, result.reference);
@@ -148,9 +254,18 @@ test('dispatcher falls back to logger.error when errorReference is missing', asy
 test('logref plugin returns the stored error for owners and guards everything else', async t => {
   const directory = await makeTempDir(t);
   const entry = JSON.stringify({
-    timestamp: '2026-11-25T13:40:00.000Z', level: 'ERROR', component: 'MUSE-MD',
+    timestamp: '2026-11-25T13:40:00.000Z',
+    level: 'ERROR',
+    component: 'MUSE-MD',
     message: 'Plugin gagal saat dieksekusi.',
-    data: { kind: 'plugin-error', reference: '6E397A04', plugin: 'downloader-tiktok', command: 'tiktok', stage: 'execute', error: { name: 'Error', message: LONG_MESSAGE, providerErrors: ['TikWM: boom'] } }
+    data: {
+      kind: 'plugin-error',
+      reference: '6E397A04',
+      plugin: 'downloader-tiktok',
+      command: 'tiktok',
+      stage: 'execute',
+      error: { name: 'Error', message: LONG_MESSAGE, providerErrors: ['TikWM: boom'] }
+    }
   });
   await fs.writeFile(path.join(directory, 'muse-md.jsonl'), entry + '\n');
   const config = { paths: { logs: directory }, logging: { fileName: 'muse-md.jsonl' } };

@@ -69,19 +69,25 @@ module.exports = {
     const question = parts.shift() || '';
     const options = parts;
     if (!question || options.length < 2 || options.length > 12 || options.some(option => !option)) {
-      return ctx.reply(`Format tidak valid. Gunakan: ${ctx.prefix}poll [--multi] pertanyaan | opsi1 | opsi2 (2–12 opsi).`);
+      return ctx.reply(
+        `Format tidak valid. Gunakan: ${ctx.prefix}poll [--multi] pertanyaan | opsi1 | opsi2 (2–12 opsi).`
+      );
     }
     if (question.length > 300 || options.some(option => option.length > 100)) {
       return ctx.reply('Pertanyaan maksimal 300 karakter dan setiap opsi maksimal 100 karakter.');
     }
 
-    const sent = await ctx.sendMessage(ctx.chat, {
-      poll: {
-        name: question,
-        values: options,
-        selectableCount: multi ? Math.min(options.length, 12) : 1
-      }
-    }, { quoted: ctx.m.raw });
+    const sent = await ctx.sendMessage(
+      ctx.chat,
+      {
+        poll: {
+          name: question,
+          values: options,
+          selectableCount: multi ? Math.min(options.length, 12) : 1
+        }
+      },
+      { quoted: ctx.m.raw }
+    );
 
     const messageId = sent?.key?.id;
     const chat = sent?.key?.remoteJid || ctx.chat;

@@ -19,19 +19,21 @@ module.exports = {
       return;
     }
     const stats = profile.stats || {};
-    await ctx.reply([
-      '╭─〔 👤 *USER PROFILE* 〕',
-      '*│* Nama: *' + String(profile.name || ctx.pushname || 'Pengguna').slice(0, 50) + '*',
-      '*│* Status: *' + (profile.registered ? 'Terdaftar' : 'Belum terdaftar') + '*',
-      '*│* Role: *' + (profile.role || 'user') + '*',
-      '*│* Level: *' + profile.level + '*',
-      '*│* EXP: *' + profile.exp + '*',
-      '*│* Poin: *' + (profile.points || 0) + '*',
-      '*│* Coins: *' + profile.coins + '*',
-      '*│* Pesan: *' + (stats.messages || 0) + '*',
-      '*│* Command: *' + (stats.commands || 0) + '*',
-      '*│* Aktivitas grup: *' + (stats.groups || 0) + '*',
-      '╰────────────────'
-    ].join('\n'));
+    await ctx.reply(
+      [
+        '╭─〔 👤 *USER PROFILE* 〕',
+        '*│* Nama: *' + String(profile.name || ctx.pushname || 'Pengguna').slice(0, 50) + '*',
+        '*│* Status: *' + (profile.registered ? 'Terdaftar' : 'Belum terdaftar') + '*',
+        '*│* Role: *' + (profile.role || 'user') + '*',
+        '*│* Level: *' + profile.level + '*',
+        '*│* EXP: *' + profile.exp + '*',
+        '*│* Poin: *' + (profile.points || 0) + '*',
+        '*│* Coins: *' + profile.coins + '*',
+        '*│* Pesan: *' + (stats.messages || 0) + '*',
+        '*│* Command: *' + (stats.commands || 0) + '*',
+        '*│* Aktivitas grup: *' + (stats.groups || 0) + '*',
+        '╰────────────────'
+      ].join('\n')
+    );
   }
 };

@@ -84,23 +84,42 @@ test('failed or empty reload never destroys the live registry', async t => {
   assert.equal(registry.get('alpha')?.name, 'alpha');
 });
 
-
 test('owner plugin command delegates list and state changes to the runtime manager', async () => {
   const command = require('../../../plugins/owner/handlers/plugin-manager.cjs');
   const replies = [];
   const calls = [];
   const manager = {
-    list() { return [{ name: 'alpha', category: 'utility', enabled: true, commands: ['alpha'] }]; },
-    info() { return null; },
-    enable(name) { calls.push(['enable', name]); return { success: true, changed: true, plugin: name }; },
-    disable(name) { calls.push(['disable', name]); return { success: true, changed: true, plugin: name }; },
-    reload() { calls.push(['reload']); return { success: true, loaded: 2 }; },
-    stats() { return { total: 2, enabled: 2, disabled: 0, commands: 3, categories: 2 }; }
+    list() {
+      return [{ name: 'alpha', category: 'utility', enabled: true, commands: ['alpha'] }];
+    },
+    info() {
+      return null;
+    },
+    enable(name) {
+      calls.push(['enable', name]);
+      return { success: true, changed: true, plugin: name };
+    },
+    disable(name) {
+      calls.push(['disable', name]);
+      return { success: true, changed: true, plugin: name };
+    },
+    reload() {
+      calls.push(['reload']);
+      return { success: true, loaded: 2 };
+    },
+    stats() {
+      return { total: 2, enabled: 2, disabled: 0, commands: 3, categories: 2 };
+    }
   };
   const ctx = {
-    isOwner: true, isNewsletter: false, isChannel: false, prefix: '.',
+    isOwner: true,
+    isNewsletter: false,
+    isChannel: false,
+    prefix: '.',
     services: { pluginManager: manager },
-    async reply(message) { replies.push(message); }
+    async reply(message) {
+      replies.push(message);
+    }
   };
 
   await command.execute({ ...ctx, args: ['list'] });
@@ -117,9 +136,20 @@ test('owner plugin command rejects channel/newsletter context even when metadata
   const command = require('../../../plugins/owner/handlers/plugin-manager.cjs');
   const replies = [];
   await command.execute({
-    isOwner: true, isNewsletter: true, isChannel: true, args: ['list'],
-    services: { pluginManager: { list() { throw new Error('must not run'); } } },
-    async reply(message) { replies.push(message); }
+    isOwner: true,
+    isNewsletter: true,
+    isChannel: true,
+    args: ['list'],
+    services: {
+      pluginManager: {
+        list() {
+          throw new Error('must not run');
+        }
+      }
+    },
+    async reply(message) {
+      replies.push(message);
+    }
   });
   assert.match(replies[0], /hanya dapat dijalankan/);
 });
@@ -127,13 +157,19 @@ test('owner plugin command rejects channel/newsletter context even when metadata
 test('owner plugin command has a second owner check and handles missing runtime service', async () => {
   const command = require('../../../plugins/owner/handlers/plugin-manager.cjs');
   const replies = [];
-  const base = { isNewsletter: false, isChannel: false, args: ['list'], async reply(message) { replies.push(message); } };
+  const base = {
+    isNewsletter: false,
+    isChannel: false,
+    args: ['list'],
+    async reply(message) {
+      replies.push(message);
+    }
+  };
   await command.execute({ ...base, isOwner: false, services: { pluginManager: {} } });
   assert.match(replies.pop(), /khusus owner/);
   await command.execute({ ...base, isOwner: true, services: {} });
   assert.match(replies.pop(), /belum tersedia/);
 });
-
 
 test('plugin enabled state is restored from JSON database after manager recreation', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'muse-md-plugin-state-'));
@@ -146,18 +182,27 @@ test('plugin enabled state is restored from JSON database after manager recreati
 
   const firstRegistry = new PluginRegistry({ logger });
   loadPlugins({ directory: pluginsDirectory, registry: firstRegistry, logger });
-  const firstManager = new PluginManager({ registry: firstRegistry, directory: pluginsDirectory, logger, stateRepository });
+  const firstManager = new PluginManager({
+    registry: firstRegistry,
+    directory: pluginsDirectory,
+    logger,
+    stateRepository
+  });
   assert.equal((await firstManager.disable('alpha')).success, true);
 
   const secondRegistry = new PluginRegistry({ logger });
   loadPlugins({ directory: pluginsDirectory, registry: secondRegistry, logger });
-  const secondManager = new PluginManager({ registry: secondRegistry, directory: pluginsDirectory, logger, stateRepository });
+  const secondManager = new PluginManager({
+    registry: secondRegistry,
+    directory: pluginsDirectory,
+    logger,
+    stateRepository
+  });
   await secondManager.restore();
   assert.equal(secondRegistry.isEnabled('alpha'), false);
   assert.equal((await secondManager.enable('alpha')).success, true);
   await database.close();
 });
-
 
 test('plugin manager restore reconciles both enabled and disabled states from the database', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'muse-md-plugin-restore-'));
@@ -185,15 +230,22 @@ test('automatic plugin installation detects category and reloads a new one-comma
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
   const registry = new PluginRegistry({ logger });
   const manager = new PluginManager({
-    registry, directory, logger,
+    registry,
+    directory,
+    logger,
     fetchSource: async () => ({ ok: true, buffer: Buffer.from(source('tools-newcmd', 'newcmd')) })
   });
-  const result = await manager.addPluginFromUrl('https://raw.githubusercontent.com/example/repo/main/newcmd.js');
+  const result = await manager.addPluginFromUrl(
+    'https://raw.githubusercontent.com/example/repo/main/newcmd.js'
+  );
   assert.equal(result.success, true);
   assert.equal(result.category, 'test');
   assert.equal(result.command, 'newcmd');
   assert.ok(registry.getByCommand('newcmd'));
-  assert.equal((await fs.readFile(path.join(directory, 'test', 'newcmd.js'), 'utf8')).includes('newcmd'), true);
+  assert.equal(
+    (await fs.readFile(path.join(directory, 'test', 'newcmd.js'), 'utf8')).includes('newcmd'),
+    true
+  );
 });
 
 test('custom category installation overrides category and overwrites the existing command file', async t => {
@@ -203,7 +255,9 @@ test('custom category installation overrides category and overwrites the existin
   const manager = new PluginManager({ registry, directory, logger });
   const first = await manager.installPluginSource(source('tools-same', 'same'));
   assert.equal(first.success, true);
-  const second = await manager.installPluginSource(source('custom-same', 'same'), { category: 'custom-tools' });
+  const second = await manager.installPluginSource(source('custom-same', 'same'), {
+    category: 'custom-tools'
+  });
   assert.equal(second.success, true);
   assert.equal(second.overwritten, true);
   assert.equal(second.category, 'custom-tools');
@@ -245,11 +299,29 @@ test('owner addplugin command routes custom category installs through the manage
   const calls = [];
   const replies = [];
   const ctx = {
-    isOwner: true, isNewsletter: false, isChannel: false,
+    isOwner: true,
+    isNewsletter: false,
+    isChannel: false,
     args: ['custom', 'tools', 'https://raw.githubusercontent.com/example/plugin.js'],
-    services: { pluginManager: { async addPluginFromUrl(url, options) { calls.push([url, options]); return { success: true, overwritten: true, plugin: 'tools-demo', category: 'tools', command: 'demo', filePath: 'tools/demo.js' }; } } },
+    services: {
+      pluginManager: {
+        async addPluginFromUrl(url, options) {
+          calls.push([url, options]);
+          return {
+            success: true,
+            overwritten: true,
+            plugin: 'tools-demo',
+            category: 'tools',
+            command: 'demo',
+            filePath: 'tools/demo.js'
+          };
+        }
+      }
+    },
     progress: { async start() {}, async complete() {} },
-    async reply(message) { replies.push(message); }
+    async reply(message) {
+      replies.push(message);
+    }
   };
   await command.execute(ctx);
   assert.deepEqual(calls, [['https://raw.githubusercontent.com/example/plugin.js', { category: 'tools' }]]);
@@ -260,9 +332,27 @@ test('owner getplugin command returns installed plugin source', async () => {
   const command = require('../../../plugins/owner/getplugin.js');
   const replies = [];
   const ctx = {
-    isOwner: true, isNewsletter: false, isChannel: false, args: ['demo'],
-    services: { pluginManager: { async getSource() { return { name: 'tools-demo', category: 'tools', commands: ['demo'], enabled: true, filePath: 'tools/demo.js', source: 'module.exports = {};' }; } } },
-    async reply(message) { replies.push(message); }
+    isOwner: true,
+    isNewsletter: false,
+    isChannel: false,
+    args: ['demo'],
+    services: {
+      pluginManager: {
+        async getSource() {
+          return {
+            name: 'tools-demo',
+            category: 'tools',
+            commands: ['demo'],
+            enabled: true,
+            filePath: 'tools/demo.js',
+            source: 'module.exports = {};'
+          };
+        }
+      }
+    },
+    async reply(message) {
+      replies.push(message);
+    }
   };
   await command.execute(ctx);
   assert.match(replies[0], /SOURCE PLUGIN/);

@@ -1,7 +1,11 @@
 'use strict';
 module.exports = {
-  name: 'react-channel', commands: ['reactch'], category: 'owner',
-  description: 'Memberi reaksi emoji pada pesan WhatsApp Channel.', usage: '.reactch <tautan pesan channel> <emoji>', permissions: { ownerOnly: true },
+  name: 'react-channel',
+  commands: ['reactch'],
+  category: 'owner',
+  description: 'Memberi reaksi emoji pada pesan WhatsApp Channel.',
+  usage: '.reactch <tautan pesan channel> <emoji>',
+  permissions: { ownerOnly: true },
   async execute(ctx) {
     const match = ctx.text.match(/^https:\/\/whatsapp\.com\/channel\/([\w-]+)\/(\d+)(?:\s+(.+))?$/i);
     if (!match) return ctx.reply(`Contoh: ${ctx.prefix}reactch https://whatsapp.com/channel/ID/123 ❤️`);

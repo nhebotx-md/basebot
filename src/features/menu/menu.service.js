@@ -17,26 +17,56 @@
 
 const { validatePermission } = require('../../core/security/permission-manager');
 const {
-  sortCategories, buildMenuText, renderAllMenuText,
-  renderCategoryIndexText, renderCategoryDetailText,
-  renderCategoryNotFound, renderAccessDenied, renderEmptyCategory,
-  buildContextInfo, loadMenuAssets, pickSymbolSet,
+  sortCategories,
+  buildMenuText,
+  renderAllMenuText,
+  renderCategoryIndexText,
+  renderCategoryDetailText,
+  renderCategoryNotFound,
+  renderAccessDenied,
+  renderEmptyCategory,
+  buildContextInfo,
+  loadMenuAssets,
+  pickSymbolSet,
   getTimeGreeting
 } = require('./shoonhee-menu');
 
 const CATEGORY_LAYOUTS = Object.freeze({
-  owner: 'control', system: 'control', panel: 'control', vps: 'control', tools: 'directory',
-  download: 'media', downloader: 'media', media: 'media', sticker: 'media',
-  ai: 'assistant', search: 'assistant', tts: 'assistant', image: 'media', account: 'community',
-  group: 'community', user: 'community', fun: 'community', game: 'community',
-  religi: 'editorial', islamic: 'editorial', news: 'editorial', anime: 'editorial'
+  owner: 'control',
+  system: 'control',
+  panel: 'control',
+  vps: 'control',
+  tools: 'directory',
+  download: 'media',
+  downloader: 'media',
+  media: 'media',
+  sticker: 'media',
+  ai: 'assistant',
+  search: 'assistant',
+  tts: 'assistant',
+  image: 'media',
+  account: 'community',
+  group: 'community',
+  user: 'community',
+  fun: 'community',
+  game: 'community',
+  religi: 'editorial',
+  islamic: 'editorial',
+  news: 'editorial',
+  anime: 'editorial'
 });
 
 function normalizeCategory(value) {
-  return String(value || '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g, '-');
+  return String(value || '')
+    .trim()
+    .toLocaleLowerCase('id-ID')
+    .replace(/\s+/g, '-');
 }
 function cleanLabel(value, fallback = '-') {
-  const text = String(value || fallback).replace(/[\r\n\t]/g, ' ').replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  const text = String(value || fallback)
+    .replace(/[\r\n\t]/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .trim();
   return (text || fallback).slice(0, 64);
 }
 function formatUptime(seconds) {
@@ -45,14 +75,27 @@ function formatUptime(seconds) {
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
-  return [days ? days + ' hari' : '', hours ? hours + 'j' : '', minutes ? minutes + 'm' : '', secs + 'dtk'].filter(Boolean).join(' ');
+  return [days ? days + ' hari' : '', hours ? hours + 'j' : '', minutes ? minutes + 'm' : '', secs + 'dtk']
+    .filter(Boolean)
+    .join(' ');
 }
 function dateParts(timeZone, now = new Date()) {
   const options = { timeZone: timeZone || 'Asia/Jakarta' };
   try {
     return {
-      time: new Intl.DateTimeFormat('id-ID', { ...options, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now),
-      date: new Intl.DateTimeFormat('id-ID', { ...options, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now)
+      time: new Intl.DateTimeFormat('id-ID', {
+        ...options,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).format(now),
+      date: new Intl.DateTimeFormat('id-ID', {
+        ...options,
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now)
     };
   } catch {
     return { time: now.toISOString().slice(11, 16), date: now.toISOString().slice(0, 10) };
@@ -60,7 +103,13 @@ function dateParts(timeZone, now = new Date()) {
 }
 function hourAt(timeZone, now) {
   try {
-    return Number(new Intl.DateTimeFormat('id-ID', { timeZone: timeZone || 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(now));
+    return Number(
+      new Intl.DateTimeFormat('id-ID', {
+        timeZone: timeZone || 'Asia/Jakarta',
+        hour: '2-digit',
+        hourCycle: 'h23'
+      }).format(now)
+    );
   } catch {
     return now.getHours();
   }
@@ -71,13 +120,22 @@ function titleCase(value) {
 function categoryTitle(category) {
   const layout = CATEGORY_LAYOUTS[category.slug] || 'directory';
   const labels = {
-    control: 'CONTROL CENTER', media: 'STUDIO', assistant: 'DESK',
-    community: 'HUB', editorial: 'EDITORIAL', directory: 'DIRECTORY'
+    control: 'CONTROL CENTER',
+    media: 'STUDIO',
+    assistant: 'DESK',
+    community: 'HUB',
+    editorial: 'EDITORIAL',
+    directory: 'DIRECTORY'
   };
   return titleCase(category.label) + ' ' + (labels[layout] || labels.directory);
 }
 function countCommands(categories) {
-  return categories.reduce((total, category) => total + category.plugins.reduce((count, plugin) => count + Math.max(1, (plugin.commands || []).length), 0), 0);
+  return categories.reduce(
+    (total, category) =>
+      total +
+      category.plugins.reduce((count, plugin) => count + Math.max(1, (plugin.commands || []).length), 0),
+    0
+  );
 }
 
 // Alias command menu ala ShooNhee-md. Alias-alias ini TIDAK didaftarkan
@@ -95,8 +153,17 @@ function resolveMenuCommand(command) {
   return null;
 }
 
-function createMenuService({ registry, config, database = null, version = '0.0.0', startedAt = Date.now(), clock = () => new Date(), loadAssets = loadMenuAssets }) {
-  if (!registry || typeof registry.list !== 'function') throw new TypeError('MenuService membutuhkan PluginRegistry.');
+function createMenuService({
+  registry,
+  config,
+  database = null,
+  version = '0.0.0',
+  startedAt = Date.now(),
+  clock = () => new Date(),
+  loadAssets = loadMenuAssets
+}) {
+  if (!registry || typeof registry.list !== 'function')
+    throw new TypeError('MenuService membutuhkan PluginRegistry.');
   if (!config) throw new TypeError('MenuService membutuhkan konfigurasi.');
   const savedPreferences = database?.read?.('plugins')?.menuPreferences || {};
   const preferences = {
@@ -105,7 +172,8 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
 
   function getVisiblePlugins(ctx) {
     const internalMenuPlugins = new Set(['muse-menu', 'muse-catmenu', 'muse-allmenu']);
-    return registry.list({ includeDisabled: false })
+    return registry
+      .list({ includeDisabled: false })
       .filter(plugin => !internalMenuPlugins.has(plugin.name))
       .filter(plugin => validatePermission(plugin, ctx).allowed);
   }
@@ -127,15 +195,23 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
   }
   function getPrefix(ctx) {
     if (typeof ctx.prefix === 'string' && ctx.prefix) return ctx.prefix;
-    return Array.isArray(config.prefix) ? (config.prefix[0] || '.') : String(config.prefix || '.');
+    return Array.isArray(config.prefix) ? config.prefix[0] || '.' : String(config.prefix || '.');
   }
-  function getBotName() { return cleanLabel(config.botName, 'MUSE-MD'); }
-  function getOwnerName() { return cleanLabel(config.ownerName, '-'); }
+  function getBotName() {
+    return cleanLabel(config.botName, 'MUSE-MD');
+  }
+  function getOwnerName() {
+    return cleanLabel(config.ownerName, '-');
+  }
 
   function menuContextInfo(ctx, { thumbBuffer, title, body, renderLargerThumbnail = false } = {}) {
     return buildContextInfo({
-      botName: getBotName(), sender: ctx.sender, thumbBuffer,
-      title, body, renderLargerThumbnail
+      botName: getBotName(),
+      sender: ctx.sender,
+      thumbBuffer,
+      title,
+      body,
+      renderLargerThumbnail
     });
   }
 
@@ -150,8 +226,11 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
 
   // Toggle audio menu ala aktifaudiomenu ShooNhee-md.
   async function setAudioMenu(ctx) {
-    if (!ctx.isOwner) return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.aktifaudiomenu* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
-    const option = String((ctx.args || [])[0] || '').trim().toLowerCase();
+    if (!ctx.isOwner)
+      return '╭━━━━━━━━〔 ACCESS DENIED 〕\n│ Command *.aktifaudiomenu* hanya dapat digunakan owner bot.\n╰━━━━━━━━━━━━━━━━━━━━━━━━';
+    const option = String((ctx.args || [])[0] || '')
+      .trim()
+      .toLowerCase();
     const prefix = getPrefix(ctx);
     if (!option) {
       return `🔊 *ᴀᴜᴅɪᴏ ᴍᴇɴᴜ sᴇᴛᴛɪɴɢ*\n\n> Status: *${preferences.audioMenu ? '✅ Aktif' : '❌ Nonaktif'}*\n\n*Cara pakai:*\n> \`${prefix}aktifaudiomenu ya\` - Aktifkan audio\n> \`${prefix}aktifaudiomenu gak\` - Nonaktifkan audio`;
@@ -183,8 +262,10 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       uptime: formatUptime((now.getTime() - startedAt) / 1000),
       ownerName: getOwnerName(),
       pushname: cleanLabel(ctx.pushname, 'Pengguna'),
-      role, roleEmoji: emoji,
-      time, date,
+      role,
+      roleEmoji: emoji,
+      time,
+      date,
       greeting: getTimeGreeting(hourAt(config.timezone, now)),
       categories,
       totalCommands: countCommands(categories)
@@ -192,7 +273,9 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
   }
 
   function renderPluginHelp(ctx, command) {
-    const requested = String(command || '').trim().toLocaleLowerCase('id-ID');
+    const requested = String(command || '')
+      .trim()
+      .toLocaleLowerCase('id-ID');
     const plugin = registry.getByCommand?.(requested);
     if (!plugin || !validatePermission(plugin, ctx).allowed) return null;
     const prefix = getPrefix(ctx);
@@ -222,20 +305,28 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       if (requested === 'owner' && !ctx.isOwner) return renderAccessDenied({ symbolSetIndex: 0 });
       return renderCategoryNotFound({ prefix, categoryArg: requested, symbolSetIndex: 0 });
     }
-    const selectedCommand = String((ctx.args || [])[1] || '').trim().toLowerCase();
+    const selectedCommand = String((ctx.args || [])[1] || '')
+      .trim()
+      .toLowerCase();
     if (selectedCommand) {
-      const selectedPlugin = category.plugins.find(plugin => (plugin.commands || []).includes(selectedCommand) || plugin.name === selectedCommand);
-      if (!selectedPlugin) return 'Fitur *' + selectedCommand + '* tidak ditemukan di kategori *' + category.slug + '*.';
+      const selectedPlugin = category.plugins.find(
+        plugin => (plugin.commands || []).includes(selectedCommand) || plugin.name === selectedCommand
+      );
+      if (!selectedPlugin)
+        return 'Fitur *' + selectedCommand + '* tidak ditemukan di kategori *' + category.slug + '*.';
       return renderPluginHelp(ctx, (selectedPlugin.commands || [])[0]) || 'Panduan fitur tidak tersedia.';
     }
     if (detailed) {
       const s = pickSymbolSet(0);
       const plugins = [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'));
-      const lines = [`${s.tl}${s.h}${s.h}〔 ${category.emoji} *${categoryTitle(category)}* 〕${s.h}${s.h}${s.tr}`];
+      const lines = [
+        `${s.tl}${s.h}${s.h}〔 ${category.emoji} *${categoryTitle(category)}* 〕${s.h}${s.h}${s.tr}`
+      ];
       for (const plugin of plugins) {
         const commands = (plugin.commands || []).filter(Boolean);
         lines.push(` ${s.v} *${cleanLabel(plugin.name)}*`);
-        if (commands.length) lines.push(` ${s.v} Command: ${commands.map(item => prefix + item).join(' | ')}`);
+        if (commands.length)
+          lines.push(` ${s.v} Command: ${commands.map(item => prefix + item).join(' | ')}`);
         if (plugin.description) lines.push(` ${s.v} Fungsi: ${cleanLabel(plugin.description)}`);
         if (plugin.usage) lines.push(` ${s.v} Pakai: ${cleanLabel(plugin.usage)}`);
       }
@@ -257,7 +348,8 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       botName: getBotName(),
       ownerName: getOwnerName(),
       pushname: cleanLabel(ctx.pushname, 'Pengguna'),
-      role, roleEmoji: emoji,
+      role,
+      roleEmoji: emoji,
       greeting: getTimeGreeting(hourAt(config.timezone, now)),
       totalFeatures,
       categories,
@@ -274,7 +366,9 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       separatorLength = 1;
     }
     if (splitAt < 0) return output;
-    return output.slice(0, splitAt) + '\n' + READ_MORE_MARKER + '\n' + output.slice(splitAt + separatorLength);
+    return (
+      output.slice(0, splitAt) + '\n' + READ_MORE_MARKER + '\n' + output.slice(splitAt + separatorLength)
+    );
   }
 
   async function maybePlayMenuAudio(ctx, deliveredViaSend, audioBuffer) {
@@ -310,13 +404,20 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     const text = renderMenu(ctx);
     const { imageBuffer, thumbBuffer, audioBuffer } = loadAssets();
     const contextInfo = menuContextInfo(ctx, {
-      thumbBuffer, title: getBotName(), body: 'BOT WHATSAPP MULTI DEVICE'
+      thumbBuffer,
+      title: getBotName(),
+      body: 'BOT WHATSAPP MULTI DEVICE'
     });
     let deliveredViaSend = false;
     if (typeof ctx.sendMessage !== 'function') {
       await ctx.reply(text);
     } else if (imageBuffer) {
-      deliveredViaSend = await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
+      deliveredViaSend = await sendMenuMediaOrText(
+        ctx,
+        () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }),
+        text,
+        contextInfo
+      );
     } else {
       await ctx.sendMessage(ctx.chat, { text, contextInfo });
       deliveredViaSend = true;
@@ -342,13 +443,20 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     const { imageBuffer, thumbBuffer, allmenuThumbBuffer } = loadAssets();
     const thumb = thumbBuffer || allmenuThumbBuffer;
     const contextInfo = menuContextInfo(ctx, {
-      thumbBuffer: thumb, title: getBotName(),
-      body: 'Owner: ' + getOwnerName(), renderLargerThumbnail: true
+      thumbBuffer: thumb,
+      title: getBotName(),
+      body: 'Owner: ' + getOwnerName(),
+      renderLargerThumbnail: true
     });
     if (typeof ctx.sendMessage !== 'function') {
       await ctx.reply(text);
     } else if (imageBuffer) {
-      await sendMenuMediaOrText(ctx, () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }), text, contextInfo);
+      await sendMenuMediaOrText(
+        ctx,
+        () => ctx.sendMessage(ctx.chat, { image: imageBuffer, caption: text, contextInfo }),
+        text,
+        contextInfo
+      );
     } else {
       await ctx.sendMessage(ctx.chat, { text, contextInfo });
     }
@@ -358,7 +466,9 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     canHandle(command) {
       if (registry.getByCommand?.(command)) return false;
       if (resolveMenuCommand(command)) return true;
-      return registry.list({ includeDisabled: true }).some(plugin => normalizeCategory(plugin.category) === command);
+      return registry
+        .list({ includeDisabled: true })
+        .some(plugin => normalizeCategory(plugin.category) === command);
     },
     async execute(ctx) {
       const menu = resolveMenuCommand(ctx.command);
@@ -369,20 +479,31 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
       } else if (menu === 'allmenu') {
         await sendAllMenu(ctx);
       } else if (['help', 'bantuan', 'commands', 'm'].includes(ctx.command) && (ctx.args || []).length) {
-        await ctx.reply(renderPluginHelp(ctx, ctx.args[0]) || 'Fitur tidak ditemukan atau tidak tersedia untuk akun ini.');
+        await ctx.reply(
+          renderPluginHelp(ctx, ctx.args[0]) || 'Fitur tidak ditemukan atau tidak tersedia untuk akun ini.'
+        );
       } else {
         await deliverMenu(ctx);
       }
       return { handled: true, command: ctx.command };
     },
-    renderMenu, renderCategory, renderAllMenu, renderPluginHelp,
-    getCategories, setAudioMenu, sendAllMenu,
-    deliverMenu, deliverCategory,
+    renderMenu,
+    renderCategory,
+    renderAllMenu,
+    renderPluginHelp,
+    getCategories,
+    setAudioMenu,
+    sendAllMenu,
+    deliverMenu,
+    deliverCategory,
     preferences
   });
 }
 
 module.exports = {
-  createMenuService, resolveMenuCommand, normalizeCategory, formatUptime,
+  createMenuService,
+  resolveMenuCommand,
+  normalizeCategory,
+  formatUptime,
   CATEGORY_LAYOUTS
 };
