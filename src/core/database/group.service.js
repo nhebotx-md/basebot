@@ -12,7 +12,7 @@ class GroupService {
     const now = new Date(this.clock()).toISOString();
     const result = await this.database.update('groups', groups => {
       const group = groups[id] || {
-        id, subject: '', settings: { welcome: true, antiLink: false },
+        id, subject: '', settings: { welcome: false, leave: false, antiLink: false },
         stats: { messages: 0, membersJoined: 0, membersLeft: 0 },
         createdAt: now, updatedAt: now
       };
@@ -36,10 +36,14 @@ class GroupService {
     const now = new Date(this.clock()).toISOString();
     const result = await this.database.update('groups', groups => {
       const group = groups[id] || {
-        id, subject: '', settings: { welcome: true, antiLink: false },
+        id, subject: '', settings: { welcome: false, leave: false, antiLink: false },
         stats: { messages: 0, membersJoined: 0, membersLeft: 0 },
         createdAt: now, updatedAt: now
       };
+      // Preserve the old combined switch before an independent welcome change.
+      if ('welcome' in patch && group.settings?.leave == null) {
+        group.settings = { ...group.settings, leave: group.settings?.welcome === true };
+      }
       group.settings = { ...group.settings, ...patch };
       group.updatedAt = now;
       groups[id] = group;
