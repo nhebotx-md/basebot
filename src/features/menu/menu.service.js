@@ -80,6 +80,21 @@ function countCommands(categories) {
   return categories.reduce((total, category) => total + category.plugins.reduce((count, plugin) => count + Math.max(1, (plugin.commands || []).length), 0), 0);
 }
 
+// Alias command menu ala ShooNhee-md. Alias-alias ini TIDAK didaftarkan
+// di plugin (basebot mewajibkan satu command per plugin), melainkan
+// ditangani di sini lewat canHandle — dispatcher memeriksa menu service
+// sebelum lookup plugin, jadi .menucat/.mc/.m/.am/dll tetap jalan.
+const MENU_COMMANDS = ['menu', 'help', 'bantuan', 'commands', 'm'];
+const CATMENU_COMMANDS = ['catmenu', 'menucat', 'mc', 'cat', 'category'];
+const ALLMENU_COMMANDS = ['allmenu', 'fullmenu', 'am', 'allcommand', 'semua'];
+
+function resolveMenuCommand(command) {
+  if (MENU_COMMANDS.includes(command)) return 'menu';
+  if (CATMENU_COMMANDS.includes(command)) return 'catmenu';
+  if (ALLMENU_COMMANDS.includes(command)) return 'allmenu';
+  return null;
+}
+
 function createMenuService({ registry, config, database = null, version = '0.0.0', startedAt = Date.now(), clock = () => new Date(), loadAssets = loadMenuAssets }) {
   if (!registry || typeof registry.list !== 'function') throw new TypeError('MenuService membutuhkan PluginRegistry.');
   if (!config) throw new TypeError('MenuService membutuhkan konfigurasi.');
@@ -339,29 +354,19 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
     }
   }
 
-  // Alias command menu ala ShooNhee-md. Alias-alias ini TIDAK didaftarkan
-  // di plugin (basebot mewajibkan satu command per plugin), melainkan
-  // ditangani di sini lewat canHandle — dispatcher memeriksa menu service
-  // sebelum lookup plugin, jadi .menucat/.mc/.m/.am/dll tetap jalan.
-  const MENU_COMMANDS = ['menu', 'help', 'bantuan', 'commands', 'm'];
-  const CATMENU_COMMANDS = ['catmenu', 'menucat', 'mc', 'cat', 'category'];
-  const ALLMENU_COMMANDS = ['allmenu', 'fullmenu', 'am', 'allcommand', 'semua'];
-
   return Object.freeze({
     canHandle(command) {
       if (registry.getByCommand?.(command)) return false;
-      if (MENU_COMMANDS.includes(command)) return true;
-      if (CATMENU_COMMANDS.includes(command)) return true;
-      if (ALLMENU_COMMANDS.includes(command)) return true;
+      if (resolveMenuCommand(command)) return true;
       return registry.list({ includeDisabled: true }).some(plugin => normalizeCategory(plugin.category) === command);
     },
     async execute(ctx) {
-      const categoryAlias = ![...MENU_COMMANDS, ...CATMENU_COMMANDS, ...ALLMENU_COMMANDS].includes(ctx.command);
-      if (categoryAlias) {
+      const menu = resolveMenuCommand(ctx.command);
+      if (!menu) {
         await ctx.reply(renderCategory(ctx, { detailed: true, categoryAlias: true }));
-      } else if (CATMENU_COMMANDS.includes(ctx.command)) {
+      } else if (menu === 'catmenu') {
         await deliverCategory(ctx);
-      } else if (ALLMENU_COMMANDS.includes(ctx.command)) {
+      } else if (menu === 'allmenu') {
         await sendAllMenu(ctx);
       } else if (['help', 'bantuan', 'commands', 'm'].includes(ctx.command) && (ctx.args || []).length) {
         await ctx.reply(renderPluginHelp(ctx, ctx.args[0]) || 'Fitur tidak ditemukan atau tidak tersedia untuk akun ini.');
@@ -378,6 +383,6 @@ function createMenuService({ registry, config, database = null, version = '0.0.0
 }
 
 module.exports = {
-  createMenuService, normalizeCategory, formatUptime,
+  createMenuService, resolveMenuCommand, normalizeCategory, formatUptime,
   CATEGORY_LAYOUTS
 };
