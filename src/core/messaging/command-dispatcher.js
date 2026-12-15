@@ -208,7 +208,7 @@ class CommandDispatcher {
         await this.recordCommand(ctx);
         const startedAt = Date.now();
         await this.menuService.execute(ctx);
-        if (typeof this.logger.activity === 'function') this.logger.activity({ plugin: 'builtin-menu', command: ctx.command, category: 'system', scope: ctx.isGroup ? 'group' : 'private', durationMs: Date.now() - startedAt, reference: ctx.traceId });
+        if (typeof this.logger.activity === 'function') this.logger.activity({ plugin: 'builtin-menu', command: ctx.command, prefix: ctx.prefix, category: 'system', scope: ctx.isGroup ? 'group' : 'private', durationMs: Date.now() - startedAt, reference: ctx.traceId });
         return { handled: true, command: ctx.command, builtin: true, reference: ctx.traceId };
       } catch (error) {
         this.logger.error('Menu bawaan gagal ditampilkan.', { command: ctx.command, reference: ctx.traceId, error });
@@ -263,7 +263,7 @@ class CommandDispatcher {
         try { await ctx.progress.complete('Plugin berhasil menyelesaikan seluruh tahap proses'); }
         catch (progressError) { this.logger.warn?.('Pesan penyelesaian progres gagal diperbarui.', { plugin: plugin.name, error: progressError.message }); }
       }
-      const activity = { plugin: plugin.name, command: ctx.command, category: plugin.category, scope: ctx.isGroup ? 'group' : 'private', durationMs: Date.now() - startedAt, reference: ctx.traceId };
+      const activity = { plugin: plugin.name, command: ctx.command, prefix: ctx.prefix, category: plugin.category, scope: ctx.isGroup ? 'group' : 'private', durationMs: Date.now() - startedAt, reference: ctx.traceId };
       if (typeof this.logger.activity === 'function') this.logger.activity(activity);
       else this.logger.info('Plugin berhasil dijalankan.', { plugin: plugin.name, command: ctx.command });
       return { handled: true, plugin: plugin.name, reference: ctx.traceId };

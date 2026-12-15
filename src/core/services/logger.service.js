@@ -3,15 +3,13 @@
 const { RotatingFileLog } = require('./rotating-file-log.service');
 
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40, silent: Infinity };
-const SECRET_KEY = /(?:token|secret|password|passwd|api.?key|pairing.?code|authorization|cookie)|^(?:me|jid|remotejid|chatid|participant|participantjid|phone|phonenumber|pushname|sender|chat)$/i;
+const SECRET_KEY = /(?:token|secret|password|passwd|api.?key|pairing.?code|authorization|cookie)|^(?:me|jid|remotejid|subject|groupname|chatid|participant|participantjid|phone|phonenumber|pushname|sender|chat)$/i;
 const SECRET_TEXT = /(\b(?:authorization|cookie|set-cookie|x-api-key|api[_-]?key|apikey|key|token|secret|password|pairing[_-]?code)\b["']?\s*[=:]\s*)(?:"[^"]*"|'[^']*'|[^&\s,;]+)/gi;
-const ANSI = {
-  reset: '\x1b[0m', bold: '\x1b[1m', dim: '\x1b[2m',
-  teal: '\x1b[38;2;34;211;238m', blue: '\x1b[38;2;96;165;250m', violet: '\x1b[38;2;168;85;247m',
-  green: '\x1b[38;2;52;211;153m', yellow: '\x1b[38;2;251;191;36m', red: '\x1b[38;2;248;113;113m',
-  gray: '\x1b[38;2;156;163;175m', white: '\x1b[38;2;248;250;252m', pink: '\x1b[38;2;244;114;182m',
-  orange: '\x1b[38;2;251;146;60m', lime: '\x1b[38;2;163;230;53m', border: '\x1b[38;2;55;65;81m'
-};
+const {
+  ANSI, autoColorEnabled, colorize, createLayout, fitVisible, getPanelWidth,
+  pad, stripAnsi, terminalWidth, visibleWidth, wrapText
+} = require('./terminal-layout');
+
 const LEVEL_STYLE = {
   debug: ['DEBUG', ANSI.gray], info: ['INFO', ANSI.blue], success: ['SUCCESS', ANSI.green],
   warn: ['WARN', ANSI.yellow], error: ['ERROR', ANSI.red], system: ['SYSTEM', ANSI.violet]
@@ -65,23 +63,6 @@ function redact(value, key = '', seen = new WeakSet(), depth = 0) {
   return Object.fromEntries(Object.entries(value).slice(0, 100).map(([childKey, childValue]) => [childKey, redact(childValue, childKey, seen, depth + 1)]));
 }
 
-function stripAnsi(value) { return String(value).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, ''); }
-function visibleWidth(value) {
-  return Array.from(stripAnsi(value)).reduce((width, char) => width + (/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/u.test(char) ? 2 : 1), 0);
-}
-function padVisible(value, width) { const text = String(value); return text + ' '.repeat(Math.max(0, width - visibleWidth(text))); }
-function terminalWidth(input = process.stdout.columns) {
-  const columns = Number(input);
-  if (!Number.isFinite(columns) || columns <= 0) return 80;
-  return Math.min(100, Math.max(1, columns));
-}
-function getPanelWidth(maximum = 72, padding = 4, columns = process.stdout.columns) {
-  return Math.max(1, Math.min(maximum, terminalWidth(columns) - padding));
-}
-function autoColorEnabled(isTerminal = process.stdout.isTTY, env = process.env) {
-  const noColor = env.NO_COLOR !== undefined && String(env.NO_COLOR) !== '';
-  return Boolean(isTerminal && !noColor && String(env.TERM || '').toLowerCase() !== 'dumb');
-}
 function terminalEnvironment(env = process.env, platform = process.platform, arch = process.arch) {
   const termux = Boolean(env.TERMUX_VERSION || /(?:^|\/)com\.termux\/files\/usr\/?$/i.test(String(env.PREFIX || '')));
   const terminalName = termux ? 'Termux' : (env.TERM_PROGRAM || env.TERM || 'Terminal');
@@ -93,32 +74,9 @@ function terminalEnvironment(env = process.env, platform = process.platform, arc
     color
   };
 }
-function fitVisible(value, width) {
-  const text = String(value);
-  if (visibleWidth(text) <= width) return text;
-  let output = ''; let used = 0;
-  for (const char of Array.from(text)) {
-    const size = visibleWidth(char);
-    if (used + size > Math.max(0, width - 1)) break;
-    output += char; used += size;
-  }
-  return output + '…';
-}
 function clip(value, max = 68) {
-  const text = sanitizeText(value).replace(/[\r\n]+/g, ' ').trim();
-  return text.length > max ? text.slice(0, max - 1) + '…' : text;
-}
-function wrapText(value, width) {
-  const words = sanitizeText(value).replace(/[\r\n]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = '';
-  for (const word of words) {
-    const candidate = line ? line + ' ' + word : word;
-    if (line && visibleWidth(candidate) > width) { lines.push(line); line = word; }
-    else line = candidate;
-  }
-  if (line) lines.push(line);
-  return lines.length ? lines : [''];
+  const text = sanitizeText(value).replace(/[\r\n\t]+/g, ' ').trim();
+  return fitVisible(text, max);
 }
 function shortTime(date, timezone = 'Asia/Jakarta') {
   try {
@@ -130,108 +88,234 @@ function shortTime(date, timezone = 'Asia/Jakarta') {
     return new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(date);
   }
 }
-function colorize(enabled, color, value, bold = false) {
-  const text = String(value);
-  if (!enabled) return text;
-  return (bold ? ANSI.bold : '') + color + text + ANSI.reset;
-}
-function safeStringify(value) {
-  try { return JSON.stringify(redact(value)); } catch { return '"[Unserializable metadata]"'; }
+function display(value) {
+  if (value && typeof value === 'object') {
+    if (value.message) return display(value.message);
+    return JSON.stringify(value);
+  }
+  return sanitizeText(value).replace(/[\r\n\t]+/g, ' ').trim();
 }
 
-function createLogger({ level = 'info', sink = console, component = 'MUSE-MD', format = 'json', colors, clock = () => new Date(), timezone = 'Asia/Jakarta', file = null } = {}) {
+function createLogger({
+  level = 'info', sink = console, component = 'MUSE-MD', format = 'json', colors,
+  clock = () => new Date(), timezone = 'Asia/Jakarta', file = null, columns
+} = {}) {
   const threshold = LEVELS[level] ?? LEVELS.info;
   const pretty = format === 'pretty';
-  const colorEnabled = colors === undefined ? autoColorEnabled(sink === console) : Boolean(colors);
+  const colorEnabled = colors ?? autoColorEnabled(sink === console && process.stdout.isTTY);
   const fileTransport = file ? new RotatingFileLog(file) : null;
   const pluginDiscovery = new Map();
   const logger = {};
+  let commandPrefix = '.';
+  let timeFormat;
+  try {
+    timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, timeStyle: 'medium', hourCycle: 'h23' });
+  } catch {
+    timeFormat = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium', hourCycle: 'h23' });
+  }
 
   function writeLine(line, method = 'log') {
     const writer = typeof sink[method] === 'function' ? sink[method] : sink.log;
     if (typeof writer === 'function') writer.call(sink, line);
   }
+
+  function view() {
+    return createLayout({ write: writeLine, columns, colors: colorEnabled });
+  }
+
   function persistRecord(name, message, meta) {
     const entry = { timestamp: clock().toISOString(), level: name.toUpperCase(), component: sanitizeText(component), pid: process.pid, message: sanitizeText(message) };
     if (meta !== undefined) entry.data = redact(meta);
     fileTransport?.write(entry);
     return entry;
   }
-  function humanizeKey(key) {
-    return String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toUpperCase();
-  }
-  function formatMetaValue(value) {
-    if (value === null) return 'null';
-    if (typeof value === 'object') return clip(safeStringify(value), 72);
-    return clip(String(value), 72);
-  }
-  function record(name, message, meta, forcePretty = false) {
+
+  // JSON, JSONL and the terminal use the same redacted record and timestamp.
+  function record(name, message, meta, render) {
+    if ((LEVELS[name] ?? LEVELS.info) < threshold) return;
     const entry = persistRecord(name, message, meta);
-    if (!pretty && !forcePretty) {
-      writeLine(JSON.stringify(entry), name === 'success' || name === 'system' ? 'info' : name);
-      return;
+    const method = ['success', 'system'].includes(name) ? 'info' : name;
+    if (!pretty) return writeLine(JSON.stringify(entry), method);
+    const v = view();
+    const time = timeFormat.format(new Date(entry.timestamp));
+    if (render) return render(v, entry.data, time, entry);
+    const [label, color] = LEVEL_STYLE[name];
+    const source = component !== 'MUSE-MD' ? '[' + clip(entry.component, 18) + '] ' : '';
+    const { detail, room } = v.event(time, label, color, source + display(entry.message), { method, wrap: true });
+    if (entry.data === undefined) return;
+    const fields = entry.data && typeof entry.data === 'object' && !Array.isArray(entry.data)
+      ? Object.entries(entry.data).filter(([, value]) => value !== undefined)
+      : [['data', entry.data]];
+    let row = '';
+    for (const [key, value] of fields.slice(0, 6)) {
+      const field = v.dim(clip(key, 24) + '=') + clip(display(value), room);
+      if (row && visibleWidth(row + '  ' + field) > room) { detail(row); row = ''; }
+      row += (row ? '  ' : '') + field;
     }
-    const [label, color] = LEVEL_STYLE[name] || LEVEL_STYLE.info;
-    const time = colorize(colorEnabled, ANSI.gray, shortTime(new Date(entry.timestamp), timezone));
-    const levelLabel = colorize(colorEnabled, color, padVisible(label, 7), true);
-    const compact = terminalWidth() < 68;
-    const source = compact ? '' : '  ' + colorize(colorEnabled, ANSI.violet, clip(entry.component.toUpperCase(), 10).padEnd(10), true);
-    const prefix = '  ' + time + '  ' + levelLabel + source + '  ' + colorize(colorEnabled, ANSI.violet, '›') + '  ';
-    const messageWidth = Math.max(8, terminalWidth() - visibleWidth(prefix) - 2);
-    const messageText = colorize(colorEnabled, ANSI.white, fitVisible(clip(entry.message, messageWidth), messageWidth));
-    writeLine(prefix + messageText, name === 'success' || name === 'system' ? 'info' : name);
-    if (entry.data && typeof entry.data === 'object' && !Array.isArray(entry.data)) {
-      const entries = Object.entries(entry.data);
-      const maxLines = 4;
-      const maxPerLine = terminalWidth() >= 112 ? 4 : terminalWidth() >= 96 ? 2 : 1;
-      const shown = entries.slice(0, maxLines * maxPerLine);
-      const indentWidth = Math.min(36, Math.max(2, terminalWidth() - 30));
-      const metadataWidth = Math.max(8, terminalWidth() - indentWidth - 2);
-      for (let index = 0; index < shown.length; index += maxPerLine) {
-        const fields = shown.slice(index, index + maxPerLine).map(([key, value]) =>
-          colorize(colorEnabled, ANSI.gray, humanizeKey(key)) + colorize(colorEnabled, ANSI.gray, '=') +
-          colorize(colorEnabled, ANSI.white, formatMetaValue(value))
-        );
-        writeLine(' '.repeat(indentWidth) + fitVisible(colorize(colorEnabled, ANSI.border, '·') + ' ' + fields.join(colorize(colorEnabled, ANSI.border, '  │  ')), metadataWidth));
-      }
-      if (entries.length > shown.length) {
-        const summary = colorize(colorEnabled, ANSI.gray, '· +' + (entries.length - shown.length) + ' metadata fields');
-        writeLine(' '.repeat(indentWidth) + fitVisible(summary, metadataWidth));
-      }
-    } else if (entry.data !== undefined) {
-      const indentWidth = Math.min(36, Math.max(2, terminalWidth() - 30));
-      writeLine(' '.repeat(indentWidth) + fitVisible(colorize(colorEnabled, ANSI.border, '·') + ' ' + colorize(colorEnabled, ANSI.gray, formatMetaValue(entry.data)), Math.max(8, terminalWidth() - indentWidth - 2)));
-    }
-  }
-  function panelLine(text) { writeLine(text); }
-  function border(width, left, right) {
-    return colorize(colorEnabled, ANSI.border, left + '─'.repeat(width) + right, true);
+    if (row) detail(row);
+    if (fields.length > 6) detail(v.dim('+' + (fields.length - 6) + ' metadata'));
   }
 
-  for (const [name, score] of Object.entries(LEVELS)) {
-    if (name === 'silent') continue;
-    logger[name] = (message, meta) => { if (score >= threshold) record(name, message, meta); };
+  for (const name of ['debug', 'info', 'warn', 'error']) {
+    logger[name] = (message, meta) => record(name, message, meta);
   }
+  for (const name of ['success', 'system']) {
+    logger[name] = (label, detail = '', meta) => record(name, detail ? clip(label, 48) + ': ' + detail : label, meta);
+  }
+  logger.tag = (label, message, detail = '') => record('info', '[' + clip(label, 24) + '] ' + message + (detail ? ' ' + detail : ''));
 
-  logger.success = (label, detail = '', meta) => {
-    if (LEVELS.info < threshold) return;
-    record('success', detail ? clip(label, 48) + ': ' + detail : label, meta);
+  logger.startup = (info = {}) => {
+    const terminal = terminalEnvironment();
+    const details = {
+      name: info.name || 'MUSE-MD', version: info.version || '0.0.0',
+      node: info.node || process.version, mode: info.mode || 'public',
+      prefix: info.prefix || '.', timezone: info.timezone || timezone,
+      logLevel: info.logLevel || level, fileLogEnabled: Boolean(fileTransport)
+    };
+    commandPrefix = clip(Array.isArray(details.prefix) ? details.prefix[0] || '.' : details.prefix, 8);
+    record('system', 'Runtime startup.', details, (v, data, time) => {
+      const name = clip(data.name, 30).toUpperCase() + '  v' + clip(data.version, 16);
+      const mode = clip(data.mode, 12).toUpperCase();
+      const prefix = Array.isArray(data.prefix) ? data.prefix.join(' ') : data.prefix;
+      const colorMode = colorEnabled ? 'ANSI' : 'MONO';
+      v.panel(name, 'INITIALIZING', ANSI.teal, ({ row, field, pair }) => {
+        pair(field('ENGINE', 'Node.js ' + clip(data.node, 18), ANSI.teal), field('PLATFORM', terminal.platform));
+        pair(field('MODE', mode, mode === 'PUBLIC' ? ANSI.green : ANSI.yellow), field('PREFIX', clip(prefix, 20)));
+        pair(field('TIMEZONE', clip(data.timezone, 28)), field('LOCAL TIME', time));
+        pair(field('TERMINAL', clip(terminal.terminal, 18)), field('DISPLAY', v.width + ' cols · ' + colorMode));
+        pair(field('LOG LEVEL', clip(data.logLevel, 10).toUpperCase()), field('FILE LOG', data.fileLogEnabled ? 'JSONL · ROTATION' : 'OFF'));
+        row(v.dim('PID ' + process.pid + '  /  WhatsApp Bot'));
+      });
+    });
   };
-  logger.system = (label, detail = '', meta) => {
-    if (LEVELS.info < threshold) return;
-    record('system', detail ? clip(label, 48) + ': ' + detail : label, meta);
+
+  logger.banner = (info = {}) => {
+    const { name, version, mode, node, prefix } = info;
+    record('system', 'Runtime banner.', { name, version, mode, node, prefix }, (v, data) => {
+      v.panel(clip(data.name || 'MUSE-MD', 30), clip(data.version || '', 16), ANSI.teal, ({ row, field }) => {
+        row(field('ENGINE', 'Node.js ' + clip(data.node || process.version, 20)));
+        row(field('MODE', clip(data.mode || 'public', 16).toUpperCase() + ' · ' + clip(data.prefix || '.', 16)));
+      });
+    });
   };
-  logger.tag = (label, message, detail = '') => {
-    if (LEVELS.info < threshold) return;
-    record('info', '[' + clip(label, 24) + '] ' + message + (detail ? ' ' + detail : ''));
+
+  logger.plugin = (name, category = 'general') => {
+    if (threshold > LEVELS.info) return;
+    const plugin = clip(name, 48);
+    if (!plugin) return;
+    const group = clip(category || 'general', 24);
+    pluginDiscovery.set(plugin, group);
+    if (fileTransport) persistRecord('info', 'Plugin discovered.', { plugin, category: group });
   };
-  // Error plugin dengan ID referensi yang tersimpan sebagai log JSON.
-  // Setiap kegagalan plugin dicatat satu baris JSONL dengan
-  // data.kind === 'plugin-error' dan data.reference === REF, sehingga REF
-  // yang dikirim ke grup bisa dicari di file log (`grep <REF> logs/*.jsonl`
-  // atau perintah owner `.logref <REF>`). Pesan error lengkap juga
-  // ditampilkan di terminal; sebelumnya metadata error terpotong menjadi
-  // "+N metadata fields" dan tidak terlihat.
+
+  logger.plugins = (summary = {}) => {
+    const names = Array.isArray(summary.plugins) ? summary.plugins : [];
+    // redact() caps arrays at 100. Take the tail before that limit for the live preview.
+    const preview = (names.length > 10 ? [...names.slice(0, 8), ...names.slice(-2)] : names).map(name => clip(name, 24));
+    record('info', 'Plugin registry siap.', summary, (v, data) => {
+      const { loaded = 0, discovered = 0, skipped = 0, commands = 0 } = data;
+      const active = data.active ?? (names.length || loaded);
+      const healthy = !skipped && active > 0;
+      const status = skipped ? skipped + ' SKIPPED' : healthy ? 'ALL READY' : 'NO ACTIVE PLUGINS';
+      const counts = new Map();
+      for (const category of pluginDiscovery.values()) counts.set(category, (counts.get(category) || 0) + 1);
+      const groups = Object.entries(data.categories || Object.fromEntries(counts)).sort((a, b) => b[1] - a[1]);
+      v.panel('PLUGIN REGISTRY', status, healthy ? ANSI.green : ANSI.yellow, ({ row, field, pair, inner }) => {
+        pair(field('PLUGINS', loaded + ' / ' + discovered + ' loaded'), field('COMMANDS', commands + ' registered', ANSI.teal));
+        const categories = groups.slice(0, 3).map(([key, n]) => clip(key, 14) + ' ' + n).join(' · ');
+        pair(field('ACTIVE', active + ' modules'), field('CATEGORIES', String(groups.length)));
+        if (categories && inner >= 50) row(field('TOP', categories, ANSI.gray));
+        const visible = inner >= 50 ? preview : [...new Set([...preview.slice(0, 2), ...preview.slice(-1)])];
+        let line = '';
+        for (const plugin of visible) {
+          if (line && visibleWidth(line + ' · ' + plugin) > inner) { row(v.dim(line)); line = ''; }
+          line += (line ? ' · ' : '') + plugin;
+        }
+        if (line) row(v.dim(line));
+        if (names.length > visible.length) row(v.dim('+' + (names.length - visible.length) + ' additional modules hidden'));
+      });
+    });
+    if (summary.skipped && threshold === LEVELS.warn) record('warn', 'Sebagian plugin tidak aktif.', { skipped: summary.skipped });
+  };
+
+  logger.stage = (label, detail = '', status = 'success') => {
+    const styles = {
+      success: ['system', 'SUCCESS', ANSI.green], running: ['system', 'RUNNING', ANSI.yellow],
+      warn: ['warn', 'WARNING', ANSI.yellow], error: ['error', 'FAILED', ANSI.red], info: ['system', 'INFO', ANSI.teal]
+    };
+    const key = String(status).toLowerCase();
+    const [name, state, color] = Object.hasOwn(styles, key) ? styles[key] : styles.info;
+    const stage = clip(label, 48);
+    const description = clip(detail, 130);
+    record(name, stage + (description ? ' · ' + description : ''), { stage, status: state }, (v, data, time) => {
+      const left = v.paint(ANSI.white, stage, true);
+      const body = description ? left + v.gap + v.dim(description) : left;
+      v.event(time, state, color, room => visibleWidth(body) <= room
+        ? [body] : [left, ...wrapText(description, room).map(v.dim)],
+      { method: name === 'system' ? 'info' : name });
+    });
+  };
+
+  logger.connection = (status, details = {}) => {
+    const states = {
+      open: ['CONNECTED', ANSI.green], connected: ['CONNECTED', ANSI.green],
+      connecting: ['CONNECTING', ANSI.yellow], closing: ['CLOSING', ANSI.yellow],
+      close: ['DISCONNECTED', ANSI.red], disconnected: ['DISCONNECTED', ANSI.red]
+    };
+    const state = String(status).toLowerCase();
+    const [label, color] = Object.hasOwn(states, state) ? states[state] : ['CONNECTION', ANSI.blue];
+    const name = label === 'DISCONNECTED' ? 'warn' : 'info';
+    record(name, 'WhatsApp ' + label.toLowerCase() + '.', { status, ...details }, (v, data, time) => {
+      const { detail, room } = v.event(time, 'WHATSAPP', color, v.paint(color, '● ' + label, true), { method: name });
+      const parts = Object.entries(data).filter(([key, value]) =>
+        key !== 'status' && !(key === 'error' && data.errorMessage) && value != null && value !== '');
+      const labels = { credentialsRegistered: 'Session', pendingNotifications: 'Pending', statusCode: 'Code', reason: 'Reason', step: 'Stage' };
+      for (const [key, value] of parts) {
+        const title = labels[key] || clip(key, 24);
+        const text = key === 'credentialsRegistered' ? (value ? 'registered' : 'unregistered') : display(value);
+        for (const line of wrapText(title + ' · ' + text, room)) detail(v.dim(line));
+      }
+    });
+  };
+
+  logger.activity = (info = {}) => {
+    record('info', 'Command selesai.', info, (v, data, time) => {
+      const cmd = clip(data.prefix ?? commandPrefix, 8) + clip(data.command || 'unknown', 40);
+      const scope = clip(data.scope || 'chat', 12).toUpperCase();
+      const elapsed = Number.isFinite(data.durationMs) ? Math.max(0, data.durationMs) + 'ms' : '';
+      const ref = data.reference ? '#' + clip(data.reference, 14) : '';
+      const tail = [elapsed, ref].filter(Boolean).join('  ');
+      const plugin = clip(data.plugin || 'plugin', 28);
+      const where = data.category ? plugin + ' [' + clip(data.category, 18) + ']' : plugin;
+      v.event(time, 'COMMAND', ANSI.violet, room => {
+        const title = v.paint(ANSI.white, cmd, true);
+        const result = v.paint(ANSI.green, elapsed) + (ref ? '  ' + v.dim(ref) : '');
+        const full = title + '  ' + v.dim(where) + '  ' + scope + '  ' + result;
+        const short = title + '  ' + scope + '  ' + result;
+        if (visibleWidth(full) <= room) return [full];
+        if (visibleWidth(short) <= room) return [short];
+        const first = visibleWidth(cmd + '  ' + scope) <= room ? title + '  ' + scope : title;
+        return [first, ...(visibleWidth(result) <= room ? [result] : wrapText(tail, room))];
+      });
+    });
+  };
+
+  logger.message = (info = {}) => {
+    const group = info.chatType === 'group' || info.isGroup;
+    const channel = info.chatType === 'newsletter' || info.isNewsletter;
+    const role = info.isOwner ? 'OWNER' : info.isPartner ? 'PARTNER' : info.isPremium ? 'PREMIUM' : info.isAdmin ? 'ADMIN' : 'MEMBER';
+    const chatType = channel ? 'newsletter' : group ? 'group' : 'private';
+    const data = { chatType, messageType: info.messageType || info.mtype || 'unknown', hasText: Boolean(info.hasText), role };
+    record('info', 'Pesan WhatsApp diterima.', data, (v, safe, time) => {
+      const [type, color] = Object.hasOwn(TYPE_MAP, safe.messageType) ? TYPE_MAP[safe.messageType] : ['MESSAGE', ANSI.gray];
+      const scope = channel ? 'CHANNEL' : group ? 'GROUP' : 'PRIVATE';
+      const content = v.paint(color, type) + (v.width < 39 ? ' ' : v.gap) + role;
+      const device = v.width >= 70 && info.device ? v.gap + v.dim(clip(info.device, 20)) : '';
+      v.event(time, scope, channel ? ANSI.yellow : group ? ANSI.teal : ANSI.pink, content + device);
+    });
+  };
+
+  // Preserve the JSONL reference consumed by .logref and error reports.
   logger.errorReference = (details = {}) => {
     if (LEVELS.error < threshold) return null;
     const reference = String(details.reference || '').trim().toUpperCase();
@@ -248,297 +332,64 @@ function createLogger({ level = 'info', sink = console, component = 'MUSE-MD', f
       ...(details.scope ? { scope: clip(details.scope, 16) } : {}),
       error: errorData
     };
-    if (!pretty) { record('error', 'Plugin gagal saat dieksekusi.', data); return reference; }
-    persistRecord('error', 'Plugin gagal saat dieksekusi.', data);
-    const time = colorize(colorEnabled, ANSI.gray, shortTime(clock(), timezone));
-    const levelLabel = colorize(colorEnabled, ANSI.red, padVisible('ERROR', 7), true);
-    const prefix = '  ' + time + '  ' + levelLabel + '  ' + colorize(colorEnabled, ANSI.violet, '›') + '  ';
-    writeLine(prefix + colorize(colorEnabled, ANSI.white, 'Plugin gagal saat dieksekusi. [REF ' + reference + ']'), 'error');
-    const indentWidth = Math.min(36, Math.max(2, terminalWidth() - 30));
-    const detailWidth = Math.max(8, terminalWidth() - indentWidth - 2);
-    const rows = [
-      ['PLUGIN', data.plugin],
-      ['COMMAND', data.command],
-      ['ERROR', String(errorData.name || 'Error')]
-    ];
-    for (const [key, value] of rows) {
-      writeLine(' '.repeat(indentWidth) + colorize(colorEnabled, ANSI.border, '·') + ' ' + colorize(colorEnabled, ANSI.gray, key + '=') + colorize(colorEnabled, ANSI.white, clip(String(value), detailWidth)), 'error');
-    }
-    for (const line of wrapText(String(errorData.message || ''), detailWidth)) {
-      writeLine(' '.repeat(indentWidth) + colorize(colorEnabled, ANSI.border, '·') + ' ' + colorize(colorEnabled, ANSI.gray, 'DETAIL=') + colorize(colorEnabled, ANSI.white, line), 'error');
-    }
+    record('error', 'Plugin gagal saat dieksekusi.', data, (v, safe, time) => {
+      v.panel('ERROR  /  ' + time, 'REF ' + reference, ANSI.red, ({ row, field, pair, inner }) => {
+        pair(field('PLUGIN', safe.plugin), field('COMMAND', safe.command));
+        row(field('STAGE', [safe.stage, safe.scope].filter(Boolean).join(' · ')));
+        const detail = display(safe.error.name || 'Error') + ' · ' + display(safe.error.message || '');
+        for (const line of wrapText(detail, inner)) row(v.paint(ANSI.red, line));
+      }, 'error');
+    });
     return reference;
   };
-  logger.divider = () => panelLine(colorize(colorEnabled, ANSI.border, '  ' + '─'.repeat(Math.max(12, Math.min(terminalWidth() - 4, 76)))));
-  logger.banner = info => {
-    if (threshold > LEVELS.info) return;
-    const name = clip(info?.name || 'MUSE-MD', 32).toUpperCase();
-    const version = clip(info?.version || '', 20);
-    const mode = clip(String(info?.mode || 'public').toUpperCase(), 16);
-    const node = clip(info?.node || process.version, 20);
-    const prefix = clip(info?.prefix || '.', 8);
-    const width = getPanelWidth(64, 6);
-    const title = fitVisible('  ' + name + '  ' + colorize(colorEnabled, ANSI.violet, 'v' + version) + '  ' + colorize(colorEnabled, ANSI.gray, '·') + '  ' + colorize(colorEnabled, ANSI.white, 'PLUGIN WHATSAPP FRAMEWORK', true), width);
-    const details = fitVisible('  ' + colorize(colorEnabled, ANSI.gray, 'NODE') + ' ' + node + '   ' + colorize(colorEnabled, ANSI.gray, 'MODE') + ' ' + colorize(colorEnabled, info?.mode === 'public' ? ANSI.green : ANSI.yellow, mode, true) + '   ' + colorize(colorEnabled, ANSI.gray, 'PREFIX') + ' ' + prefix, width);
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + padVisible(title, width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + padVisible(details, width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(border(width, '  ╰', '╯'));
-  };
-  logger.startup = info => {
-    if (threshold > LEVELS.info) return;
-    const terminal = terminalEnvironment();
-    const details = {
-      name: info?.name || 'MUSE-MD', version: info?.version || '0.0.0',
-      node: info?.node || process.version, mode: info?.mode || 'public',
-      prefix: info?.prefix || '.', timezone: info?.timezone || timezone,
-      logLevel: info?.logLevel || level, fileLogEnabled: Boolean(fileTransport)
-    };
-    persistRecord('system', 'Runtime startup.', details);
-    const width = getPanelWidth(72, 6);
-    const edge = colorize(colorEnabled, ANSI.teal, '  │', true);
-    const right = colorize(colorEnabled, ANSI.teal, '│', true);
-    const row = (label, value, valueColor = ANSI.white) => {
-      const left = '  ' + colorize(colorEnabled, ANSI.gray, label.padEnd(10)) + ' ';
-      const available = Math.max(8, width - visibleWidth(left));
-      panelLine(edge + left + padVisible(colorize(colorEnabled, valueColor, fitVisible(clip(value, 100), available)), available) + right);
-    };
-    const section = title => panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.gray, title.toUpperCase(), true), width), width) + right);
-    const heading = '  ' + colorize(colorEnabled, ANSI.white, clip(details.name, 28).toUpperCase(), true) +
-      '  ' + colorize(colorEnabled, ANSI.violet, 'v' + clip(details.version, 16), true) +
-      '  ' + colorize(colorEnabled, ANSI.gray, '◆');
-    const subtitle = '  ' + colorize(colorEnabled, ANSI.gray, 'WHATSAPP AUTOMATION  /  PLUGIN FRAMEWORK');
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    panelLine(edge + padVisible(fitVisible(heading, width), width) + right);
-    panelLine(edge + padVisible(fitVisible(subtitle, width), width) + right);
-    panelLine(border(width, '  ├', '┤'));
-    section('Runtime environment');
-    row('ENGINE', 'Node.js ' + details.node, ANSI.teal);
-    row('PLATFORM', terminal.platform, ANSI.teal);
-    row('TERMINAL', terminal.terminal + (terminal.termux ? ' · Android shell' : ''), ANSI.teal);
-    const colorMode = colorEnabled ? (terminal.color === 'MONOCHROME' ? 'ANSI FORCED' : terminal.color) : 'MONOCHROME';
-    row('DISPLAY', terminalWidth() + ' columns · ' + colorMode, ANSI.teal);
-    row('MODE', String(details.mode).toUpperCase(), details.mode === 'public' ? ANSI.green : ANSI.yellow);
-    row('PREFIX', details.prefix);
-    row('TIMEZONE', details.timezone);
-    panelLine(border(width, '  ├', '┤'));
-    section('Observability');
-    row('LOG LEVEL', String(details.logLevel).toUpperCase(), ANSI.teal);
-    row('FILE LOG', details.fileLogEnabled ? 'JSONL  /  ROTATION ENABLED' : 'DISABLED', details.fileLogEnabled ? ANSI.green : ANSI.yellow);
-    row('PROCESS', 'PID ' + process.pid + '  /  ' + (process.env.TERM_PROGRAM || process.env.TERM || 'TERM'));
-    panelLine(border(width, '  ╰', '╯'));
-    panelLine(fitVisible('  ' + colorize(colorEnabled, ANSI.teal, '◆', true) + ' ' +
-      colorize(colorEnabled, ANSI.white, 'BOOT SEQUENCE', true) + ' ' +
-      colorize(colorEnabled, ANSI.gray, '· INITIALIZING CORE SERVICES'), Math.max(20, terminalWidth() - 2)));
-  };
-  logger.plugins = summary => {
-    if (threshold > LEVELS.info) return;
-    if (!pretty) return record('info', 'Plugin registry siap.', summary);
-    persistRecord('info', 'Plugin registry siap.', summary);
-    const loaded = Number(summary?.loaded || 0);
-    const discovered = Number(summary?.discovered || 0);
-    const commands = Number(summary?.commands || 0);
-    const skipped = Number(summary?.skipped || 0);
-    const width = getPanelWidth(72, 6);
-    const edge = colorize(colorEnabled, ANSI.teal, '  │', true);
-    const right = colorize(colorEnabled, ANSI.teal, '│', true);
-    const row = (label, value, valueColor = ANSI.white) => {
-      const left = '  ' + colorize(colorEnabled, ANSI.gray, label.padEnd(10)) + ' ';
-      const available = Math.max(0, width - visibleWidth(left));
-      panelLine(edge + left + padVisible(colorize(colorEnabled, valueColor, fitVisible(value, available)), available) + right);
-    };
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.white, 'PLUGIN ECOSYSTEM', true) + '  ' + colorize(colorEnabled, ANSI.gray, 'REGISTRY OVERVIEW'), width), width) + right);
-    panelLine(border(width, '  ├', '┤'));
-    row('PLUGINS', loaded + ' / ' + discovered + ' loaded', skipped ? ANSI.yellow : ANSI.green);
-    row('COMMANDS', String(commands) + ' registered', ANSI.teal);
-    row('HEALTH', skipped ? skipped + ' MODULE(S) NEED ATTENTION' : 'ALL READY · ALL SYSTEMS OPERATIONAL', skipped ? ANSI.yellow : ANSI.green);
-    const names = Array.isArray(summary?.plugins) ? summary.plugins.map(name => clip(name, 24)) : [];
-    if (names.length) {
-      panelLine(border(width, '  ├', '┤'));
-      panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.gray, 'MODULE SNAPSHOT', true), width), width) + right);
-      const previewLimit = 10;
-      const headCount = names.length > previewLimit ? 8 : previewLimit;
-      const visibleNames = names.length > previewLimit
-        ? [...names.slice(0, headCount), ...names.slice(-2)]
-        : names;
-      let line = '';
-      for (const name of visibleNames) {
-        const candidate = line ? line + '   ·   ' + name : name;
-        if (visibleWidth(candidate) > width - 4 && line) {
-          panelLine(edge + padVisible(fitVisible('  ' + line, width), width) + right);
-          line = name;
-        } else line = candidate;
-      }
-      if (line) panelLine(edge + padVisible(fitVisible('  ' + line, width), width) + right);
-      if (names.length > visibleNames.length) {
-        const omitted = names.length - visibleNames.length;
-        panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.yellow, '+' + omitted + ' additional modules hidden to keep the dashboard compact'), width), width) + right);
-      }
-    }
-    const categoryCounts = new Map();
-    for (const item of pluginDiscovery.values()) {
-      const category = clip(item.category || 'general', 16);
-      categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
-    }
-    if (categoryCounts.size > 0) {
-      const categorySummary = [...categoryCounts.entries()].map(([name, count]) => name + ':' + count).join('  ·  ');
-      panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.gray, 'CATEGORIES', true) + '  ' + categorySummary, width), width) + right);
-    }
-    panelLine(border(width, '  ╰', '╯'));
-    if (skipped) record('warn', 'Sebagian plugin tidak aktif.', { skipped, discovered, loaded });
-    else panelLine(fitVisible('  ' + colorize(colorEnabled, ANSI.green, '✓', true) + ' ' + colorize(colorEnabled, ANSI.gray, 'Plugin registry initialized successfully.'), Math.max(1, terminalWidth() - 2)));
-  };
-  logger.stage = (label, detail = '', status = 'success') => {
-    if (threshold > LEVELS.info) return;
-    const styles = { success: [ANSI.green, '✓', 'SUCCESS'], running: [ANSI.yellow, '◌', 'RUNNING'], warn: [ANSI.yellow, '!', 'WARNING'], error: [ANSI.red, '×', 'FAILED'], info: [ANSI.teal, '›', 'INFO'] };
-    const [color, icon, state] = styles[String(status).toLowerCase()] || styles.info;
-    const levelName = status === 'error' ? 'error' : status === 'warn' ? 'warn' : 'system';
-    const message = clip(label, 48) + (detail ? ' · ' + clip(detail, 110) : '');
-    if (!pretty) return record(levelName, message, { stage: clip(label, 48), status: state });
-    persistRecord(levelName, message, { stage: clip(label, 48), status: state });
-    panelLine(fitVisible('  ' + colorize(colorEnabled, color, icon, true) + ' ' +
-      colorize(colorEnabled, ANSI.white, clip(label, 30), true) +
-      (detail ? '  ' + colorize(colorEnabled, ANSI.gray, clip(detail, 90)) : '') +
-      '  ' + colorize(colorEnabled, color, state, true), Math.max(1, terminalWidth() - 2)));
-  };
-  logger.shutdown = (details = {}) => {
-    if (threshold > LEVELS.info) return;
-    const message = 'MUSE-MD shutdown completed.';
-    const metadata = { signal: details.signal || 'MANUAL', status: details.status || 'CLEAN EXIT', durationMs: details.durationMs };
-    if (!pretty) return record('system', message, metadata);
-    persistRecord('system', message, metadata);
-    const width = getPanelWidth(72, 6);
-    const edge = colorize(colorEnabled, ANSI.teal, '  │', true);
-    const right = colorize(colorEnabled, ANSI.teal, '│', true);
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    panelLine(edge + padVisible(fitVisible('  ' + colorize(colorEnabled, ANSI.white, 'MUSE-MD SHUTDOWN', true) + '  ' + colorize(colorEnabled, ANSI.gray, 'CONTROLLED EXIT'), width), width) + right);
-    panelLine(border(width, '  ├', '┤'));
-    const rows = [
-      ['SIGNAL', metadata.signal],
-      ['STATUS', metadata.status],
-      ['DURATION', Number.isFinite(details.durationMs) ? details.durationMs + ' ms' : '—']
-    ];
-    for (const [label, value] of rows) {
-      const left = '  ' + colorize(colorEnabled, ANSI.gray, label.padEnd(10)) + ' ';
-      const available = Math.max(0, width - visibleWidth(left));
-      panelLine(edge + left + padVisible(colorize(colorEnabled, ANSI.green, fitVisible(String(value), available)), available) + right);
-    }
-    panelLine(border(width, '  ╰', '╯'));
-  };
-  logger.plugin = (name, category = 'general') => {
-    const safeName = clip(name, 48);
-    const safeCategory = clip(category || 'general', 24);
-    if (!safeName) return;
-    pluginDiscovery.set(safeName, { name: safeName, category: safeCategory });
-    // Keep per-plugin discovery out of the live terminal stream. The consolidated
-    // registry panel reports totals and a bounded preview after loading completes.
-    if (fileTransport) persistRecord('info', 'Plugin discovered.', { plugin: safeName, category: safeCategory });
-  };
-  logger.connection = (status, details = {}) => {
-    const map = {
-      open: ['CONNECTED', ANSI.green, '●'], connected: ['CONNECTED', ANSI.green, '●'],
-      connecting: ['CONNECTING', ANSI.yellow, '◐'], close: ['DISCONNECTED', ANSI.red, '○'],
-      disconnected: ['DISCONNECTED', ANSI.red, '○'], closing: ['CLOSING', ANSI.yellow, '◌']
-    };
-    const score = String(status).toLowerCase() === 'close' || String(status).toLowerCase() === 'disconnected' ? LEVELS.warn : LEVELS.info;
-    if (score < threshold) return;
-    const [label, color, icon] = map[String(status).toLowerCase()] || ['CONNECTION', ANSI.blue, '●'];
-    if (!pretty) return record(status === 'close' ? 'warn' : 'info', 'WhatsApp ' + label.toLowerCase() + '.', { status, ...details });
-    persistRecord(status === 'close' || status === 'disconnected' ? 'warn' : 'info', 'WhatsApp ' + label.toLowerCase() + '.', { status, ...details });
-    const safeDetails = redact(details);
-    const panelWidth = getPanelWidth(58, 8);
-    panelLine('');
-    panelLine('  ' + colorize(colorEnabled, ANSI.teal, '╭─', true) + ' ' + colorize(colorEnabled, color, icon + ' ' + label, true) + ' ' + colorize(colorEnabled, ANSI.gray, '─'.repeat(Math.max(8, panelWidth - 12))));
-    for (const [key, value] of Object.entries(safeDetails || {})) {
-      if (value === undefined || value === false || value === '') continue;
-      const labelWidth = terminalWidth() < 56 ? 12 : 28;
-      const valueWidth = Math.max(0, panelWidth - labelWidth - 5);
-      const line = '  ' + colorize(colorEnabled, ANSI.teal, '│') + ' ' + colorize(colorEnabled, ANSI.gray, padVisible(clip(key, labelWidth - 1) + ':', labelWidth)) + ' ' + colorize(colorEnabled, ANSI.white, clip(typeof value === 'object' ? safeStringify(value) : value, valueWidth));
-      panelLine(line);
-    }
-    panelLine('  ' + colorize(colorEnabled, ANSI.teal, '╰' + '─'.repeat(panelWidth), true));
-  };
-  logger.activity = info => {
-    if (threshold > LEVELS.info) return;
-    const data = redact(info || {});
-    if (!pretty) return record('info', 'Command selesai.', data);
-    persistRecord('info', 'Command selesai.', data);
-    const command = clip(data.command || 'unknown', 30);
-    const plugin = clip(data.plugin || 'plugin', 28);
-    const category = data.category ? ' ' + colorize(colorEnabled, ANSI.gray, '[' + clip(data.category, 18) + ']') : '';
-    const scope = clip(String(data.scope || 'chat').toUpperCase(), 12);
-    const elapsed = Number.isFinite(data.durationMs) ? Math.max(0, data.durationMs) + 'ms' : '';
-    const reference = data.reference ? ' #' + clip(data.reference, 12) : '';
-    const timestamp = colorize(colorEnabled, ANSI.gray, shortTime(clock(), timezone));
-    panelLine(fitVisible('  ' + timestamp + ' ' + colorize(colorEnabled, ANSI.violet, '↳', true) + ' ' + colorize(colorEnabled, ANSI.white, '.' + command, true) + ' ' + colorize(colorEnabled, ANSI.gray, '→') + ' ' + colorize(colorEnabled, ANSI.teal, plugin) + category + ' ' + colorize(colorEnabled, ANSI.gray, '[' + scope + '] ' + elapsed + reference), Math.max(1, terminalWidth() - 2)));
-  };
-  logger.message = info => {
-    if (LEVELS.info < threshold) return;
-    const data = info || {};
-    const group = data.chatType === 'group' || data.isGroup;
-    const channel = data.chatType === 'newsletter' || data.isNewsletter;
-    const title = channel ? 'Channel update' : group ? 'Group message' : 'Private message';
-    const type = TYPE_MAP[data.messageType || data.mtype] || ['MESSAGE', ANSI.gray];
-    const role = data.isOwner ? ['OWNER', ANSI.red] : data.isPartner ? ['PARTNER', ANSI.orange] : data.isPremium ? ['PREMIUM', ANSI.yellow] : data.isAdmin ? ['ADMIN', ANSI.blue] : ['MEMBER', ANSI.gray];
-    const width = getPanelWidth(58, 8);
-    const messageMeta = { chatType: channel ? 'newsletter' : group ? 'group' : 'private', messageType: data.messageType || data.mtype || 'unknown', hasText: Boolean(data.hasText), role: role[0] };
-    if (!pretty) return record('info', 'Pesan WhatsApp diterima.', messageMeta);
-    persistRecord('info', 'Pesan WhatsApp diterima.', messageMeta);
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    const head = ' ' + colorize(colorEnabled, channel ? ANSI.yellow : group ? ANSI.teal : ANSI.pink, channel ? 'CHANNEL' : group ? 'GROUP' : 'PRIVATE', true) + ' ' + colorize(colorEnabled, ANSI.white, title, true);
-    panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + fitVisible(head, width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(border(width, '  ├', '┤'));
-    const rows = [
-      ' ' + colorize(colorEnabled, ANSI.gray, 'TYPE'.padEnd(9)) + ' ' + colorize(colorEnabled, type[1], type[0]),
-      ' ' + colorize(colorEnabled, ANSI.gray, 'ROLE'.padEnd(9)) + ' ' + colorize(colorEnabled, role[1], role[0], true),
-      ' ' + colorize(colorEnabled, ANSI.gray, 'DEVICE'.padEnd(9)) + ' ' + clip(data.device || 'Unknown', 22),
-      ' ' + colorize(colorEnabled, ANSI.gray, 'CONTENT'.padEnd(9)) + ' ' + (data.hasText ? 'Text available (content hidden)' : 'Media / event')
-    ];
-    for (const row of rows) panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + fitVisible(row, width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(border(width, '  ╰', '╯'));
-  };
+
   logger.errorBox = (title, message) => {
-    if (LEVELS.error < threshold) return;
-    persistRecord('error', title, { detail: message });
-    const width = getPanelWidth(58, 8);
-    panelLine('');
-    panelLine(border(width, '  ╭', '╮'));
-    const heading = ' ' + colorize(colorEnabled, ANSI.red, 'ERROR', true) + ' ' + colorize(colorEnabled, ANSI.white, clip(title, width - 10), true);
-    panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + fitVisible(heading, width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(border(width, '  ├', '┤'));
-    panelLine(colorize(colorEnabled, ANSI.teal, '  │', true) + fitVisible(' ' + clip(message, width - 3), width) + colorize(colorEnabled, ANSI.teal, '│', true));
-    panelLine(border(width, '  ╰', '╯'));
+    record('error', title, { detail: message }, (v, data, time, entry) => {
+      v.panel('ERROR  /  ' + time, '', ANSI.red, ({ row, inner }) => {
+        for (const line of wrapText(display(entry.message), inner)) row(v.paint(ANSI.red, line, true));
+        for (const line of wrapText(display(data.detail), inner)) row(line);
+      }, 'error');
+    });
+  };
+
+  logger.shutdown = (details = {}) => {
+    const metadata = { signal: details.signal || 'MANUAL', status: details.status || 'CLEAN EXIT', durationMs: details.durationMs };
+    record('system', 'MUSE-MD shutdown completed.', metadata, (v, data, time) => {
+      const status = clip(data.status, 30);
+      v.panel('SHUTDOWN  /  ' + time, status, status === 'CLEAN EXIT' ? ANSI.green : ANSI.yellow, ({ pair, field }) => {
+        const duration = Number.isFinite(data.durationMs) ? data.durationMs + ' ms' : '—';
+        pair(field('SIGNAL', clip(data.signal, 24)), field('DURATION', duration));
+      });
+    });
+  };
+  logger.divider = () => {
+    if (!pretty || threshold > LEVELS.info) return;
+    const v = view();
+    v.line(v.rule('─'.repeat(v.width)));
+  };
+  logger.createBanner = lines => {
+    const values = Array.isArray(lines) ? lines.map(line => clip(line, 100)) : [];
+    record('system', 'Banner.', { lines: values }, (v, data) => {
+      for (const line of createBanner(data.lines, v.width).split('\n')) v.line(line);
+    });
   };
   logger.getTimestamp = () => shortTime(clock(), timezone);
   logger.fileStatus = () => fileTransport?.status() || { enabled: false, closed: true };
   logger.flush = async () => fileTransport?.flush();
   logger.close = async () => fileTransport?.close();
-  logger.createBanner = lines => {
-    const values = Array.isArray(lines) ? lines.map(line => clip(line, 100)) : [];
-    const width = Math.min(terminalWidth() - 8, Math.max(24, ...values.map(visibleWidth)));
-    panelLine(border(width + 2, '  ╭', '╮'));
-    for (const value of values) panelLine(colorize(colorEnabled, ANSI.teal, '  │') + ' ' + padVisible(fitVisible(value, width), width) + ' ' + colorize(colorEnabled, ANSI.teal, '│'));
-    panelLine(border(width + 2, '  ╰', '╯'));
-  };
 
   return Object.freeze(logger);
 }
 
-function createBanner(lines) {
+function createBanner(lines, columns) {
   const values = Array.isArray(lines) ? lines.map(line => clip(line, 100)) : [];
-  const width = Math.min(terminalWidth() - 8, Math.max(24, ...values.map(visibleWidth)));
-  return ['╭' + '─'.repeat(width + 2) + '╮', ...values.map(line => '│ ' + padVisible(fitVisible(line, width), width) + ' │'), '╰' + '─'.repeat(width + 2) + '╯'].join('\n');
+  const width = Math.max(0, Math.min(terminalWidth(columns) - 4, Math.max(24, ...values.map(visibleWidth))));
+  return ['╭' + '─'.repeat(width + 2) + '╮', ...values.map(line => '│ ' + pad(line, width) + ' │'), '╰' + '─'.repeat(width + 2) + '╯'].join('\n');
 }
 function getTimestamp(timezone = 'Asia/Jakarta', date = new Date()) { return shortTime(date, timezone); }
 function divider(sink = console) {
   const writer = typeof sink.log === 'function' ? sink.log : () => {};
-  writer.call(sink, colorize(autoColorEnabled(sink === console), ANSI.border, '  ' + '─'.repeat(Math.max(12, Math.min(terminalWidth() - 4, 76)))));
+  writer.call(sink, colorize(autoColorEnabled(sink === console && process.stdout.isTTY), ANSI.border, '  ' + '─'.repeat(Math.max(12, Math.min(terminalWidth() - 4, 76)))));
 }
 const theme = Object.freeze({
   primary: ANSI.violet, secondary: ANSI.teal, accent: ANSI.yellow, text: ANSI.white, dim: ANSI.gray,

@@ -231,6 +231,20 @@ ID referensi pada pesan pengguna dapat dicocokkan dengan record error di log ser
 
 `LOG_FORMAT=pretty` adalah format terminal standar dengan level berwarna, komponen log, metadata key-value yang dirapikan, dashboard startup, tahapan boot, dan ringkasan shutdown. Dashboard mendeteksi Termux/Android, menunjukkan lebar layar dan mode warna, lalu menyesuaikan panel serta baris log untuk terminal sempit. Gunakan `LOG_FORMAT=json` untuk record JSON terstruktur. `LOG_COLOR=auto` mengikuti TTY, `TERM=dumb`, dan variabel `NO_COLOR`; nilai `always` dan `never` dapat dipakai untuk memaksa perilaku warna. File log JSONL berotasi berdasarkan ukuran dan ditutup saat shutdown. Aktivitas command menyertakan correlation ID yang sama pada log sukses/gagal dan laporan error plugin. Log dirancang tanpa nomor/JID, nama kontak/grup, atau isi pesan; simpan direktori log secara privat karena tetap berisi metadata operasional dan stack error yang sudah disanitasi.
 
+### Pratinjau logger
+
+Jalankan dari direktori utama proyek. Contoh ini memakai data simulasi tanpa membuka sesi WhatsApp, membaca kredensial, atau menulis file log.
+
+```sh
+node scripts/preview-logger.js
+node scripts/preview-logger.js 38
+node scripts/preview-logger.js 88 --color
+```
+
+Panel startup menampilkan konfigurasi proses dan waktu lokal sesuai zona waktu bot. Ringkasan plugin membedakan modul yang berhasil dimuat dan yang aktif. Jumlah perintah dan kategori dihitung dari plugin aktif. Status `ALL READY` berlaku untuk pemuatan plugin. Tunggu `WHATSAPP │ ● CONNECTED` untuk memastikan koneksi WhatsApp sudah terbuka.
+
+Log pesan menampilkan jenis chat, jenis pesan dan peran pengirim. Log perintah memuat awalan yang dipakai, durasi dan ID referensi. Di layar sempit, beberapa rincian dilanjutkan di baris berikutnya. Cari ID pada panel error dengan `.logref <REF>` sebagai owner.
+
 ## Struktur project
 
 - `index.js`, `src/app.js`: entry point dan bootstrap.

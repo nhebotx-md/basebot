@@ -70,7 +70,7 @@ function createMessagesUpsertHandler({ dispatcher, config, registry, logger, use
         }
         if (typeof logger.message === 'function') logger.message({
           chatType: m.isNewsletter ? 'newsletter' : (m.isGroup ? 'group' : 'private'),
-          pushName: m.pushName,
+          isPremium: ctx.userRole === 'premium',
           mtype: m.mtype,
           hasText: Boolean(m.body),
           isOwner: ctx.isOwner,

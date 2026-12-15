@@ -25,8 +25,9 @@ const { createBackupService } = require('../core/services/backup.service');
 const { FinanceService } = require('../core/services/finance.service');
 
 async function createApp(options = {}) {
+  const bootStarted = performance.now();
   const config = options.config || loadConfig();
-  const logger = options.logger || createLogger({ level: config.logging.level, format: config.logging.format, colors: config.logging.color === 'always' ? true : config.logging.color === 'never' ? false : undefined, file: config.logging.fileEnabled ? { directory: config.paths.logs, filename: config.logging.fileName, maxBytes: config.logging.fileMaxBytes, maxFiles: config.logging.fileMaxFiles } : null });
+  const logger = options.logger || createLogger({ timezone: config.timezone, level: config.logging.level, format: config.logging.format, colors: config.logging.color === 'always' ? true : config.logging.color === 'never' ? false : undefined, file: config.logging.fileEnabled ? { directory: config.paths.logs, filename: config.logging.fileName, maxBytes: config.logging.fileMaxBytes, maxFiles: config.logging.fileMaxFiles } : null });
   for (const directory of [config.paths.session, config.paths.temp, config.paths.logs, config.paths.database || './data/database']) fs.mkdirSync(path.resolve(directory), { recursive: true, mode: 0o700 });
 
   const startupDetails = {
@@ -48,7 +49,7 @@ async function createApp(options = {}) {
     await backupService.recoverBeforeInit();
     await database.init();
   }
-  logger.stage?.('DATABASE', 'Persistent JSON storage initialized', 'success');
+  logger.stage?.('DATABASE', 'Penyimpanan JSON siap', 'success');
   const users = options.users || new UserService({ database, expPerMessage: config.profile?.expPerMessage ?? 5, expCooldownMs: config.profile?.expCooldownMs ?? 60000 });
   const groups = options.groups || new GroupService({ database });
   const pluginStateRepository = options.pluginStateRepository || new PluginStateRepository({ database });
@@ -72,10 +73,17 @@ async function createApp(options = {}) {
   registry.financeService = financeService;
   registry.pluginManager = pluginManager;
   const activePlugins = registry.list({ includeDisabled: false });
-  logger.stage?.('PLUGIN REGISTRY', activePlugins.length + ' active modules discovered', loaded.length === pluginFiles.length ? 'success' : 'warn');
   const commandCount = activePlugins.reduce((total, plugin) => total + plugin.commands.length, 0);
   const skippedFiles = Math.max(0, pluginFiles.length - loaded.length);
-  if (typeof logger.plugins === 'function') logger.plugins({ discovered: pluginFiles.length, loaded: loaded.length, skipped: skippedFiles, commands: commandCount, plugins: activePlugins.map(plugin => plugin.name).sort() });
+  if (typeof logger.plugins === 'function') {
+    const categories = Object.create(null);
+    for (const { category } of activePlugins) categories[category] = (categories[category] || 0) + 1;
+    logger.plugins({
+      discovered: pluginFiles.length, loaded: loaded.length, active: activePlugins.length,
+      skipped: skippedFiles, commands: commandCount, categories,
+      plugins: activePlugins.map(plugin => plugin.name).sort()
+    });
+  }
   if (skippedFiles) {
     logger.warn('Pemuatan plugin belum lengkap; plugin yang gagal tetap dicatat beserta penyebabnya.', {
       directory: path.relative(process.cwd(), pluginDirectory) || '.',
@@ -99,7 +107,7 @@ async function createApp(options = {}) {
   const menuService = createMenuService({ registry, config, database, version: packageInfo.version, startedAt: Date.now() });
   registry.menuService = menuService;
   const jobQueue = new JobQueue({ concurrency: config.commandLimits?.maxConcurrent ?? 20, maxQueued: config.commandLimits?.maxQueued ?? 100 });
-  logger.stage?.('JOB QUEUE', 'Concurrency ' + jobQueue.concurrency + ' · capacity ' + jobQueue.maxQueued, 'success');
+  logger.stage?.('JOB QUEUE', jobQueue.concurrency + ' paralel · kapasitas ' + jobQueue.maxQueued, 'success');
   registry.jobQueue = jobQueue;
   const dispatcher = new CommandDispatcher({ registry, logger, menuService, jobQueue, rateLimit: config.commandLimits?.rateLimit ?? 8, rateWindowMs: config.commandLimits?.rateWindowMs ?? 10000, maxConcurrentCommands: config.commandLimits?.maxConcurrent ?? 20, maxQueuedCommands: config.commandLimits?.maxQueued ?? 100 });
   const createClient = createClientFactory({ config, logger });
@@ -128,18 +136,19 @@ async function createApp(options = {}) {
       backupService.start();
       if (config.plugins.autoReload !== false) {
         pluginWatchService.start();
-        logger.stage?.('PLUGIN WATCHER', 'Hot-reload monitor enabled', 'success');
+        logger.stage?.('PLUGIN WATCHER', 'Muat ulang otomatis aktif', 'success');
       } else {
-        logger.stage?.('PLUGIN WATCHER', 'Hot-reload monitor disabled by settings', 'info');
+        logger.stage?.('PLUGIN WATCHER', 'Muat ulang otomatis nonaktif', 'info');
       }
-      logger.stage?.('RUNTIME', 'Starting WhatsApp connection manager', 'running');
+      logger.stage?.('RUNTIME', 'Menyiapkan koneksi WhatsApp', 'running');
       await connection.start();
-      logger.stage?.('RUNTIME', 'Connection manager initialized; awaiting WhatsApp session', 'success');
-      logger.info('Runtime MUSE-MD aktif; menunggu lifecycle WhatsApp.', { plugins: activePlugins.length, commands: commandCount });
+      const durationMs = Math.round(performance.now() - bootStarted);
+      if (logger.stage) logger.stage('RUNTIME', 'Inisialisasi selesai dalam ' + durationMs + ' ms', 'success');
+      else logger.info('Runtime MUSE-MD aktif.', { plugins: activePlugins.length, commands: commandCount, durationMs });
     },
     async stop(options = {}) {
       const shutdownStartedAt = Date.now();
-      logger.info('Shutdown MUSE-MD dimulai.');
+      logger.stage?.('SHUTDOWN', 'Menutup antrean dan layanan', 'running');
       pluginWatchService.close();
       await jobQueue.close();
       healthService.stop();
