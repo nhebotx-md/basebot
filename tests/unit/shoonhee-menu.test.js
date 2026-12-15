@@ -41,50 +41,60 @@ test('sortCategories follows ShooNhee priority and hides owner for non-owners', 
   assert.equal(ownerVisible[0].slug, 'owner');
 });
 
-test('buildMenuText renders the ShooNhee BOT INFO / USER INFO panels', () => {
+test('buildMenuText renders the main menu with copyable commands', () => {
   const text = buildMenuText({
     botName: 'MUSE-MD', version: '2.0.0', mode: 'PUBLIC', prefix: '.',
     uptime: '1j 1m 1dtk', ownerName: 'NheExplainer', pushname: 'Tester',
     role: 'User', roleEmoji: '👤', time: '09:57', date: 'Rabu, 18 November 2026',
     greeting: 'Selamat Pagi 🌅',
-    categories: [{ slug: 'tools', emoji: '🛠️' }],
-    totalCommands: 12
+    categories: [{ slug: 'tools', emoji: '🛠️', commands: ['sample'] }],
+    totalCommands: 1
   });
-  assert.match(text, /Hai \*@Tester\* 🪸/);
-  assert.match(text, /ʙᴏᴛ ɪɴꜰᴏ/);
-  assert.match(text, /ᴜsᴇʀ ɪɴꜰᴏ/);
-  assert.match(text, /ᴅᴀꜰᴛᴀʀ ᴍᴇɴᴜ/);
-  assert.match(text, /ᴍᴇɴᴜᴄᴀᴛ ᴛᴏᴏʟs/);
-  assert.match(text, /12 Commands/);
+  assert.ok(text.includes('Selamat Pagi 🌅, *Tester*!'));
+  assert.ok(text.includes('*INFO BOT*'));
+  assert.ok(text.includes('*1 perintah*'));
+  assert.ok(text.includes('`.catmenu tools` · 1'));
+  assert.ok(text.includes('`.allmenu`'));
 });
 
 test('renderAllMenuText renders header, legend and boxed category sections', () => {
   const text = renderAllMenuText({
     botName: 'MUSE-MD', ownerName: 'NheExplainer', pushname: 'Tester',
     role: 'User', roleEmoji: '👤', greeting: 'Selamat Pagi 🌅',
-    totalFeatures: 3, prefix: '.',
+    totalFeatures: 1, prefix: '.',
     categories: [{
       slug: 'tools', label: 'tools', emoji: '🛠️',
-      plugins: [{ name: 'sample-tool', commands: ['sample'], permissions: {} }]
+      plugins: [{ name: 'sample-tool', commands: ['sample'], permissions: { adminOnly: true } }]
     }]
   });
   assert.match(text, /MUSE-MD/);
-  assert.match(text, /Total Fitur: `3` cmds/);
-  assert.match(text, /Ⓞ = Owner Only/);
-  assert.match(text, /TOOLS/);
-  assert.match(text, /\*\.sample\*/);
-  assert.match(text, /ᴅᴇᴠᴇʟᴏᴘᴇʀ: NheExplainer/);
+  assert.ok(text.includes('*1 perintah* · 1 kategori'));
+  assert.ok(text.includes('Ⓐ Admin grup'));
+  assert.ok(text.includes('TOOLS · 1'));
+  assert.ok(text.includes('`.sample` Ⓐ'));
+  assert.ok(text.includes('Pemilik · NheExplainer'));
 });
 
 test('menucat renderers cover index, detail, not-found and access-denied', () => {
   const categories = [{ slug: 'tools', label: 'tools', emoji: '🛠️', commands: ['sample', 'sample2'] }];
-  assert.match(renderCategoryIndexText({ categories, prefix: '.' }), /𝗗𝗔𝗙𝗧𝗔𝗥 𝗞𝗔𝗧𝗘𝗚𝗢𝗥𝗜/);
-  assert.match(renderCategoryIndexText({ categories, prefix: '.' }), /TOOLS `2` cmds/);
+  assert.match(renderCategoryIndexText({ categories, prefix: '.' }), /KATEGORI · 1/);
+  assert.match(renderCategoryIndexText({ categories, prefix: '.' }), /catmenu tools` · 2/);
   const detail = renderCategoryDetailText({ category: categories[0], prefix: '.' });
   assert.match(detail, /\.sample2/);
-  assert.match(detail, /Total: `2` commands/);
-  assert.match(renderCategoryNotFound({ prefix: '.', categoryArg: 'nope' }), /𝗞𝗔𝗧𝗘𝗚𝗢𝗥𝗜 𝗧𝗜𝗗𝗔𝗞 𝗗𝗜𝗧𝗘𝗠𝗨𝗞𝗔𝗡/);
-  assert.match(renderAccessDenied({}), /𝗔𝗞𝗦𝗘𝗦 𝗗𝗜𝗧𝗢𝗟𝗔𝗞/);
+  assert.match(detail, /TOOLS · 2/);
+  assert.match(renderCategoryNotFound({ prefix: '.', categoryArg: 'nope' }), /KATEGORI TIDAK DITEMUKAN/);
+  assert.match(renderAccessDenied({}), /AKSES DITOLAK/);
+});
+
+test('custom prefix and category sections match across menus', () => {
+  const category = { slug: 'ai', commands: ['z', 'a', 'a'] };
+  const data = { prefix: '!', categories: [category], category };
+  const detail = renderCategoryDetailText(data);
+  assert.ok(renderAllMenuText(data).includes(detail.split('\n\n')[0]));
+  assert.ok(detail.includes('`!a`\n│ `!z`'));
+  assert.ok(buildMenuText(data).includes('`!catmenu ai`'));
+  assert.ok(renderCategoryIndexText(data).includes('`!catmenu ai`'));
+  assert.ok(renderAllMenuText({ categories: [] }).includes('Belum ada perintah'));
 });
 
 test('menu assets load from the repo assets directory', () => {

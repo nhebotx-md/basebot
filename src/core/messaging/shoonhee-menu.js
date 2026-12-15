@@ -151,143 +151,105 @@ function sortCategories(categories, { isOwner = false } = {}) {
     }));
 }
 
-// ── .menu — buildMenuText ShooNhee-md ──────────────────────────────────────
-// Panel BOT INFO + USER INFO + daftar kategori berisi tautan .menucat.
-function buildMenuText({
-  botName, version, mode, prefix, uptime, ownerName, pushname,
-  role, roleEmoji, time, date, greeting, categories, totalCommands,
-  symbol = PREMIUM_SYMBOLS[0]
-} = {}) {
-  const name = botName || 'MUSE-MD';
-  const greetEmoji = greetingEmoji(greeting);
-  const panelClose = '╰' + '─'.repeat(16) + symbol;
-  const infoLine = (emoji, label, value) =>
-    `*│* ${emoji} ${toSmallCaps(label).padEnd(9, ' ')}: *${value}*`;
+// Gunakan teks asli untuk perintah agar bisa disalin ke chat.
+function cmd(prefix, value) {
+  return '`' + (prefix || '.') + value + '`';
+}
 
-  let text =
-    `Hai *@${pushname || 'User'}* 🪸\n\n` +
-    `Aku ${name}, bot WhatsApp yang siap bantu kamu.\n\n` +
-    `Kamu bisa pakai aku buat cari info, ambil data, atau bantu hal-hal ` +
-    `sederhana langsung lewat WhatsApp — praktis tanpa ribet.`;
+function panel(title, rows) {
+  return ['╭─ ✦ *' + title + '*', ...rows.map(row => '│ ' + row), '╰────────────'].join('\n');
+}
 
-  text +=
-    `\n\n╭─〔 🤖 *ʙᴏᴛ ɪɴꜰᴏ* 〕\n` +
-    `${infoLine(greetEmoji, 'nama', name)}\n` +
-    `${infoLine('🔑', 'versi', 'v' + (version || '2.0.0'))}\n` +
-    `${infoLine('⚙️', 'mode', String(mode || 'PUBLIC').toUpperCase())}\n` +
-    `${infoLine('🧶', 'prefix', '[ ' + (prefix || '.') + ' ]')}\n` +
-    `${infoLine('⏱', 'uptime', uptime || '-')}\n` +
-    `${infoLine('👥', 'total', totalCommands + ' Commands')}\n` +
-    `${infoLine('🏷', 'kategori', categories.length + ' Kategori')}\n` +
-    `${infoLine('👑', 'owner', ownerName || '-')}\n` +
-    `${panelClose}\n\n`;
+function directory(categories, prefix) {
+  const rows = categories.map(({ emoji, slug, commands }) =>
+    `${emoji || '📁'} ${cmd(prefix, 'catmenu ' + slug)} · ${commands?.length ?? 0}`);
+  return panel('KATEGORI · ' + rows.length, rows.length ? rows : ['Belum ada kategori yang tersedia.']);
+}
 
-  text +=
-    `╭─〔 👤 *ᴜsᴇʀ ɪɴꜰᴏ* 〕\n` +
-    `${infoLine('🙋', 'nama', pushname || 'User')}\n` +
-    `${infoLine('🎭', 'role', roleEmoji + ' ' + (role || 'User'))}\n` +
-    `${infoLine('🕒', 'waktu', (time || '--:--') + ' WIB')}\n` +
-    `${infoLine('📅', 'tanggal', date || '-')}\n` +
-    `${panelClose}\n\n`;
+function welcome({ botName, greeting, pushname, roleEmoji, role }, title) {
+  return [
+    `✦ *${botName || 'MUSE-MD'}*  /  *${title}*`,
+    `${greeting || 'Halo'}, *${pushname || 'Pengguna'}*!`,
+    `${roleEmoji || '👤'} ${role || 'User'}`
+  ].join('\n');
+}
 
-  text += `📂 *ᴅᴀꜰᴛᴀʀ ᴍᴇɴᴜ*\n`;
-  for (const category of categories) {
-    text += `- \`${symbol}\` ${prefix || '.'}${toSmallCaps('menucat ' + category.slug)} ${category.emoji}\n`;
+function buildMenuText(data = {}) {
+  const { version, mode, prefix, uptime, ownerName, time, date, categories = [], totalCommands } = data;
+  return [
+    welcome(data, 'MENU UTAMA'),
+    panel('INFO BOT', [
+      `Versi ${version || '2.0.0'} · ${mode || 'PUBLIC'} · Awalan ${cmd(prefix, '')}`,
+      `Aktif selama ${uptime || '-'}`,
+      `Pemilik · ${ownerName || '-'}`,
+      `${date || '-'} · ${time || '--:--'}`
+    ]),
+    `*${totalCommands ?? 0} perintah* tersedia. Ketik salah satu perintah kategori di bawah ini.`,
+    directory(categories, prefix),
+    'Lihat semua perintah → ' + cmd(prefix, 'allmenu')
+  ].join('\n\n');
+}
+
+function commandPanel(category, prefix) {
+  const markers = new Map();
+  for (const plugin of category.plugins || []) {
+    for (const name of pluginCommands(plugin)) markers.set(name, commandSymbols(plugin));
   }
-  return text;
-}
-
-// ── .allmenu — renderHeader + renderLegend + renderCategorySection + footer ──
-function renderAllMenuText({
-  botName, ownerName, pushname, role, roleEmoji, greeting,
-  totalFeatures, categories, prefix, symbolSetIndex = 0
-} = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
-  const name = botName || 'MUSE-MD';
-  const year = new Date().getFullYear();
-
-  let text =
-    `${s.tl}${s.h}${s.h}${s.marker} *${name}* ${s.marker}${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.star} ${greeting}, *@${pushname || 'User'}* ${s.v.padStart(2)}\n` +
-    `${s.v} ${roleEmoji} Role: \`${role || 'User'}\` ${s.v.padStart(2)}\n` +
-    `${s.v} ${s.diamond} Total Fitur: \`${totalFeatures}\` cmds ${s.v.padStart(2)}\n` +
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}\n\n` +
-    `Aku ${name}, bot WhatsApp yang siap bantu kamu.\n` +
-    `Kamu bisa pakai aku buat cari info, ambil data, atau bantu hal-hal sederhana langsung lewat WhatsApp ${s.bullet} praktis tanpa ribet.\n\n`;
-
-  text +=
-    `${s.tl}${s.h}${s.h}〔 *KETERANGAN* 〕${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.dot} Ⓞ = Owner Only${s.v.padStart(2)}\n` +
-    `${s.v} ${s.dot} Ⓐ = Admin Only${s.v.padStart(2)}\n` +
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}\n\n`;
-
-  for (const category of categories) {
-    const label = String(category.label || category.slug).toUpperCase();
-    text += `${s.tl}${s.h}${s.h}〔 ${category.emoji} *${label}* 〕${s.h}${s.h}${s.tr}\n`;
-    for (const plugin of [...category.plugins].sort((a, b) => a.name.localeCompare(b.name, 'id'))) {
-      for (const command of pluginCommands(plugin)) {
-        text += ` ${s.v} ${s.bullet} *${prefix || '.'}${command}*${commandSymbols(plugin)}\n`;
-      }
-    }
-    text += `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}\n\n`;
-  }
-
-  text += `_© ${name} | ${year}_\n_ᴅᴇᴠᴇʟᴏᴘᴇʀ: ${ownerName || '-'}_`;
-  return text;
-}
-
-// ── .menucat / .catmenu — renderCategoryList / renderCommandList ───────────
-function renderCategoryIndexText({ categories, prefix, symbolSetIndex = 0 } = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
-  const header =
-    `${s.tl}${s.h}${s.h}${s.marker} *${toMonoUpperBold('DAFTAR KATEGORI')}* ${s.marker}${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.arrow} Ketik \`${prefix || '.'}menucat <kategori>\`${s.v.padStart(2)}\n`;
-  const divider = `${s.teeL}${s.sepH}${s.sepH}〔 *${toMonoUpperBold('KATEGORI')}* 〕${s.sepH}${s.sepH}${s.marker}\n`;
-  const bodyLines = categories.map(category =>
-    ` ${s.v} ${category.emoji} ${String(category.label || category.slug).toUpperCase()} \`${category.commands.length}\` cmds`);
-  const footer =
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}\n\n` +
-    `${s.star} _Contoh: \`${prefix || '.'}menucat tools\`_`;
-  return header + '\n' + divider + bodyLines.join('\n') + '\n' + footer;
-}
-
-function renderCategoryDetailText({ category, prefix, symbolSetIndex = 0 } = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
+  const names = [...new Set(category.commands || markers.keys())].sort((a, b) => a.localeCompare(b, 'id'));
   const label = String(category.label || category.slug).toUpperCase();
-  const header = `${s.tl}${s.h}${s.h}〔 ${category.emoji} *${label}* 〕${s.h}${s.h}${s.tr}\n`;
-  const bodyLines = category.commands.map(command => ` ${s.v} \`${(prefix || '.')}${command}\``);
-  const footer =
-    `\n${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}\n` +
-    `${s.star} Total: \`${category.commands.length}\` commands`;
-  return header + bodyLines.join('\n') + footer;
+  return panel(`${category.emoji || '📁'} ${label} · ${names.length}`,
+    names.map(name => cmd(prefix, name) + (markers.get(name) || '')));
 }
 
-function renderCategoryNotFound({ prefix, categoryArg, symbolSetIndex = 0 } = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
-  return (
-    `${s.tl}${s.h}${s.h}${s.marker} *${toMonoUpperBold('KATEGORI TIDAK DITEMUKAN')}* ${s.marker}${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.dot} Kategori \`${categoryArg}\` tidak tersedia.${s.v.padStart(2)}\n` +
-    `${s.v} ${s.dot} Ketik \`${prefix || '.'}menucat\` untuk melihat daftar.${s.v.padStart(2)}\n` +
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}`
-  );
+function legend(text) {
+  return [text.includes('Ⓞ') && 'Ⓞ Pemilik', text.includes('Ⓐ') && 'Ⓐ Admin grup'].filter(Boolean).join('   ·   ');
 }
 
-function renderAccessDenied({ symbolSetIndex = 0 } = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
-  return (
-    `${s.tl}${s.h}${s.h}${s.marker} *${toMonoUpperBold('AKSES DITOLAK')}* ${s.marker}${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.dot} Kategori ini hanya untuk owner.${s.v.padStart(2)}\n` +
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}`
-  );
+function renderAllMenuText(data = {}) {
+  const { categories = [], prefix, totalFeatures, ownerName } = data;
+  const body = categories.map(category => commandPanel(category, prefix)).join('\n\n');
+  return [
+    welcome(data, 'SEMUA PERINTAH'),
+    `*${totalFeatures ?? 0} perintah* · ${categories.length} kategori`,
+    legend(body),
+    body || 'Belum ada perintah yang tersedia.',
+    'Panduan → ' + cmd(prefix, 'help <perintah>'),
+    'Menu utama → ' + cmd(prefix, 'menu'),
+    '_Pemilik · ' + (ownerName || '-') + '_'
+  ].filter(Boolean).join('\n\n');
 }
 
-function renderEmptyCategory({ category, symbolSetIndex = 0 } = {}) {
-  const s = pickSymbolSet(symbolSetIndex);
-  return (
-    `${s.tl}${s.h}${s.h}${s.marker} *${toMonoUpperBold('KATEGORI KOSONG')}* ${s.marker}${s.h}${s.h}${s.tr}\n` +
-    `${s.v} ${s.dot} Kategori \`${category}\` tidak memiliki command.${s.v.padStart(2)}\n` +
-    `${s.bl}${s.dash}${s.dash}${s.teeB}${s.dash}${s.dash}${s.br}`
-  );
+function renderCategoryIndexText({ categories = [], prefix } = {}) {
+  return [
+    directory(categories, prefix),
+    'Angka di samping kategori menunjukkan jumlah perintah.',
+    'Semua perintah → ' + cmd(prefix, 'allmenu'),
+    'Menu utama → ' + cmd(prefix, 'menu')
+  ].join('\n\n');
+}
+
+function renderCategoryDetailText({ category, prefix } = {}) {
+  const body = commandPanel(category, prefix);
+  return [
+    body, legend(body),
+    'Panduan → ' + cmd(prefix, 'help ' + (category.commands?.[0] || '<perintah>')),
+    'Daftar kategori → ' + cmd(prefix, 'catmenu')
+  ].filter(Boolean).join('\n\n');
+}
+
+function renderCategoryNotFound({ prefix, categoryArg } = {}) {
+  return panel('KATEGORI TIDAK DITEMUKAN', [
+    `Kategori “${categoryArg}” tidak tersedia.`,
+    'Daftar kategori → ' + cmd(prefix, 'catmenu')
+  ]);
+}
+
+function renderAccessDenied() {
+  return panel('AKSES DITOLAK', ['Kategori ini khusus pemilik bot.']);
+}
+
+function renderEmptyCategory({ category } = {}) {
+  return panel('KATEGORI KOSONG', [`Belum ada perintah di kategori “${category}”.`]);
 }
 
 // ── Context info menu ───────────────────────────────────────────────────────
