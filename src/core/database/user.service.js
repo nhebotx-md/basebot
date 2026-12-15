@@ -22,6 +22,7 @@ function ensureUser(users, id, name, now) {
   user.access.categories = [...new Set((Array.isArray(user.access.categories) ? user.access.categories : []).map(value => String(value).toLowerCase()).filter(Boolean))];
   for (const key of ['messages', 'commands', 'groups']) user.stats[key] = Number(user.stats[key]) || 0;
   user.exp = Math.max(0, Number(user.exp) || 0);
+  user.points = Math.max(0, Math.floor(Number(user.points) || 0));
   user.coins = Math.max(0, Number(user.coins) || 0);
   user.level = levelForExp(user.exp);
   if (name) user.name = String(name).slice(0, 80);
@@ -39,18 +40,42 @@ class UserService {
     this.clock = clock;
   }
 
-  async recordMessage(id, { name, isGroup = false } = {}) {
-    if (!id) return null;
+  async recordMessage(id, options) {
+    return (await this.recordMessageProgress(id, options)).profile;
+  }
+
+  async recordMessageProgress(id, { name, isGroup = false, earn = true, messageId } = {}) {
+    if (!id) return { profile: null, levelUp: null };
+    let levelUp = null;
     const now = this.clock();
     const result = await this.database.update('users', users => {
       const user = ensureUser(users, id, name, new Date(now).toISOString());
       user.stats.messages += 1;
       if (isGroup) user.stats.groups += 1;
-      if (this.expPerMessage && (!user.lastExpAt || now - Number(user.lastExpAt) >= this.expCooldownMs)) {
+      // Award and detect the crossing inside the same serialized database update.
+      const duplicate = messageId && messageId === user.lastRewardMessage;
+      const ready = !user.lastExpAt || now - Number(user.lastExpAt) >= this.expCooldownMs;
+      if (earn && !duplicate && this.expPerMessage && ready) {
+        const from = user.level;
+        if (messageId) user.lastRewardMessage = messageId;
         user.exp += this.expPerMessage;
         user.lastExpAt = now;
         user.level = levelForExp(user.exp);
+        const bonus = 25 * (user.level - from);
+        user.points += 1 + bonus;
+        if (bonus > 0) levelUp = { from, bonus };
       }
+      return users;
+    });
+    return { profile: result[id], levelUp };
+  }
+
+  async setLevelPreferences(id, { levelTheme, groupPhoto }) {
+    if (!id) throw new TypeError('Identitas pengguna wajib tersedia.');
+    const result = await this.database.update('users', users => {
+      const user = ensureUser(users, id, null, new Date(this.clock()).toISOString());
+      if (levelTheme) user.levelTheme = levelTheme;
+      if (typeof groupPhoto === 'boolean') user.groupPhoto = groupPhoto;
       return users;
     });
     return result[id];

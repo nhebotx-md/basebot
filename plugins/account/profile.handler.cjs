@@ -26,6 +26,7 @@ module.exports = {
       '*│* Role: *' + (profile.role || 'user') + '*',
       '*│* Level: *' + profile.level + '*',
       '*│* EXP: *' + profile.exp + '*',
+      '*│* Poin: *' + (profile.points || 0) + '*',
       '*│* Coins: *' + profile.coins + '*',
       '*│* Pesan: *' + (stats.messages || 0) + '*',
       '*│* Command: *' + (stats.commands || 0) + '*',

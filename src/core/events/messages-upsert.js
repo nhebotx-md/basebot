@@ -2,6 +2,7 @@
 
 const { normalizeMessage } = require('../messaging/normalize-message');
 const { buildContext } = require('../messaging/context-builder');
+const { sendLevelCard } = require('../services/level.service');
 const { containsExternalLink } = require('./anti-link');
 
 function createMessagesUpsertHandler({ dispatcher, config, registry, logger, userService = registry.userService, groupService = registry.groupService }) {
@@ -30,10 +31,6 @@ function createMessagesUpsertHandler({ dispatcher, config, registry, logger, use
       if (client.public === false && !m.fromMe) continue;
       try {
         const ctx = await buildContext({ client, m, chatUpdate, store, config, registry, logger });
-        if (!m.isNewsletter && !m.fromMe && ctx.sender && userService) {
-          try { ctx.profile = await userService.recordMessage(ctx.sender, { name: m.pushName, isGroup: m.isGroup }); }
-          catch (error) { logger.warn('Gagal memperbarui profil pengguna; pemrosesan pesan tetap dilanjutkan.', { error: error.message }); }
-        }
         if (m.isGroup && groupService) {
           try { ctx.groupProfile = await groupService.recordMessage(m.chat, { subject: ctx.groupMetadata?.subject }); }
           catch (error) { logger.warn('Gagal memperbarui statistik grup; pemrosesan pesan tetap dilanjutkan.', { error: error.message }); }
@@ -54,6 +51,23 @@ function createMessagesUpsertHandler({ dispatcher, config, registry, logger, use
           }
           continue;
         }
+        if (!m.isNewsletter && !m.fromMe && ctx.sender && userService && chatUpdate.type !== 'append') {
+          try {
+            const options = {
+              name: m.pushName, isGroup: m.isGroup, messageId: m.id,
+              earn: Boolean(m.body?.trim()) || ['imageMessage', 'videoMessage', 'audioMessage', 'stickerMessage', 'documentMessage'].includes(m.mtype)
+            };
+            if (userService.recordMessageProgress) {
+              const result = await userService.recordMessageProgress(ctx.sender, options);
+              ctx.profile = result.profile;
+              ctx.levelUp = result.levelUp;
+            } else {
+              ctx.profile = await userService.recordMessage(ctx.sender, options);
+            }
+          } catch (error) {
+            logger.warn('Gagal memperbarui profil pengguna; pemrosesan pesan tetap dilanjutkan.', { error: error.message });
+          }
+        }
         if (typeof logger.message === 'function') logger.message({
           chatType: m.isNewsletter ? 'newsletter' : (m.isGroup ? 'group' : 'private'),
           pushName: m.pushName,
@@ -64,6 +78,11 @@ function createMessagesUpsertHandler({ dispatcher, config, registry, logger, use
           device: 'WhatsApp'
         });
         await dispatcher.dispatch(ctx);
+        const announce = !m.isGroup || ctx.groupProfile?.settings?.levelNotifications === true;
+        if (ctx.levelUp && announce && !ctx.levelCardSent && chatUpdate.type === 'notify') {
+          try { await sendLevelCard(ctx, ctx.profile, ctx.levelUp); }
+          catch { logger.warn('Notifikasi kenaikan level gagal dikirim.'); }
+        }
       } catch (error) {
         logger.error('Gagal memproses pesan WhatsApp.', { messageId: m.id, error });
       }
