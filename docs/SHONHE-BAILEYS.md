@@ -5,7 +5,7 @@ Shonhe kini membuka koneksi WhatsApp Basebot melalui `makeWASocket` miliknya. Fo
 ## Pemasangan di Ubuntu/Termux
 
 1. Hentikan bot lama dengan Ctrl+C. Cek `git status -sb` dan buat cadangan privat atas folder sesi yang diatur di konfigurasi, serta database dan konfigurasi. Jangan membagikan cadangan atau pairing code.
-2. Di folder `~/basebot`, jalankan `git pull --ff-only origin main && npm ci && npm start`. Tidak perlu mengunduh TGZ terpisah.
+2. Di folder `~/basebot`, jalankan `git pull --ff-only origin main && npm ci && npm start`. Lockfile mengarahkan `npm ci` ke [Shonhe Baileys 0.1.0 di npm](https://www.npmjs.com/package/shonhe-baileys/v/0.1.0). Tidak perlu mengunduh TGZ terpisah.
 3. Cek `.ping`: seharusnya tertulis **Shonhe Baileys 0.1.0**. Uji `.shonhe teks`, `.shonhe tombol`, `.shonhe list`, dan `.shonhe select` di chat pribadi.
 4. Direktori sesi dan cara simpan kredensial tidak diubah. Jika muncul permintaan pairing padahal sesi sebelumnya aktif, hentikan bot dulu dan periksa konfigurasi serta cadangan. Jangan menghapus folder sesi atau menjalankan dua bot dengan sesi yang sama.
 
