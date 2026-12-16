@@ -4,7 +4,6 @@ const { storageSnapshot, bytes } = require('./ping-storage');
 const os = require('node:os');
 const { setTimeout: wait } = require('node:timers/promises');
 const { fetchPublic } = require('../../core/security/safe-url');
-const { dependencies } = require('../../../package.json');
 
 async function bounded(task, ms) {
   let timer;
@@ -25,7 +24,7 @@ async function bounded(task, ms) {
 async function whatsappRtt(client, now = () => performance.now()) {
   if (typeof client?.query !== 'function' || client.ws?.isOpen === false) return null;
   const start = now();
-  // Same IQ packet as the keepalive in @itsliaaa/baileys. query assigns a unique id.
+  // Same IQ packet as the keepalive in the active Shonhe transport. query assigns a unique id.
   const result = await bounded(
     () =>
       client.query(
@@ -152,7 +151,9 @@ async function collectPing(ctx, network = lookup) {
     uptime: uptime(runtime.processUptimeSeconds ?? process.uptime()),
     platform: (runtime.platform || process.platform) + ' / ' + (runtime.arch || process.arch),
     node: runtime.node || process.version,
-    adapter: 'Baileys ' + dependencies['@itsliaaa/baileys'],
+    adapter: ctx.client?.whatsappAdapter
+      ? ctx.client.whatsappAdapter.label + ' ' + ctx.client.whatsappAdapter.version
+      : 'Adapter tidak diketahui',
     state: report.whatsapp?.state ?? (ping != null ? 'open' : 'unknown'),
     retries: report.whatsapp?.reconnectAttempts,
     rss: Math.round(ram.rss / 1048576),

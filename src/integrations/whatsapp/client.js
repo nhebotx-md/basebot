@@ -54,7 +54,7 @@ function createClientFactory({ config, logger = createLogger(), dependencies } =
   const suppliedBaileys = dependencies?.baileys;
   const pino = dependencies?.pino || require('pino');
   return async function createClient() {
-    const baileys = suppliedBaileys || (await import('@itsliaaa/baileys'));
+    const baileys = suppliedBaileys || (await import('shonhe-baileys'));
     const sessionDirectory = securePrivateDirectory(config.paths.session);
     securePrivateDirectory(config.paths.temp);
     const { state, saveCreds } = await baileys.useMultiFileAuthState(sessionDirectory);
@@ -103,6 +103,10 @@ function createClientFactory({ config, logger = createLogger(), dependencies } =
     });
     // Baileys exposes this in some builds but not all forks; keep the auth state explicit.
     sock.authState = state;
+    Object.defineProperty(sock, 'whatsappAdapter', {
+      value: baileys.shonheAdapter,
+      enumerable: true
+    });
     const outgoingMessageKeys = new Map();
     const originalSendMessage = typeof sock.sendMessage === 'function' ? sock.sendMessage.bind(sock) : null;
     if (originalSendMessage) {
@@ -256,6 +260,9 @@ function createClientFactory({ config, logger = createLogger(), dependencies } =
     sock.sendStatusMention = async (content, jids = []) =>
       sock.sendMessage('status@broadcast', content, { statusJidList: jids });
     logger.info('Socket WhatsApp dibuat.', {
+      adapter: sock.whatsappAdapter
+        ? sock.whatsappAdapter.label + ' ' + sock.whatsappAdapter.version
+        : 'Tidak diketahui',
       authDirectory: sessionDirectory,
       baileysLogLevel: baileysLogOptions.level
     });

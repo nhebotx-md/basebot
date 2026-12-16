@@ -17,7 +17,7 @@ for (const [mode, kind] of [
   ['select', 'interactiveMessage']
 ]) {
   test('shonhe ' + mode + ' encodes and decodes its choice using the existing adapter', async () => {
-    const { generateWAMessageContent, proto } = await import('@itsliaaa/baileys');
+    const { generateWAMessageContent, proto } = await import('shonhe-baileys');
     let out;
     const client = {
       async sendMessage(dest, payload, options) {
