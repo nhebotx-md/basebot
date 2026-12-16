@@ -74,7 +74,7 @@ class SystemDoctorService {
       );
     }
 
-    for (const name of ['@itsliaaa/baileys', 'axios']) {
+    for (const name of ['shonhe-baileys', 'axios']) {
       try {
         require.resolve(name, { paths: [this.cwd] });
         add('Dependency ' + name, 'pass', 'Modul tersedia.');

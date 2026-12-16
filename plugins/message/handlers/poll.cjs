@@ -44,7 +44,7 @@ module.exports = {
         return ctx.reply('Data polling tidak ditemukan atau sudah tidak tersimpan.');
       }
 
-      const { getAggregateVotesInPollMessage } = await import('@itsliaaa/baileys');
+      const { getAggregateVotesInPollMessage } = await import('shonhe-baileys');
       const results = getAggregateVotesInPollMessage(
         { message: stored.message.message, pollUpdates: [...stored.updates.values()] },
         ctx.client.user?.id

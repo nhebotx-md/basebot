@@ -11,6 +11,11 @@ function errorContext(error) {
   return { errorName: error.name, errorCode: error.code, errorMessage: error.message, error };
 }
 
+async function disposeSocket(client, error) {
+  if (typeof client.destroy === 'function') await client.destroy(error);
+  else await client.end?.(error);
+}
+
 function disconnectName(DisconnectReason, statusCode) {
   if (!DisconnectReason || statusCode === undefined || statusCode === null) return 'unknown';
   const entry = Object.entries(DisconnectReason).find(
@@ -92,11 +97,11 @@ function createConnectionManager({
       logger.info('Membuat socket WhatsApp.', { attempt: reconnectAttempts + 1 });
       const client = await createClient();
       if (stopped) {
-        client.end?.(new Error('Startup dihentikan.'));
+        await disposeSocket(client, new Error('Startup dihentikan.'));
         return null;
       }
       if (current) {
-        client.end?.(new Error('Socket duplikat ditutup.'));
+        await disposeSocket(client, new Error('Socket duplikat ditutup.'));
         return current;
       }
       current = client;
@@ -269,7 +274,7 @@ function createConnectionManager({
       logger.error('Gagal menyelesaikan penyimpanan auth saat shutdown.', errorContext(error));
     }
     try {
-      socket.end?.(new Error('Graceful shutdown'));
+      await disposeSocket(socket, new Error('Graceful shutdown'));
     } catch (error) {
       logger.warn('Socket shutdown mengembalikan error.', errorContext(error));
     }

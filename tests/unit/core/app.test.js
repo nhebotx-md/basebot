@@ -112,7 +112,7 @@ test('app loads all bundled plugins without opening a WhatsApp socket', async ()
 });
 
 test('Baileys fork exports required APIs through dynamic import', async () => {
-  const baileys = await import('@itsliaaa/baileys');
+  const baileys = await import('shonhe-baileys');
   for (const name of [
     'makeWASocket',
     'useMultiFileAuthState',

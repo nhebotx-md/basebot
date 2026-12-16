@@ -48,7 +48,7 @@ test('connection manager shares a single in-flight socket initialization', async
 });
 
 test('connection manager reconnects after transient close and does not reconnect after logout', async () => {
-  const baileys = await import('@itsliaaa/baileys');
+  const baileys = await import('shonhe-baileys');
   let created = 0;
   const transient = createManager(async () => {
     created += 1;
@@ -80,7 +80,7 @@ test('connection manager reconnects after transient close and does not reconnect
 });
 
 test('restartRequired 515 waits for auth persistence and immediately creates a fresh socket without unref', async () => {
-  const baileys = await import('@itsliaaa/baileys');
+  const baileys = await import('shonhe-baileys');
   let created = 0;
   const timers = [];
   const timerApi = {
