@@ -98,7 +98,7 @@
     </g>
 
     <!-- User Name -->
-    <text x="104" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F8FFF4" letter-spacing="-1.5">{{NAME}}</text>
+    <text x="104" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F8FFF4" letter-spacing="0">{{NAME}}</text>
 
     <!-- Decorative Botanical Flourish Line -->
     <g transform="translate(106, 240)">
@@ -205,7 +205,7 @@
     </g>
 
     <!-- User Name -->
-    <text x="530" y="696" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F7F4FF" letter-spacing="-1.5">{{NAME}}</text>
+    <text x="530" y="696" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F7F4FF" letter-spacing="0">{{NAME}}</text>
 
     <!-- Decorative Botanical Flourish Line -->
     <g transform="translate(532, 720)">

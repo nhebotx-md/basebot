@@ -117,10 +117,10 @@
     </g>
 
     <!-- User Name on OLED -->
-    <text x="516" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:575}}" font-weight="900" fill="#FFFFFF" letter-spacing="-1">{{NAME}}</text>
+    <text x="516" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:445}}" font-weight="900" fill="#FFFFFF" letter-spacing="0">{{NAME}}</text>
 
     <!-- Group Name on OLED -->
-    <text x="518" y="278" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:570}}" font-weight="700" fill="#C8B6FF">{{GROUP}}</text>
+    <text x="518" y="278" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:440}}" font-weight="700" fill="#C8B6FF">{{GROUP}}</text>
 
     <!-- Tactile Mechanical Keycap Counters Below Screen -->
     <!-- Keycap 1: Ordinal -->
@@ -128,7 +128,7 @@
       <rect x="0" y="6" width="242" height="84" rx="12" fill="#9A88CC"/>
       <rect x="0" y="0" width="242" height="82" rx="12" fill="#DCD0FF" stroke="#FFFFFF" stroke-width="2"/>
       <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#524678" letter-spacing="1.5">SLOT REGISTER</text>
-      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:240}}" font-weight="900" fill="#1B1926">{{ORDINAL}}</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:200}}" font-weight="900" fill="#1B1926">{{ORDINAL}}</text>
     </g>
 
     <!-- Keycap 2: Total Count -->
@@ -136,7 +136,7 @@
       <rect x="0" y="6" width="238" height="84" rx="12" fill="#8FB300"/>
       <rect x="0" y="0" width="238" height="82" rx="12" fill="#CCFF00" stroke="#F0FF99" stroke-width="2"/>
       <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#3D4D00" letter-spacing="1.5">ACTIVE NODES</text>
-      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:240}}" font-weight="900" fill="#151A00">{{COUNT}}</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:195}}" font-weight="900" fill="#151A00">{{COUNT}}</text>
     </g>
 
     <!-- Right Module: Physical Rotary Encoders & Speaker Grille -->
@@ -229,10 +229,10 @@
     </g>
 
     <!-- User Name on OLED -->
-    <text x="516" y="706" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:575}}" font-weight="900" fill="#F2F0FA" letter-spacing="-1">{{NAME}}</text>
+    <text x="516" y="706" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:445}}" font-weight="900" fill="#F2F0FA" letter-spacing="0">{{NAME}}</text>
 
     <!-- Group Name on OLED -->
-    <text x="518" y="758" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:570}}" font-weight="700" fill="#CCFF00">{{GROUP}}</text>
+    <text x="518" y="758" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:440}}" font-weight="700" fill="#CCFF00">{{GROUP}}</text>
 
     <!-- Tactile Mechanical Keycap Counters Below Screen -->
     <!-- Keycap 1: Original Ordinal -->
@@ -240,7 +240,7 @@
       <rect x="0" y="6" width="242" height="84" rx="12" fill="#12131A"/>
       <rect x="0" y="0" width="242" height="82" rx="12" fill="#323444" stroke="#52556B" stroke-width="2"/>
       <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#B2B4C9" letter-spacing="1.5">FORMER SLOT ID</text>
-      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:240}}" font-weight="900" fill="#FFFFFF">{{ORDINAL}}</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:200}}" font-weight="900" fill="#FFFFFF">{{ORDINAL}}</text>
     </g>
 
     <!-- Keycap 2: Remaining Count -->
@@ -248,7 +248,7 @@
       <rect x="0" y="6" width="238" height="84" rx="12" fill="#6F5B9E"/>
       <rect x="0" y="0" width="238" height="82" rx="12" fill="#C8B6FF" stroke="#E5DCFF" stroke-width="2"/>
       <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#382E54" letter-spacing="1.5">REMAINING NODES</text>
-      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:240}}" font-weight="900" fill="#171424">{{COUNT}}</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:195}}" font-weight="900" fill="#171424">{{COUNT}}</text>
     </g>
 
     <!-- Right Module: Physical Rotary Encoders & Speaker Grille -->

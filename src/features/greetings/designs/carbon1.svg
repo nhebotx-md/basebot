@@ -101,15 +101,15 @@
     <path d="M668,113 L682,120 L668,127 Z" fill="#CCFF00"/>
 
     <!-- User Name -->
-    <text x="452" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#FFFFFF" letter-spacing="-2">{{NAME}}</text>
+    <text x="452" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#FFFFFF" letter-spacing="0">{{NAME}}</text>
     <!-- Accent Block next to name -->
-    <rect x="708" y="198" width="24" height="24" fill="#CCFF00"/>
+    
 
     <!-- Group Name Banner -->
     <g transform="translate(456, 250)">
       <rect x="0" y="0" width="540" height="50" fill="#1D1D26"/>
       <rect x="0" y="0" width="8" height="50" fill="#CCFF00"/>
-      <text x="24" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:570}}" font-weight="700" fill="#E6E4F0">{{GROUP}}</text>
+      <text x="24" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:490}}" font-weight="700" fill="#E6E4F0">{{GROUP}}</text>
     </g>
 
     <!-- Data Cards Row (Separate Distinct Fields) -->
@@ -118,7 +118,7 @@
       <rect x="6" y="6" width="286" height="72" fill="#C8B6FF"/>
       <rect x="0" y="0" width="286" height="72" fill="#181820" stroke="#FFFFFF" stroke-width="2.5"/>
       <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#A09EB2" letter-spacing="1.8">NOMOR URUT GABUNG</text>
-      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:275}}" font-weight="900" fill="#CCFF00">{{ORDINAL}}</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:245}}" font-weight="900" fill="#CCFF00">{{ORDINAL}}</text>
     </g>
 
     <!-- Card 2: Total Count -->
@@ -126,7 +126,7 @@
       <rect x="6" y="6" width="248" height="72" fill="#2D2C3C"/>
       <rect x="0" y="0" width="248" height="72" fill="#CCFF00" stroke="#121217" stroke-width="2.5"/>
       <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#232316" letter-spacing="1.8">POPULASI GRUP</text>
-      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:275}}" font-weight="900" fill="#121217">{{COUNT}}</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:210}}" font-weight="900" fill="#121217">{{COUNT}}</text>
     </g>
 
     <!-- Bottom Barcode & Swiss Footer -->
@@ -183,14 +183,14 @@
     <path d="M342,601 L328,594 L328,608 Z" fill="#181721"/>
 
     <!-- User Name -->
-    <text x="108" y="704" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#181721" letter-spacing="-2">{{NAME}}</text>
-    <rect x="364" y="678" width="24" height="24" fill="#7B61FF" stroke="#181721" stroke-width="3"/>
+    <text x="108" y="704" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#181721" letter-spacing="0">{{NAME}}</text>
+    
 
     <!-- Group Name Banner -->
     <g transform="translate(110, 730)">
       <rect x="0" y="0" width="540" height="50" fill="#FFFFFF" stroke="#181721" stroke-width="2.5"/>
       <rect x="0" y="0" width="10" height="50" fill="#7B61FF"/>
-      <text x="26" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:570}}" font-weight="800" fill="#181721">{{GROUP}}</text>
+      <text x="26" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:490}}" font-weight="800" fill="#181721">{{GROUP}}</text>
     </g>
 
     <!-- Data Cards Row (Separate Distinct Fields) -->
@@ -199,7 +199,7 @@
       <rect x="6" y="6" width="290" height="72" fill="#181721"/>
       <rect x="0" y="0" width="290" height="72" fill="#FFFFFF" stroke="#181721" stroke-width="3"/>
       <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#5F5B78" letter-spacing="1.6">ARSIP URUTAN AWAL</text>
-      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:275}}" font-weight="900" fill="#181721">{{ORDINAL}}</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:245}}" font-weight="900" fill="#181721">{{ORDINAL}}</text>
     </g>
 
     <!-- Card 2: Remaining Group Count -->
@@ -207,7 +207,7 @@
       <rect x="6" y="6" width="260" height="72" fill="#181721"/>
       <rect x="0" y="0" width="260" height="72" fill="#C8B6FF" stroke="#181721" stroke-width="3"/>
       <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#2A263D" letter-spacing="1.6">SISA ANGGOTA KINI</text>
-      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:275}}" font-weight="900" fill="#181721">{{COUNT}}</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:210}}" font-weight="900" fill="#181721">{{COUNT}}</text>
     </g>
 
     <!-- Right Side Circular Photo Slot (cx=960, cy=720, r=125 -> 250px diameter) -->

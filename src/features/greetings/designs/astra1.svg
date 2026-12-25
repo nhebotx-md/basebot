@@ -31,12 +31,12 @@
 </g>
 <path d="M45 229H632L619 235H45Z" fill="#c1ff38"/>
 <path d="M45 242H320L302 246H45Z" fill="#c1ff38" opacity=".45"/>
-<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="-5" fill="#f6f6f0">{{NAME}}</text>
-<path d="M358 278L394 278L374 311H338ZM402 278H420L400 311H382Z" fill="#c1ff38"/>
-<path d="M439 298H681" stroke="#4b4e55" stroke-width="2"/>
+<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="0" fill="#f6f6f0">{{NAME}}</text>
+
+
 <path d="M0 362H737L687 480H0Z" fill="#d6c4ff"/>
 <path d="M0 362H737L731 376H0Z" fill="#af96ed"/>
-<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="-.9">{{GROUP}}</text>
+<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="0">{{GROUP}}</text>
 <g fill="#15151b" font-size="29" font-weight="700">
 <text x="47" y="457" font-size="{{FIT:COUNT:26:235}}">{{COUNT}}</text>
 <text x="319" y="457" font-size="{{FIT:ORDINAL:26:275}}">{{ORDINAL}}</text>
@@ -52,7 +52,7 @@
 <path d="M-148-70V-111L-111-148M111 148L148 111V70" fill="none" stroke="#f5f5ef" stroke-width="7"/>
 <path d="M-164 0H-139M139 0H164M0-165V-141M0 141V165" stroke="#f5f5ef" stroke-width="5"/>
 <text x="0" y="34" text-anchor="middle" font-size="99" font-weight="700" letter-spacing="-5" fill="#c1ff38">{{INITIAL}}</text>{{PHOTO:1:0:0:124}}
-<path d="M-40 61H40" stroke="#f5f5ef" stroke-width="4"/>
+
 </g>
 <path d="M790 422H963L948 437H775ZM969 422H1004L989 437H954Z" fill="#14161b"/>
 <path d="M1072 27H1161M1120 14H1176" stroke="#15171c" stroke-width="5"/>
@@ -81,12 +81,12 @@
 </g>
 <path d="M45 229H632L619 235H45Z" fill="#d5c0ff"/>
 <path d="M45 242H320L302 246H45Z" fill="#d5c0ff" opacity=".45"/>
-<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="-5" fill="#f6f6f0">{{NAME}}</text>
-<path d="M338 278H374L394 311H358ZM382 278H400L420 311H402Z" fill="#d5c0ff"/>
-<path d="M439 298H681" stroke="#4b4e55" stroke-width="2"/>
+<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="0" fill="#f6f6f0">{{NAME}}</text>
+
+
 <path d="M0 362H737L687 480H0Z" fill="#c4fa55"/>
 <path d="M0 362H737L731 376H0Z" fill="#9dd92e"/>
-<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="-.9">{{GROUP}}</text>
+<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="0">{{GROUP}}</text>
 <g fill="#15151b" font-size="29" font-weight="700">
 <text x="47" y="457" font-size="{{FIT:COUNT:26:235}}">{{COUNT}}</text>
 <text x="319" y="457" font-size="{{FIT:ORDINAL:26:275}}">{{ORDINAL}}</text>
@@ -102,7 +102,7 @@
 <path d="M-148-70V-111L-111-148M111 148L148 111V70" fill="none" stroke="#f5f5ef" stroke-width="7"/>
 <path d="M-164 0H-139M139 0H164M0-165V-141M0 141V165" stroke="#f5f5ef" stroke-width="5"/>
 <text x="0" y="34" text-anchor="middle" font-size="99" font-weight="700" letter-spacing="-5" fill="#d5c0ff">{{INITIAL}}</text>{{PHOTO:2:0:0:124}}
-<path d="M-40 61H40" stroke="#f5f5ef" stroke-width="4"/>
+
 </g>
 <path d="M790 422H963L948 437H775ZM969 422H1004L989 437H954Z" fill="#14161b"/>
 <path d="M1072 27H1161M1120 14H1176" stroke="#15171c" stroke-width="5"/>

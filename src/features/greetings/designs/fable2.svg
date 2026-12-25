@@ -46,8 +46,8 @@
 <text x="440" y="352" font-size="{{FIT:GROUP:32:700}}" font-weight="700" fill="#2A1E45">{{GROUP}}</text>
 <text x="440" y="404" font-size="{{FIT:COUNT:27:200}}" fill="#4A3A70">{{COUNT}}</text>
 <rect x="632" y="380" width="3" height="30" fill="#C8F751"/>
-<text x="662" y="404" font-size="{{FIT:ORDINAL:27:450}}" font-weight="700" fill="#2A1E45">{{ORDINAL}}</text>
-<circle cx="940" cy="394" r="8" fill="#B9A7F0"/>
+<text x="662" y="404" font-size="{{FIT:ORDINAL:27:415}}" font-weight="700" fill="#2A1E45">{{ORDINAL}}</text>
+<circle cx="1110" cy="394" r="8" fill="#B9A7F0"/>
 </g>
 </g>
 
@@ -84,8 +84,8 @@
 <text x="440" y="832" font-size="{{FIT:GROUP:32:700}}" font-weight="700" fill="#F6F2FC">{{GROUP}}</text>
 <text x="440" y="884" font-size="{{FIT:COUNT:27:200}}" fill="#CDBEF0">{{COUNT}}</text>
 <rect x="632" y="860" width="3" height="30" fill="#C8F751"/>
-<text x="662" y="884" font-size="{{FIT:ORDINAL:27:450}}" font-weight="700" fill="#FFFFFF">{{ORDINAL}}</text>
-<circle cx="940" cy="874" r="8" fill="#C8F751"/>
+<text x="662" y="884" font-size="{{FIT:ORDINAL:27:415}}" font-weight="700" fill="#FFFFFF">{{ORDINAL}}</text>
+<circle cx="1110" cy="874" r="8" fill="#C8F751"/>
 </g>
 </g>
 </svg>
