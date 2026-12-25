@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+<title>BASEBOT — Petal Club Letterpress</title>
+<defs>
+<clipPath id="pWelcome"><path d="M0 0H1200V480H0Z"/></clipPath>
+<clipPath id="pLeave"><path d="M0 480H1200V960H0Z"/></clipPath>
+<pattern id="pGrain" width="42" height="37" patternUnits="userSpaceOnUse"><circle cx="4" cy="7" r="1.1" fill="#673a31" opacity=".12"/><circle cx="27" cy="15" r=".9" fill="#673a31" opacity=".16"/><circle cx="15" cy="29" r="1" fill="#673a31" opacity=".13"/><path d="M31 33l4-1M11 17l3 1" stroke="#673a31" opacity=".13" stroke-width="1.1"/></pattern>
+<pattern id="pCheck" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 0H16V16H0ZM16 16H32V32H16Z" fill="#fff0d4" opacity=".38"/></pattern>
+<pattern id="pHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V8" stroke="#fff2da" stroke-width="2" opacity=".35"/></pattern>
+</defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<g clip-path="url(#pWelcome)">
+<path d="M0 0H1200V480H0Z" fill="#f8efcf"/>
+<path d="M0 0H1200V480H0Z" fill="url(#pGrain)"/>
+<path d="M0 0H1200V19H0ZM0 461H1200V480H0Z" fill="#c84a35"/>
+<path d="M0 0H1200V19H0ZM0 461H1200V480H0Z" fill="url(#pCheck)"/>
+<path d="M873 19H1200V461H873A23 23 0 0 0 850 438V42A23 23 0 0 0 873 19Z" fill="#ce513c"/>
+<path d="M873 19H1200V461H873A23 23 0 0 0 850 438V42A23 23 0 0 0 873 19Z" fill="url(#pGrain)"/>
+<path d="M849 39V441" stroke="#f8efcf" stroke-width="6" stroke-dasharray="8 11"/>
+<path d="M35 47H425M35 432H438" fill="none" stroke="#6c743b" stroke-width="2.5"/>
+<path d="M35 54H300M35 425H300" fill="none" stroke="#6c743b" stroke-width="1.5"/>
+<g transform="translate(42 76)">
+<path d="M0 19Q-2 4 13 4Q17-8 29 2Q43-2 44 13Q55 22 42 30Q40 44 27 38Q14 48 10 34Q-3 34 0 19Z" fill="#ce513c"/>
+<circle cx="22" cy="20" r="8" fill="#f8efcf"/>
+<text x="60" y="35" font-size="39" font-weight="700" letter-spacing="4" fill="#363e29">BASEBOT</text>
+</g>
+<text x="36" y="197" font-size="68" font-weight="700" letter-spacing="-4.1" fill="#c34732">WELCOME</text>
+<text x="33" y="312" font-size="{{FIT:NAME:132:390}}" font-weight="700" letter-spacing="-8" fill="#333c28">{{NAME}}</text>
+<path d="M43 332Q154 320 271 332T408 330" fill="none" stroke="#cc5038" stroke-width="5" stroke-linecap="round"/>
+<path d="M43 341Q160 330 264 341" fill="none" stroke="#cc5038" stroke-width="2.5" stroke-linecap="round"/>
+<text x="41" y="391" font-size="{{FIT:GROUP:36:395}}" font-weight="700" letter-spacing="-1.3" fill="#3b432d">{{GROUP}}</text>
+<g fill="none" stroke="#50612f" stroke-width="4.5" stroke-linecap="round">
+<path d="M529 234Q423 147 514 60M554 205Q535 105 605 44M721 199Q813 162 807 76M679 280Q793 331 798 415M544 260Q449 320 480 410M585 303Q542 388 602 438"/>
+</g>
+<g fill="#7b8b42" stroke="#46552a" stroke-width="2">
+<path d="M476 142Q422 136 422 89Q469 91 476 142Z"/>
+<path d="M476 117Q466 68 499 51Q516 84 476 117Z"/>
+<path d="M501 165Q453 175 437 149Q467 132 501 165Z"/>
+<path d="M554 107Q520 80 539 51Q565 67 554 107Z"/>
+<path d="M563 84Q574 44 609 39Q607 72 563 84Z"/>
+<path d="M777 148Q798 105 831 115Q830 148 777 148Z"/>
+<path d="M787 121Q756 99 768 64Q797 72 787 121Z"/>
+<path d="M775 362Q811 321 830 340Q816 376 775 362Z"/>
+<path d="M791 389Q744 376 749 347Q785 348 791 389Z"/>
+<path d="M788 405Q815 382 833 407Q813 431 788 405Z"/>
+<path d="M484 347Q432 343 438 306Q475 307 484 347Z"/>
+<path d="M472 380Q431 364 423 389Q447 412 472 380Z"/>
+<path d="M563 394Q523 382 523 350Q554 355 563 394Z"/>
+<path d="M575 418Q533 402 519 430Q552 449 575 418Z"/>
+</g>
+<g fill="none" stroke="#f5eac7" stroke-width="1.7">
+<path d="M433 100L469 135M487 65L478 105M541 62L553 98M581 64L601 46M822 123L785 142M773 77L786 112M817 345L785 358M448 315L477 340M432 389L465 383M534 362L558 386"/>
+</g>
+<path d="M632 71Q658 40 681 79Q718 59 729 103Q771 94 771 138Q811 147 796 187Q833 211 805 242Q830 276 793 296Q802 338 760 342Q756 385 716 373Q700 412 665 388Q639 422 612 388Q577 412 560 374Q520 386 514 345Q474 342 480 301Q443 279 469 246Q440 215 477 191Q460 151 500 141Q500 99 543 105Q554 64 592 81Q611 47 632 71Z" fill="#f0b54d" stroke="#3c482b" stroke-width="4"/>
+<path d="M632 71Q658 40 681 79Q718 59 729 103Q771 94 771 138Q811 147 796 187Q833 211 805 242Q830 276 793 296Q802 338 760 342Q756 385 716 373Q700 412 665 388Q639 422 612 388Q577 412 560 374Q520 386 514 345Q474 342 480 301Q443 279 469 246Q440 215 477 191Q460 151 500 141Q500 99 543 105Q554 64 592 81Q611 47 632 71Z" fill="url(#pHatch)"/>
+<circle cx="636" cy="234" r="143" fill="#f9edcd" stroke="#3b462b" stroke-width="4"/>
+<circle cx="636" cy="234" r="133" fill="none" stroke="#ce513c" stroke-width="3" stroke-dasharray="4 7"/>
+<circle cx="636" cy="234" r="124" fill="#3e5535"/>
+<text x="636" y="269" text-anchor="middle" font-size="100" font-weight="700" letter-spacing="-6" fill="#f8efcf">{{INITIAL}}</text>{{PHOTO:1:636:234:124}}
+<g fill="#cc503b" stroke="#3e482a" stroke-width="2.6">
+<path d="M476 70Q452 66 459 48Q465 36 480 48Q488 29 501 42Q511 51 497 64Q518 70 508 85Q495 95 485 79Q475 98 462 86Q452 77 476 70Z"/>
+<path d="M770 399Q748 395 754 379Q762 366 776 378Q782 360 798 371Q807 384 791 393Q812 401 799 416Q788 424 780 408Q770 428 758 416Q749 405 770 399Z"/>
+</g>
+<circle cx="484" cy="66" r="8" fill="#f9e6aa"/>
+<circle cx="780" cy="396" r="8" fill="#f9e6aa"/>
+<g fill="#fff0d1">
+<path d="M882 55H1168V58H882ZM882 421H1168V424H882Z"/>
+<path d="M899 76H1151V78H899ZM899 402H1151V404H899Z" opacity=".7"/>
+<path d="M1023 82L1028 98L1044 103L1028 108L1023 124L1018 108L1002 103L1018 98Z"/>
+<circle cx="980" cy="103" r="3.5"/><circle cx="1066" cy="103" r="3.5"/>
+</g>
+<text x="1021" y="221" text-anchor="middle" font-size="{{FIT:NUMBER:118:250}}" font-weight="700" letter-spacing="-7" fill="#fff2d5">{{NUMBER}}</text>
+<text x="1023" y="268" text-anchor="middle" font-size="38" font-weight="700" letter-spacing="1" fill="#fff2d5">anggota</text>
+<path d="M889 298H1004M1042 298H1157" stroke="#ffe7bd" stroke-width="2"/>
+<path d="M1023 288L1033 298L1023 308L1013 298Z" fill="#ffe7bd"/>
+<text x="1023" y="354" text-anchor="middle" font-size="{{FIT:ORDINAL:30:220}}" font-weight="700" letter-spacing="-.8" fill="#fff2d5">{{ORDINAL}}</text>
+<path d="M955 377H1091" stroke="#f8e8bf" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<g clip-path="url(#pLeave)">
+<g transform="translate(0 480)">
+<path d="M0 0H1200V480H0Z" fill="#eadcf3"/>
+<path d="M0 0H1200V480H0Z" fill="url(#pGrain)"/>
+<path d="M0 0H1200V19H0ZM0 461H1200V480H0Z" fill="#50334f"/>
+<path d="M0 0H1200V19H0ZM0 461H1200V480H0Z" fill="url(#pCheck)"/>
+<path d="M873 19H1200V461H873A23 23 0 0 0 850 438V42A23 23 0 0 0 873 19Z" fill="#50334f"/>
+<path d="M873 19H1200V461H873A23 23 0 0 0 850 438V42A23 23 0 0 0 873 19Z" fill="url(#pGrain)"/>
+<path d="M849 39V441" stroke="#eadcf3" stroke-width="6" stroke-dasharray="8 11"/>
+<path d="M35 47H425M35 432H438" fill="none" stroke="#886981" stroke-width="2.5"/>
+<path d="M35 54H300M35 425H300" fill="none" stroke="#886981" stroke-width="1.5"/>
+<g transform="translate(42 76)">
+<path d="M0 19Q-2 4 13 4Q17-8 29 2Q43-2 44 13Q55 22 42 30Q40 44 27 38Q14 48 10 34Q-3 34 0 19Z" fill="#95516c"/>
+<circle cx="22" cy="20" r="8" fill="#eadcf3"/>
+<text x="60" y="35" font-size="39" font-weight="700" letter-spacing="4" fill="#442c46">BASEBOT</text>
+</g>
+<text x="36" y="197" font-size="68" font-weight="700" letter-spacing="-4.1" fill="#924a67">GOODBYE</text>
+<text x="33" y="312" font-size="{{FIT:NAME:132:390}}" font-weight="700" letter-spacing="-8" fill="#422b45">{{NAME}}</text>
+<path d="M43 332Q154 320 271 332T408 330" fill="none" stroke="#a45c77" stroke-width="5" stroke-linecap="round"/>
+<path d="M43 341Q160 330 264 341" fill="none" stroke="#a45c77" stroke-width="2.5" stroke-linecap="round"/>
+<text x="41" y="391" font-size="{{FIT:GROUP:36:395}}" font-weight="700" letter-spacing="-1.3" fill="#49324b">{{GROUP}}</text>
+<g fill="none" stroke="#564451" stroke-width="4.5" stroke-linecap="round">
+<path d="M529 234Q423 147 514 60M554 205Q535 105 605 44M721 199Q813 162 807 76M679 280Q793 331 798 415M544 260Q449 320 480 410M585 303Q542 388 602 438"/>
+</g>
+<g fill="#87947d" stroke="#504650" stroke-width="2">
+<path d="M476 142Q422 136 422 89Q469 91 476 142Z"/>
+<path d="M476 117Q466 68 499 51Q516 84 476 117Z"/>
+<path d="M501 165Q453 175 437 149Q467 132 501 165Z"/>
+<path d="M554 107Q520 80 539 51Q565 67 554 107Z"/>
+<path d="M563 84Q574 44 609 39Q607 72 563 84Z"/>
+<path d="M777 148Q798 105 831 115Q830 148 777 148Z"/>
+<path d="M787 121Q756 99 768 64Q797 72 787 121Z"/>
+<path d="M775 362Q811 321 830 340Q816 376 775 362Z"/>
+<path d="M791 389Q744 376 749 347Q785 348 791 389Z"/>
+<path d="M788 405Q815 382 833 407Q813 431 788 405Z"/>
+<path d="M484 347Q432 343 438 306Q475 307 484 347Z"/>
+<path d="M472 380Q431 364 423 389Q447 412 472 380Z"/>
+<path d="M563 394Q523 382 523 350Q554 355 563 394Z"/>
+<path d="M575 418Q533 402 519 430Q552 449 575 418Z"/>
+</g>
+<g fill="none" stroke="#f4e1df" stroke-width="1.7">
+<path d="M433 100L469 135M487 65L478 105M541 62L553 98M581 64L601 46M822 123L785 142M773 77L786 112M817 345L785 358M448 315L477 340M432 389L465 383M534 362L558 386"/>
+</g>
+<path d="M632 71Q658 40 681 79Q718 59 729 103Q771 94 771 138Q811 147 796 187Q833 211 805 242Q830 276 793 296Q802 338 760 342Q756 385 716 373Q700 412 665 388Q639 422 612 388Q577 412 560 374Q520 386 514 345Q474 342 480 301Q443 279 469 246Q440 215 477 191Q460 151 500 141Q500 99 543 105Q554 64 592 81Q611 47 632 71Z" fill="#edab94" stroke="#50334f" stroke-width="4"/>
+<path d="M632 71Q658 40 681 79Q718 59 729 103Q771 94 771 138Q811 147 796 187Q833 211 805 242Q830 276 793 296Q802 338 760 342Q756 385 716 373Q700 412 665 388Q639 422 612 388Q577 412 560 374Q520 386 514 345Q474 342 480 301Q443 279 469 246Q440 215 477 191Q460 151 500 141Q500 99 543 105Q554 64 592 81Q611 47 632 71Z" fill="url(#pHatch)"/>
+<circle cx="636" cy="234" r="143" fill="#f1e1ec" stroke="#50334f" stroke-width="4"/>
+<circle cx="636" cy="234" r="133" fill="none" stroke="#a15c73" stroke-width="3" stroke-dasharray="4 7"/>
+<circle cx="636" cy="234" r="124" fill="#553855"/>
+<text x="636" y="269" text-anchor="middle" font-size="100" font-weight="700" letter-spacing="-6" fill="#f8e3ee">{{INITIAL}}</text>{{PHOTO:2:636:234:124}}
+<g fill="#ac5e78" stroke="#50334f" stroke-width="2.6">
+<path d="M476 70Q452 66 459 48Q465 36 480 48Q488 29 501 42Q511 51 497 64Q518 70 508 85Q495 95 485 79Q475 98 462 86Q452 77 476 70Z"/>
+<path d="M770 399Q748 395 754 379Q762 366 776 378Q782 360 798 371Q807 384 791 393Q812 401 799 416Q788 424 780 408Q770 428 758 416Q749 405 770 399Z"/>
+</g>
+<circle cx="484" cy="66" r="8" fill="#f6c4a2"/>
+<circle cx="780" cy="396" r="8" fill="#f6c4a2"/>
+<g fill="#f6d8c7">
+<path d="M882 55H1168V58H882ZM882 421H1168V424H882Z"/>
+<path d="M899 76H1151V78H899ZM899 402H1151V404H899Z" opacity=".7"/>
+<path d="M1023 82L1028 98L1044 103L1028 108L1023 124L1018 108L1002 103L1018 98Z"/>
+<circle cx="980" cy="103" r="3.5"/><circle cx="1066" cy="103" r="3.5"/>
+</g>
+<text x="1021" y="221" text-anchor="middle" font-size="{{FIT:NUMBER:118:250}}" font-weight="700" letter-spacing="-7" fill="#f8dfeb">{{NUMBER}}</text>
+<text x="1023" y="268" text-anchor="middle" font-size="38" font-weight="700" letter-spacing="1" fill="#f8dfeb">anggota</text>
+<path d="M889 298H1004M1042 298H1157" stroke="#edb6a5" stroke-width="2"/>
+<path d="M1023 288L1033 298L1023 308L1013 298Z" fill="#edb6a5"/>
+<text x="1023" y="354" text-anchor="middle" font-size="{{FIT:ORDINAL:30:220}}" font-weight="700" letter-spacing="-.8" fill="#f8dfeb">{{ORDINAL}}</text>
+<path d="M955 377H1091" stroke="#edb6a5" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+</g>
+</g>
+</svg>

@@ -81,7 +81,7 @@ async function fixture(t) {
   return { database, registry, groups, config, client, sent, run, emit };
 }
 
-test('all six cards render at 1200 by 480 and treat supplied names as text', async () => {
+test('all 24 cards render at 1200 by 480 and treat supplied names as text', async () => {
   for (const kind of ['welcome', 'leave']) {
     for (const theme of THEMES) {
       const svg = renderMemberSvg({ kind, theme, name: 'A&B', subject: '<tag>', count: 10 });
@@ -204,4 +204,73 @@ test('group shortcuts stay separate in catmenu and only main commands subscribe 
   }
   assert.equal(sent.length, 2);
   assert.equal(registry.getByEvent('group-participants.update').length, 2);
+});
+
+test('nine new interactive rows select exactly the intended independent model', async t => {
+  const { groups, sent, run } = await fixture(t);
+  const sendMessage = async (_chat, content) => sent.push(content);
+  await run('welcome-model', [], { sendMessage });
+  const sections = sent[0].buttons[0].sections;
+  assert.deepEqual(
+    sections.map(s => s.title),
+    ['ASTRA', 'FABLE', 'CARBON']
+  );
+  const rows = sections.flatMap(s => s.rows);
+  assert.equal(rows.length, 9);
+  for (const row of rows) {
+    const [, model] = row.id.split(' ');
+    await run('welcome-model', [model]);
+    assert.equal((await groups.getGroup(chat)).settings.welcomeTheme, model);
+    await run('leave-model', [model]);
+    assert.equal((await groups.getGroup(chat)).settings.leaveTheme, model);
+  }
+  assert.equal((await groups.getGroup(chat)).settings.welcome, false);
+  const fallback = await run('leave-model', [], {
+    sendMessage: async () => {
+      throw Error('transport');
+    }
+  });
+  assert.match(fallback, /carbon3/);
+  assert.match(fallback, /orbit, senja, tiket/);
+});
+
+test('new templates use real photo bytes, escaped dynamic text and tracked ordinal', async () => {
+  const photo = await Transformer.fromSvg(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="red"/></svg>'
+  ).jpeg();
+  for (const kind of ['welcome', 'leave']) {
+    for (const theme of THEMES.slice(3)) {
+      const svg = renderMemberSvg({
+        kind,
+        theme,
+        name: 'Arka & <x>',
+        subject: 'Grup & <tes>',
+        photo,
+        count: 1000,
+        ordinal: 27
+      });
+      assert.match(svg, /Arka &amp; &lt;x&gt;/);
+      assert.match(svg, /Grup &amp; &lt;tes&gt;/);
+      assert.match(svg, /Urutan tercatat #27/);
+      assert.match(svg, /1000/);
+      assert.match(svg, /data:image\/jpeg;base64,/);
+      assert.doesNotMatch(svg, /\{\{/);
+      const png = await Transformer.fromSvg(svg).png();
+      assert.equal(png.readUInt32BE(16), 1200);
+      assert.equal(png.readUInt32BE(20), 480);
+    }
+  }
+});
+
+test('member ordinals survive rejoin, are unique per group and do not invent old history', async t => {
+  const { groups, emit } = await fixture(t);
+  const second = '777@s.whatsapp.net';
+  assert.equal(await groups.memberOrdinal(chat, sender), null);
+  await emit('add', [sender, second, sender]);
+  assert.equal(await groups.memberOrdinal(chat, sender), 1);
+  assert.equal(await groups.memberOrdinal(chat, second), 2);
+  await emit('add', [sender]);
+  assert.equal(await groups.memberOrdinal(chat, sender), 1);
+  assert.equal(await groups.memberOrdinal(chat, '888@s.whatsapp.net'), null);
+  assert.equal(await groups.memberOrdinal('2@g.us', second, true), 1);
 });

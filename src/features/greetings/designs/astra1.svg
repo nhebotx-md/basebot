@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+<title>BASEBOT — Velocity Press</title>
+<defs>
+<clipPath id="vTop"><path d="M0 0H1200V480H0Z"/></clipPath>
+<clipPath id="vBottom"><path d="M0 480H1200V960H0Z"/></clipPath>
+<pattern id="vDots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.1" fill="#101117"/></pattern>
+<pattern id="vLines" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0V14" stroke="#f7f7ee" stroke-width="3"/></pattern>
+<linearGradient id="vBlack" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202329"/><stop offset="1" stop-color="#0c0d12"/></linearGradient>
+<linearGradient id="vLime" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e4ff6a"/><stop offset="1" stop-color="#a8f31b"/></linearGradient>
+<linearGradient id="vLilac" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0d2ff"/><stop offset="1" stop-color="#ac8dff"/></linearGradient>
+</defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<g clip-path="url(#vTop)">
+<path fill="url(#vBlack)" d="M0 0H1200V480H0Z"/>
+<path fill="#24262d" d="M0 103L495 0H665L0 157ZM0 329L750 170V194L0 357Z"/>
+<path fill="#30333a" d="M0 16H269L229 25H0ZM0 33H167L122 42H0Z"/>
+<path fill="url(#vLime)" d="M881 0H1200V480H677Z"/>
+<path d="M840 0H863L660 480H637Z" fill="#bbff34"/>
+<path d="M804 0H816L645 404H633Z" fill="#bbff34" opacity=".45"/>
+<path d="M1036 0H1200V175L1143 143Z" fill="url(#vDots)" opacity=".4"/>
+<path d="M777 334L956 480H677Z" fill="url(#vDots)" opacity=".45"/>
+<path d="M1200 293L1050 480H1200Z" fill="#96dc18"/>
+<path d="M1200 327L1079 480H1097L1200 351ZM1200 372L1114 480H1133L1200 395Z" fill="#111319"/>
+<path d="M883 0L848 82H872L907 0ZM922 0L888 82H902L936 0Z" fill="#111319"/>
+<path d="M45 40H91L81 54H104L62 91L71 66H48L60 51H39Z" fill="#c1ff38"/>
+<text x="117" y="79" fill="#f5f6ef" font-size="40" font-weight="700" letter-spacing="5">BASEBOT</text>
+<path d="M384 58H716" stroke="#474b51" stroke-width="2"/>
+<path d="M671 50L686 66M689 50L704 66M707 50L722 66" stroke="#c1ff38" stroke-width="5"/>
+<g transform="translate(41 0) skewX(-8)">
+<text x="24" y="207" fill="#c1ff38" font-size="118" font-weight="700" letter-spacing="-6">WELCOME</text>
+</g>
+<path d="M45 229H632L619 235H45Z" fill="#c1ff38"/>
+<path d="M45 242H320L302 246H45Z" fill="#c1ff38" opacity=".45"/>
+<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="-5" fill="#f6f6f0">{{NAME}}</text>
+<path d="M358 278L394 278L374 311H338ZM402 278H420L400 311H382Z" fill="#c1ff38"/>
+<path d="M439 298H681" stroke="#4b4e55" stroke-width="2"/>
+<path d="M0 362H737L687 480H0Z" fill="#d6c4ff"/>
+<path d="M0 362H737L731 376H0Z" fill="#af96ed"/>
+<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="-.9">{{GROUP}}</text>
+<g fill="#15151b" font-size="29" font-weight="700">
+<text x="47" y="457" font-size="{{FIT:COUNT:26:235}}">{{COUNT}}</text>
+<text x="319" y="457" font-size="{{FIT:ORDINAL:26:275}}">{{ORDINAL}}</text>
+</g>
+<path d="M282 434L272 460" stroke="#15151b" stroke-width="4"/>
+<path d="M619 398H684L660 451H595Z" fill="url(#vLines)" opacity=".9"/>
+<g transform="translate(975 229)">
+<path d="M-150-116L-107-159H95L157-100V107L103 159H-102L-157 105V-110Z" fill="#101117" opacity=".2" transform="translate(13 14)"/>
+<path d="M-150-116L-107-159H95L157-100V107L103 159H-102L-157 105V-110Z" fill="#17191e"/>
+<path d="M-141-110L-102-149H92L147-95V103L99 149H-98L-147 99V-105Z" fill="none" stroke="#c1ff38" stroke-width="3"/>
+<circle r="134" fill="#f4f4ed"/>
+<circle r="127" fill="#292c33"/>
+<path d="M-148-70V-111L-111-148M111 148L148 111V70" fill="none" stroke="#f5f5ef" stroke-width="7"/>
+<path d="M-164 0H-139M139 0H164M0-165V-141M0 141V165" stroke="#f5f5ef" stroke-width="5"/>
+<text x="0" y="34" text-anchor="middle" font-size="99" font-weight="700" letter-spacing="-5" fill="#c1ff38">{{INITIAL}}</text>{{PHOTO:1:0:0:124}}
+<path d="M-40 61H40" stroke="#f5f5ef" stroke-width="4"/>
+</g>
+<path d="M790 422H963L948 437H775ZM969 422H1004L989 437H954Z" fill="#14161b"/>
+<path d="M1072 27H1161M1120 14H1176" stroke="#15171c" stroke-width="5"/>
+</g>
+<g clip-path="url(#vBottom)">
+<g transform="translate(0 480)">
+<path fill="#101117" d="M0 0H1200V480H0Z"/>
+<path d="M0 0H1200V5H0Z" fill="#08090d"/>
+<path d="M0 5H1200V480H0Z" fill="url(#vBlack)"/>
+<path fill="#282831" d="M0 97L467 5H649L0 151ZM0 328L750 169V193L0 356Z"/>
+<path fill="#30333a" d="M0 16H269L229 25H0ZM0 33H167L122 42H0Z"/>
+<path fill="url(#vLilac)" d="M881 5H1200V480H677Z"/>
+<path d="M840 5H863L660 480H637Z" fill="#cdb6ff"/>
+<path d="M804 5H816L645 404H633Z" fill="#cdb6ff" opacity=".45"/>
+<path d="M1036 5H1200V175L1143 143Z" fill="url(#vDots)" opacity=".4"/>
+<path d="M777 334L956 480H677Z" fill="url(#vDots)" opacity=".45"/>
+<path d="M1200 293L1050 480H1200Z" fill="#9874e7"/>
+<path d="M1200 327L1079 480H1097L1200 351ZM1200 372L1114 480H1133L1200 395Z" fill="#111319"/>
+<path d="M883 5L848 82H872L907 5ZM922 5L888 82H902L936 5Z" fill="#111319"/>
+<path d="M45 40H91L81 54H104L62 91L71 66H48L60 51H39Z" fill="#cdb6ff"/>
+<text x="117" y="79" fill="#f5f6ef" font-size="40" font-weight="700" letter-spacing="5">BASEBOT</text>
+<path d="M384 58H716" stroke="#474b51" stroke-width="2"/>
+<path d="M671 50L686 66M689 50L704 66M707 50L722 66" stroke="#cdb6ff" stroke-width="5"/>
+<g transform="translate(41 0) skewX(-8)">
+<text x="24" y="207" fill="#d5c0ff" font-size="118" font-weight="700" letter-spacing="-6">GOODBYE</text>
+</g>
+<path d="M45 229H632L619 235H45Z" fill="#d5c0ff"/>
+<path d="M45 242H320L302 246H45Z" fill="#d5c0ff" opacity=".45"/>
+<text x="43" y="334" font-size="{{FIT:NAME:108:640}}" font-weight="700" letter-spacing="-5" fill="#f6f6f0">{{NAME}}</text>
+<path d="M338 278H374L394 311H358ZM382 278H400L420 311H402Z" fill="#d5c0ff"/>
+<path d="M439 298H681" stroke="#4b4e55" stroke-width="2"/>
+<path d="M0 362H737L687 480H0Z" fill="#c4fa55"/>
+<path d="M0 362H737L731 376H0Z" fill="#9dd92e"/>
+<text x="46" y="415" font-size="{{FIT:GROUP:36:535}}" font-weight="700" fill="#15151b" letter-spacing="-.9">{{GROUP}}</text>
+<g fill="#15151b" font-size="29" font-weight="700">
+<text x="47" y="457" font-size="{{FIT:COUNT:26:235}}">{{COUNT}}</text>
+<text x="319" y="457" font-size="{{FIT:ORDINAL:26:275}}">{{ORDINAL}}</text>
+</g>
+<path d="M282 434L272 460" stroke="#15151b" stroke-width="4"/>
+<path d="M619 398H684L660 451H595Z" fill="url(#vLines)" opacity=".9"/>
+<g transform="translate(975 229)">
+<path d="M-150-116L-107-159H95L157-100V107L103 159H-102L-157 105V-110Z" fill="#101117" opacity=".2" transform="translate(13 14)"/>
+<path d="M-150-116L-107-159H95L157-100V107L103 159H-102L-157 105V-110Z" fill="#17191e"/>
+<path d="M-141-110L-102-149H92L147-95V103L99 149H-98L-147 99V-105Z" fill="none" stroke="#cdb6ff" stroke-width="3"/>
+<circle r="134" fill="#f4f4ed"/>
+<circle r="127" fill="#2c2937"/>
+<path d="M-148-70V-111L-111-148M111 148L148 111V70" fill="none" stroke="#f5f5ef" stroke-width="7"/>
+<path d="M-164 0H-139M139 0H164M0-165V-141M0 141V165" stroke="#f5f5ef" stroke-width="5"/>
+<text x="0" y="34" text-anchor="middle" font-size="99" font-weight="700" letter-spacing="-5" fill="#d5c0ff">{{INITIAL}}</text>{{PHOTO:2:0:0:124}}
+<path d="M-40 61H40" stroke="#f5f5ef" stroke-width="4"/>
+</g>
+<path d="M790 422H963L948 437H775ZM969 422H1004L989 437H954Z" fill="#14161b"/>
+<path d="M1072 27H1161M1120 14H1176" stroke="#15171c" stroke-width="5"/>
+</g>
+</g>
+</g>
+</svg>

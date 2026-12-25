@@ -2,6 +2,7 @@
 
 const { normalizeIdentity } = require('../../core/security/permission-manager');
 const { THEMES, renderMemberSvg } = require('./member-card');
+const { DESIGNS } = require('./designs');
 const { avatar } = require('../leveling/level.service');
 
 function preferences(settings = {}) {
@@ -52,15 +53,39 @@ async function configureGreeting(ctx, kind) {
   const profile = await groups.getGroup(ctx.chat);
   let prefs = preferences(profile?.settings);
   const help = [
-    '*Model kartu ' + kind + '*',
-    '1. Orbit · luar angkasa',
-    '2. Senja · pegunungan',
-    '3. Tiket · tiket pesawat',
-    'Coba → ' + cmd + '-preview tiket',
-    'Pilih → ' + cmd + '-model senja',
-    'Aktifkan → ' + cmd + ' on orbit',
+    '*Pilih model ' + kind + '*',
+    ...Object.entries(DESIGNS).map(([id, name]) => `• ${id}  |  ${name}`),
+    'Klasik: orbit, senja, tiket',
+    'Model saat ini: ' + prefs[key],
+    'Pilih → ' + cmd + '-model carbon3',
+    'Coba → ' + cmd + '-preview carbon3',
+    'Aktifkan → ' + cmd + ' on',
     'Matikan → ' + cmd + ' off'
   ].join('\n');
+  if (action === 'model' && !model && args.length === 1) {
+    const sections = ['astra', 'fable', 'carbon'].map(group => ({
+      title: group.toUpperCase(),
+      rows: Object.entries(DESIGNS)
+        .filter(([id]) => id.startsWith(group))
+        .map(([id, name]) => ({
+          title: name,
+          description: id === prefs[key] ? 'Model aktif' : 'Pilih ' + id,
+          id: cmd + '-model ' + id
+        }))
+    }));
+    if (typeof ctx.sendMessage === 'function') {
+      try {
+        return await ctx.sendMessage(ctx.chat, {
+          text: help,
+          footer: 'BASEBOT • Group Cards',
+          buttons: [{ text: 'Pilih desain', sections }]
+        });
+      } catch {
+        /* Text always works if the interactive transport fails. */
+      }
+    }
+    return ctx.reply(help);
+  }
   if (
     args.length > 2 ||
     (model && (!['on', 'model', 'preview'].includes(action) || !THEMES.includes(model)))
@@ -76,7 +101,17 @@ async function configureGreeting(ctx, kind) {
     return sendCard(
       ctx,
       ctx.chat,
-      { ...info, kind, theme, name: ctx.pushname || user?.name, photo },
+      {
+        ...info,
+        kind,
+        theme,
+        name: ctx.pushname || user?.name,
+        photo,
+        ordinal:
+          typeof ctx.services.groups.memberOrdinal === 'function'
+            ? await ctx.services.groups.memberOrdinal(ctx.chat, ctx.sender)
+            : null
+      },
       caption
     );
   }
@@ -112,7 +147,7 @@ async function handleParticipants(ctx, event, kind) {
     return;
   const saved = await ctx.services?.groups?.getGroup(id);
   const settings = preferences(saved?.settings);
-  if (!settings[kind]) return;
+  if (!settings[kind] && event.action !== 'add') return;
   const info = await groupInfo(ctx, id, saved);
   const normalize = jid => normalizeIdentity(jid, ctx.client.decodeJid);
   const botIds = new Set([ctx.client.user?.id, ctx.client.user?.lid].map(normalize).filter(Boolean));
@@ -126,6 +161,11 @@ async function handleParticipants(ctx, event, kind) {
       if (candidates.some(value => botIds.has(normalize(value))) || botIds.has(primary) || seen.has(primary))
         continue;
       seen.add(primary);
+      const ordinal =
+        event.action === 'add' || event.action === 'remove'
+          ? await ctx.services?.groups?.memberOrdinal?.(id, primary, event.action === 'add')
+          : null;
+      if (!settings[kind]) continue;
       const tag = '@' + jid.split('@')[0];
       if (event.action === 'promote' || event.action === 'demote') {
         const actor = normalize(event.author);
@@ -152,9 +192,13 @@ async function handleParticipants(ctx, event, kind) {
         kind === 'welcome'
           ? `Selamat datang ${tag} di *${info.subject}*!`
           : `Sampai jumpa, ${tag}! Terima kasih sudah menjadi bagian dari *${info.subject}*.`;
-      await sendCard(ctx, id, { ...info, name, kind, theme: settings[kind + 'Theme'], photo }, caption, [
-        jid
-      ]);
+      await sendCard(
+        ctx,
+        id,
+        { ...info, name, kind, theme: settings[kind + 'Theme'], photo, ordinal },
+        caption,
+        [jid]
+      );
     } catch {
       ctx.logger?.warn?.('Notifikasi satu anggota gagal. Melanjutkan peserta berikutnya.');
     }
@@ -175,7 +219,7 @@ function greetingShortcut(kind, action) {
     commands: [command],
     category: 'group',
     description: description + title + ' grup.',
-    usage: '.' + command + (action === 'status' ? '' : ' [orbit|senja|tiket]'),
+    usage: '.' + command + (action === 'status' ? '' : ' [model]'),
     permissions: { groupOnly: true, adminOnly: true },
     execute(ctx) {
       const args = action === 'status' ? [action] : [action, ...(ctx.args || [])];

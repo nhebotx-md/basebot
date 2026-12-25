@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>Concept 2: Botanical Solarpunk Sanctuary</title>
+  <defs>
+    <clipPath id="c2-card-welcome">
+      <rect x="0" y="0" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c2-card-leave">
+      <rect x="0" y="480" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c2-avatar-w">
+      <circle cx="915" cy="240" r="126"/>
+    </clipPath>
+    <clipPath id="c2-avatar-l">
+      <circle cx="285" cy="720" r="126"/>
+    </clipPath>
+
+    <!-- Welcome Morning Greenhouse Gradients -->
+    <linearGradient id="c2-bg-w" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B2620"/>
+      <stop offset="55%" stop-color="#133A30"/>
+      <stop offset="100%" stop-color="#1E4B3B"/>
+    </linearGradient>
+    <radialGradient id="c2-glow-lime" cx="0.78" cy="0.45" r="0.48">
+      <stop offset="0%" stop-color="#D4FF33" stop-opacity="0.32"/>
+      <stop offset="60%" stop-color="#C8B6FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0B2620" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="c2-glass-w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="c2-leaf-lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4FF33"/>
+      <stop offset="100%" stop-color="#69B550"/>
+    </linearGradient>
+    <linearGradient id="c2-leaf-lav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2D6FF"/>
+      <stop offset="100%" stop-color="#9F85F7"/>
+    </linearGradient>
+
+    <!-- Leave Twilight Conservatory Gradients -->
+    <linearGradient id="c2-bg-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D1632"/>
+      <stop offset="50%" stop-color="#2A2046"/>
+      <stop offset="100%" stop-color="#171B30"/>
+    </linearGradient>
+    <radialGradient id="c2-glow-lav" cx="0.24" cy="0.50" r="0.48">
+      <stop offset="0%" stop-color="#C8B6FF" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#8A6FE8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#1D1632" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ==================== WELCOME CARD (0..480) ==================== -->
+  <g clip-path="url(#c2-card-welcome)">
+    <rect x="0" y="0" width="1200" height="480" fill="url(#c2-bg-w)"/>
+    <rect x="0" y="0" width="1200" height="480" fill="url(#c2-glow-lime)"/>
+
+    <!-- Flowing Topographic Organic Ribbons -->
+    <path d="M-40,390 C220,310 420,470 720,380 C950,310 1080,140 1250,180 L1250,500 L-40,500 Z" fill="#081C17" opacity="0.55"/>
+    <path d="M-20,90 C240,10 440,160 740,70 C960,5 1100,-20 1230,40" fill="none" stroke="#D4FF33" stroke-opacity="0.16" stroke-width="2"/>
+    <path d="M-20,120 C250,40 450,190 750,100 C970,35 1100,10 1230,70" fill="none" stroke="#C8B6FF" stroke-opacity="0.14" stroke-width="1.5"/>
+
+    <!-- Botanical Foliage Behind Right Avatar Arch -->
+    <!-- Lush Monstera / Fern Leaves -->
+    <g transform="translate(915, 240)">
+      <!-- Top Left Lavender Leaf -->
+      <path d="M-95,-100 C-165,-155 -175,-205 -125,-210 C-75,-215 -45,-155 -65,-95 Z" fill="url(#c2-leaf-lav)" opacity="0.9"/>
+      <path d="M-130,-195 Q-105,-150 -80,-105" fill="none" stroke="#133A30" stroke-width="2.5"/>
+      <!-- Top Right Lime Leaf -->
+      <path d="M85,-105 C140,-175 195,-185 195,-135 C195,-85 135,-55 80,-80 Z" fill="url(#c2-leaf-lime)"/>
+      <path d="M180,-145 Q135,-115 88,-90" fill="none" stroke="#0B2620" stroke-width="2.5"/>
+      <!-- Bottom Left Lime Frond -->
+      <path d="M-110,85 C-190,105 -215,155 -165,175 C-115,195 -75,140 -90,90 Z" fill="url(#c2-leaf-lime)" opacity="0.92"/>
+      <path d="M-170,160 Q-130,130 -98,95" fill="none" stroke="#0B2620" stroke-width="2.5"/>
+      <!-- Bottom Right Lavender Blossom Petal -->
+      <path d="M105,80 C185,95 215,150 170,175 C125,200 75,145 90,95 Z" fill="url(#c2-leaf-lav)"/>
+      <path d="M172,160 Q130,130 98,92" fill="none" stroke="#133A30" stroke-width="2.5"/>
+      <!-- Delicate Gold/Lime Spores -->
+      <circle cx="-175" cy="-70" r="6" fill="#D4FF33"/>
+      <circle cx="-192" cy="-48" r="3.5" fill="#E2D6FF"/>
+      <circle cx="195" cy="-35" r="7" fill="#E2D6FF"/>
+      <circle cx="210" cy="-8" r="4" fill="#D4FF33"/>
+    </g>
+
+    <!-- Left Glassmorphic Solarpunk Card -->
+    <rect x="64" y="44" width="646" height="392" rx="34" fill="url(#c2-glass-w)" stroke="#D4FF33" stroke-opacity="0.32" stroke-width="1.8"/>
+    <rect x="80" y="60" width="614" height="360" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+
+    <!-- Brand & Greeting Row -->
+    <g transform="translate(106, 84)">
+      <!-- Botanical Brand Emblem -->
+      <rect x="0" y="0" width="154" height="36" rx="18" fill="#D4FF33"/>
+      <path d="M20,24 C20,14 29,11 33,11 C33,18 28,24 20,24 Z" fill="#0B2620"/>
+      <text x="42" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="900" fill="#0B2620" letter-spacing="2">BASEBOT</text>
+
+      <text x="176" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#D8CCFF" letter-spacing="0.8">Selamat datang</text>
+    </g>
+
+    <!-- User Name -->
+    <text x="104" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F8FFF4" letter-spacing="-1.5">{{NAME}}</text>
+
+    <!-- Decorative Botanical Flourish Line -->
+    <g transform="translate(106, 240)">
+      <line x1="0" y1="0" x2="480" y2="0" stroke="#D4FF33" stroke-opacity="0.35" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="4" fill="#D4FF33"/>
+      <path d="M486,0 L494,-5 L502,0 L494,5 Z" fill="#C8B6FF"/>
+    </g>
+
+    <!-- Community Name -->
+    <g transform="translate(106, 266)">
+      <text x="0" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#99C7B5" letter-spacing="2">KOMUNITAS TUJUAN</text>
+      <text x="0" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:28:520}}" font-weight="700" fill="#FFFFFF">{{GROUP}}</text>
+    </g>
+
+    <!-- Soft Organic Pill Badges for Member Stats -->
+    <g transform="translate(106, 344)">
+      <!-- Pill 1: Ordinal -->
+      <rect x="0" y="0" width="246" height="52" rx="26" fill="#0B241E" stroke="#C8B6FF" stroke-width="2"/>
+      <circle cx="28" cy="26" r="10" fill="#C8B6FF"/>
+      <text x="50" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:20:200}}" font-weight="700" fill="#EFEAFF">{{ORDINAL}}</text>
+
+      <!-- Pill 2: Group Count -->
+      <rect x="266" y="0" width="218" height="52" rx="26" fill="#D4FF33" fill-opacity="0.16" stroke="#D4FF33" stroke-width="2"/>
+      <circle cx="294" cy="26" r="10" fill="#D4FF33"/>
+      <text x="316" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:20:205}}" font-weight="700" fill="#D4FF33">{{COUNT}}</text>
+    </g>
+
+    <!-- Right Circular Profile Sanctuary Frame (cx=915, cy=240, r=126 -> 252px diameter) -->
+    <!-- Outer Botanical Halo Arch -->
+    <circle cx="915" cy="240" r="148" fill="none" stroke="#D4FF33" stroke-opacity="0.45" stroke-width="2"/>
+    <circle cx="915" cy="240" r="138" fill="#0B2620" fill-opacity="0.65" stroke="#C8B6FF" stroke-width="3"/>
+
+    <g clip-path="url(#c2-avatar-w)">
+      <rect x="789" y="114" width="252" height="252" fill="#174437"/>
+      <circle cx="915" cy="195" r="95" fill="#D4FF33" opacity="0.18"/>
+      <!-- Neutral Serene Botanical Avatar Silhouette -->
+      <circle cx="915" cy="212" r="42" fill="#D4FF33"/>
+      <path d="M835,360 C835,288 995,288 995,360 Z" fill="#C8B6FF"/>
+      <text x="915" y="344" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#0B2620" text-anchor="middle" letter-spacing="2">{{INITIAL}}</text>{{PHOTO:1:915:240:123}}
+    </g>
+    <circle cx="915" cy="240" r="126" fill="none" stroke="#D4FF33" stroke-width="5"/>
+
+    <!-- Small Blossom Sparkle at Top of Photo -->
+    <path d="M915,76 L920,88 L932,93 L920,98 L915,110 L910,98 L898,93 L910,88 Z" fill="#D4FF33"/>
+  </g>
+
+  <!-- ==================== LEAVE CARD (480..960) ==================== -->
+  <g clip-path="url(#c2-card-leave)">
+    <rect x="0" y="480" width="1200" height="480" fill="url(#c2-bg-l)"/>
+    <rect x="0" y="480" width="1200" height="480" fill="url(#c2-glow-lav)"/>
+
+    <!-- Flowing Twilight Hills & Mist -->
+    <path d="M-30,870 C240,790 510,940 820,850 C1020,790 1120,720 1240,750 L1240,980 L-30,980 Z" fill="#120E24" opacity="0.65"/>
+    <path d="M-20,575 C230,630 520,500 840,590 C1040,645 1140,600 1230,560" fill="none" stroke="#C8B6FF" stroke-opacity="0.18" stroke-width="2"/>
+
+    <!-- Drifting Twilight Leaves Around Left Avatar (cx=285, cy=720) -->
+    <g transform="translate(285, 720)">
+      <!-- Top Left Lavender Leaf -->
+      <path d="M-85,-105 C-150,-170 -200,-170 -195,-120 C-190,-70 -130,-50 -80,-80 Z" fill="url(#c2-leaf-lav)"/>
+      <path d="M-178,-132 Q-132,-105 -86,-88" fill="none" stroke="#1D1632" stroke-width="2.5"/>
+      <!-- Top Right Muted Lime Leaf -->
+      <path d="M90,-95 C155,-150 175,-200 125,-205 C75,-210 45,-150 65,-90 Z" fill="url(#c2-leaf-lime)" opacity="0.82"/>
+      <path d="M128,-190 Q100,-145 78,-98" fill="none" stroke="#1D1632" stroke-width="2.5"/>
+      <!-- Bottom Left Lavender Petal -->
+      <path d="M-95,85 C-175,100 -205,155 -160,180 C-115,205 -65,150 -80,98 Z" fill="#9F85F7" opacity="0.85"/>
+      <!-- Bottom Right Floating Falling Leaf -->
+      <path d="M105,90 C180,115 200,165 150,180 C100,195 65,140 85,95 Z" fill="url(#c2-leaf-lav)"/>
+      <!-- Twilight Fireflies -->
+      <circle cx="-190" cy="10" r="5" fill="#D4FF33" opacity="0.85"/>
+      <circle cx="185" cy="-40" r="6" fill="#C8B6FF"/>
+      <circle cx="202" cy="-12" r="3.5" fill="#D4FF33"/>
+      <circle cx="175" cy="60" r="4" fill="#E2D6FF"/>
+    </g>
+
+    <!-- Left Circular Profile Frame (cx=285, cy=720, r=126 -> 252px diameter) -->
+    <circle cx="285" cy="720" r="148" fill="none" stroke="#C8B6FF" stroke-opacity="0.42" stroke-width="2"/>
+    <circle cx="285" cy="720" r="138" fill="#161129" fill-opacity="0.7" stroke="#9F85F7" stroke-width="3"/>
+
+    <g clip-path="url(#c2-avatar-l)">
+      <rect x="159" y="594" width="252" height="252" fill="#2D234E"/>
+      <!-- Crescent Glow -->
+      <circle cx="285" cy="675" r="92" fill="#C8B6FF" opacity="0.18"/>
+      <!-- Neutral Serene Silhouette -->
+      <circle cx="285" cy="692" r="42" fill="#E2D6FF"/>
+      <path d="M205,840 C205,768 365,768 365,840 Z" fill="#9F85F7"/>
+      <text x="285" y="824" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#1D1632" text-anchor="middle" letter-spacing="2">{{INITIAL}}</text>{{PHOTO:2:285:720:123}}
+    </g>
+    <circle cx="285" cy="720" r="126" fill="none" stroke="#C8B6FF" stroke-width="5"/>
+
+    <!-- Crescent Moon Emblem at Top of Photo -->
+    <path d="M289,554 A12,12 0 1,0 301,568 A9,9 0 1,1 289,554 Z" fill="#D4FF33"/>
+
+    <!-- Right Glassmorphic Conservatory Card -->
+    <rect x="490" y="524" width="646" height="392" rx="34" fill="url(#c2-glass-w)" stroke="#C8B6FF" stroke-opacity="0.36" stroke-width="1.8"/>
+    <rect x="506" y="540" width="614" height="360" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+
+    <!-- Brand & Farewell Row -->
+    <g transform="translate(532, 564)">
+      <rect x="0" y="0" width="154" height="36" rx="18" fill="#C8B6FF"/>
+      <path d="M20,24 C20,14 29,11 33,11 C33,18 28,24 20,24 Z" fill="#1D1632"/>
+      <text x="42" y="24" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="900" fill="#1D1632" letter-spacing="2">BASEBOT</text>
+
+      <text x="176" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#D4FF33" letter-spacing="0.8">Sampai jumpa</text>
+    </g>
+
+    <!-- User Name -->
+    <text x="530" y="696" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:84:560}}" font-weight="800" fill="#F7F4FF" letter-spacing="-1.5">{{NAME}}</text>
+
+    <!-- Decorative Botanical Flourish Line -->
+    <g transform="translate(532, 720)">
+      <line x1="0" y1="0" x2="480" y2="0" stroke="#C8B6FF" stroke-opacity="0.38" stroke-width="1.5"/>
+      <circle cx="0" cy="0" r="4" fill="#C8B6FF"/>
+      <path d="M486,0 L494,-5 L502,0 L494,5 Z" fill="#D4FF33"/>
+    </g>
+
+    <!-- Community Name -->
+    <g transform="translate(532, 746)">
+      <text x="0" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#B5A8D9" letter-spacing="2">MENINGGALKAN KOMUNITAS</text>
+      <text x="0" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:28:520}}" font-weight="700" fill="#FFFFFF">{{GROUP}}</text>
+    </g>
+
+    <!-- Soft Organic Pill Badges for Member Stats -->
+    <g transform="translate(532, 824)">
+      <!-- Pill 1: Original Ordinal -->
+      <rect x="0" y="0" width="246" height="52" rx="26" fill="#161129" stroke="#9F85F7" stroke-width="2"/>
+      <circle cx="28" cy="26" r="10" fill="#9F85F7"/>
+      <text x="50" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:20:200}}" font-weight="700" fill="#EAE2FF">{{ORDINAL}}</text>
+
+      <!-- Pill 2: Remaining Count -->
+      <rect x="266" y="0" width="218" height="52" rx="26" fill="#C8B6FF" fill-opacity="0.18" stroke="#D4FF33" stroke-width="2"/>
+      <circle cx="294" cy="26" r="10" fill="#D4FF33"/>
+      <text x="316" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:20:205}}" font-weight="700" fill="#F5FFE0">{{COUNT}}</text>
+    </g>
+  </g>
+</svg>

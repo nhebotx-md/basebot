@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+<title>Citrus Bloom—BASEBOT Welcome and Leave</title>
+<defs>
+<clipPath id="c1wClip"><rect x="0" y="0" width="1200" height="480" rx="0"/></clipPath>
+<clipPath id="c1lClip"><rect x="0" y="480" width="1200" height="480"/></clipPath>
+<pattern id="c1DotsDark" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#0E1F17" opacity="0.14"/></pattern>
+<pattern id="c1DotsLight" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#F6F3E9" opacity="0.18"/></pattern>
+</defs>
+
+<g clip-path="url(#c1wClip)">
+<rect x="0" y="0" width="1200" height="480" fill="#F6F3E9"/>
+<rect x="980" y="36" width="180" height="110" fill="url(#c1DotsDark)"/>
+<circle cx="1120" cy="430" r="120" fill="#E6DFF7" opacity="0.7"/>
+
+<path d="M 78 402 C 46 380 36 340 50 306 C 84 322 98 358 92 396 Z" fill="#C8F751"/>
+<path d="M 122 430 C 92 418 74 388 78 356 C 108 366 126 394 128 424 Z" fill="#0E1F17" opacity="0.86"/>
+<circle cx="258" cy="258" r="130" fill="#C9B6F2"/>
+<circle cx="236" cy="236" r="139" fill="none" stroke="#0E1F17" stroke-width="2" stroke-dasharray="3 13" opacity="0.45"/>
+<circle cx="236" cy="236" r="130" fill="#EFECDF" stroke="#C8F751" stroke-width="9"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<text x="236" y="272" font-size="96" fill="#0E1F17">{{INITIAL}}</text>{{PHOTO:1:236:236:124}}
+</g>
+
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="420" y="92" font-size="28" font-weight="700" letter-spacing="9" fill="#0E1F17">BASEBOT</text>
+<text x="416" y="196" font-size="104" font-weight="700" letter-spacing="1" fill="#0E1F17">WELCOME</text>
+<text x="420" y="252" font-size="{{FIT:GREETING:36:720}}" fill="#2F3E34">{{GREETING}}</text>
+<line x1="420" y1="278" x2="1090" y2="278" stroke="#0E1F17" stroke-width="2" opacity="0.14"/>
+<text x="420" y="336" font-size="{{FIT:GROUP:34:700}}" font-weight="700" fill="#0E1F17">{{GROUP}}</text>
+<rect x="420" y="360" width="200" height="54" rx="27" fill="#C8F751"/>
+<text x="520" y="396" font-size="{{FIT:COUNT:25:180}}" font-weight="700" text-anchor="middle" fill="#0E1F17">{{COUNT}}</text>
+<rect x="640" y="360" width="246" height="54" rx="27" fill="none" stroke="#0E1F17" stroke-width="3"/>
+<text x="763" y="396" font-size="{{FIT:ORDINAL:25:236}}" font-weight="700" text-anchor="middle" fill="#0E1F17">{{ORDINAL}}</text>
+<circle cx="1096" cy="387" r="9" fill="#C9B6F2"/>
+<circle cx="1132" cy="387" r="9" fill="#C8F751"/>
+</g>
+</g>
+
+<g clip-path="url(#c1lClip)">
+<rect x="0" y="480" width="1200" height="480" fill="#0E1F17"/>
+<rect x="980" y="516" width="180" height="110" fill="url(#c1DotsLight)"/>
+<circle cx="1120" cy="910" r="120" fill="#1B3327"/>
+
+<path d="M 78 882 C 46 860 36 820 50 786 C 84 802 98 838 92 876 Z" fill="#C9B6F2" opacity="0.9"/>
+<path d="M 122 910 C 92 898 74 868 78 836 C 108 846 126 874 128 904 Z" fill="#C8F751" opacity="0.75"/>
+<circle cx="258" cy="738" r="130" fill="#C9B6F2" opacity="0.22"/>
+<circle cx="236" cy="716" r="139" fill="none" stroke="#F6F3E9" stroke-width="2" stroke-dasharray="3 13" opacity="0.5"/>
+<circle cx="236" cy="716" r="130" fill="#1E3128" stroke="#C9B6F2" stroke-width="9"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<text x="236" y="752" font-size="96" fill="#F6F3E9">{{INITIAL}}</text>{{PHOTO:2:236:716:124}}
+</g>
+
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="420" y="572" font-size="28" font-weight="700" letter-spacing="9" fill="#C8F751">BASEBOT</text>
+<text x="416" y="676" font-size="104" font-weight="700" letter-spacing="1" fill="#F6F3E9">GOODBYE</text>
+<text x="420" y="732" font-size="{{FIT:GREETING:36:720}}" fill="#C9B6F2">{{GREETING}}</text>
+<line x1="420" y1="758" x2="1090" y2="758" stroke="#F6F3E9" stroke-width="2" opacity="0.2"/>
+<text x="420" y="816" font-size="{{FIT:GROUP:34:700}}" font-weight="700" fill="#F6F3E9">{{GROUP}}</text>
+<rect x="420" y="840" width="200" height="54" rx="27" fill="#C9B6F2"/>
+<text x="520" y="876" font-size="{{FIT:COUNT:25:180}}" font-weight="700" text-anchor="middle" fill="#0E1F17">{{COUNT}}</text>
+<rect x="640" y="840" width="246" height="54" rx="27" fill="none" stroke="#C8F751" stroke-width="3"/>
+<text x="763" y="876" font-size="{{FIT:ORDINAL:25:236}}" font-weight="700" text-anchor="middle" fill="#C8F751">{{ORDINAL}}</text>
+<circle cx="1096" cy="867" r="9" fill="#C8F751"/>
+<circle cx="1132" cy="867" r="9" fill="#C9B6F2"/>
+</g>
+</g>
+</svg>

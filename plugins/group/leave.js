@@ -7,7 +7,7 @@ module.exports = {
   commands: ['leave'],
   category: 'group',
   description: 'Atur dan coba kartu perpisahan anggota grup.',
-  usage: '.leave [on|off|status|model|preview] [orbit|senja|tiket]',
+  usage: '.leave [on|off|status|model|preview] [model]',
   permissions: { groupOnly: true, adminOnly: true },
   events: ['group-participants.update'],
   async execute(ctx) {

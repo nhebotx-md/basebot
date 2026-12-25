@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>Concept 1: Neo-Brutalist Swiss Editorial Pass</title>
+  <defs>
+    <clipPath id="c1-card-welcome">
+      <rect x="0" y="0" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c1-card-leave">
+      <rect x="0" y="480" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c1-avatar-w">
+      <circle cx="240" cy="240" r="125"/>
+    </clipPath>
+    <clipPath id="c1-avatar-l">
+      <circle cx="960" cy="720" r="125"/>
+    </clipPath>
+
+    <pattern id="c1-dots-dark" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.8" fill="#2A2933"/>
+    </pattern>
+    <pattern id="c1-dots-lime" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#CCFF00" fill-opacity="0.28"/>
+    </pattern>
+    <pattern id="c1-stripes" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="5" height="12" fill="#111115"/>
+    </pattern>
+    <pattern id="c1-stripes-lav" width="12" height="12" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="4" height="12" fill="#C8B6FF" fill-opacity="0.35"/>
+    </pattern>
+
+    <linearGradient id="c1-av-bg-w" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4FF2A"/>
+      <stop offset="100%" stop-color="#C8B6FF"/>
+    </linearGradient>
+    <linearGradient id="c1-av-bg-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C8B6FF"/>
+      <stop offset="100%" stop-color="#5E548E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== WELCOME CARD (0..480) ==================== -->
+  <g clip-path="url(#c1-card-welcome)">
+    <!-- Base Charcoal Canvas -->
+    <rect x="0" y="0" width="1200" height="480" fill="#121217"/>
+    <rect x="0" y="0" width="1200" height="480" fill="url(#c1-dots-dark)"/>
+
+    <!-- Left Accent Block -->
+    <path d="M0,0 L310,0 L230,480 L0,480 Z" fill="#CCFF00"/>
+    <rect x="0" y="390" width="250" height="90" fill="url(#c1-stripes)" opacity="0.18"/>
+
+    <!-- Swiss Grid Lines -->
+    <line x1="0" y1="74" x2="1200" y2="74" stroke="#2E2E3A" stroke-width="2"/>
+    <line x1="0" y1="416" x2="1200" y2="416" stroke="#2E2E3A" stroke-width="2"/>
+    <line x1="430" y1="0" x2="430" y2="480" stroke="#2E2E3A" stroke-width="2"/>
+    <line x1="1120" y1="0" x2="1120" y2="480" stroke="#2E2E3A" stroke-width="2"/>
+
+    <!-- Decorative Geometric Brutalist Shapes -->
+    <rect x="970" y="96" width="126" height="126" fill="url(#c1-dots-lime)"/>
+    <path d="M1035,40 L1085,40 L1085,90 L1065,90 L1065,60 L1035,60 Z" fill="#C8B6FF"/>
+    <circle cx="1160" cy="240" r="18" fill="none" stroke="#CCFF00" stroke-width="4"/>
+    <line x1="1160" y1="120" x2="1160" y2="205" stroke="#3A3A48" stroke-width="2" stroke-dasharray="6 6"/>
+    <line x1="1160" y1="275" x2="1160" y2="360" stroke="#3A3A48" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <!-- Top Bar Header -->
+    <rect x="454" y="18" width="176" height="38" rx="4" fill="#CCFF00"/>
+    <text x="542" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="900" fill="#111115" text-anchor="middle" letter-spacing="3">BASEBOT</text>
+
+    <g transform="translate(650, 26)">
+      <circle cx="10" cy="11" r="6" fill="#C8B6FF"/>
+      <text x="26" y="17" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#C8B6FF" letter-spacing="2">WHATSAPP SYSTEM // ACCESS GRANTED</text>
+    </g>
+
+    <!-- Brutalist Offset Shadow & Circular Photo Slot (r=125 -> 250px diameter) -->
+    <circle cx="252" cy="252" r="131" fill="#121217"/>
+    <circle cx="254" cy="254" r="128" fill="#C8B6FF"/>
+    <circle cx="240" cy="240" r="131" fill="#121217"/>
+
+    <g clip-path="url(#c1-avatar-w)">
+      <rect x="115" y="115" width="250" height="250" fill="url(#c1-av-bg-w)"/>
+      <!-- Architectural Silhouette / Monogram -->
+      <circle cx="240" cy="240" r="108" fill="none" stroke="#121217" stroke-width="2" stroke-dasharray="8 6" opacity="0.35"/>
+      <path d="M140,370 C140,300 340,300 340,370 Z" fill="#121217" opacity="0.14"/>
+      <text x="240" y="268" font-family="DejaVu Sans, Arial, sans-serif" font-size="86" font-weight="900" fill="#121217" text-anchor="middle" letter-spacing="-2">{{INITIAL}}</text>{{PHOTO:1:240:240:120}}
+    </g>
+    <circle cx="240" cy="240" r="125" fill="none" stroke="#121217" stroke-width="8"/>
+    <circle cx="240" cy="240" r="129" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+
+    <!-- Crosshair Registration Marks around Photo -->
+    <path d="M96,110 L114,110 M105,101 L105,119" stroke="#121217" stroke-width="3"/>
+    <path d="M366,370 L384,370 M375,361 L375,379" stroke="#CCFF00" stroke-width="3"/>
+
+    <!-- Starburst Sticker Badge on Avatar -->
+    <g transform="translate(338, 138)">
+      <polygon points="0,-34 9,-12 32,-17 16,3 29,23 6,17 -6,36 -13,14 -35,15 -17,-3 -27,-25 -5,-15" fill="#C8B6FF" stroke="#121217" stroke-width="4"/>
+      <circle cx="0" cy="2" r="7" fill="#121217"/>
+    </g>
+
+    <!-- Main Typography Hierarchy -->
+    <!-- Pill Kicker -->
+    <rect x="456" y="102" width="246" height="36" fill="#23222E" stroke="#C8B6FF" stroke-width="2"/>
+    <text x="474" y="126" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="800" fill="#C8B6FF" letter-spacing="3.5">WELCOME</text>
+    <path d="M668,113 L682,120 L668,127 Z" fill="#CCFF00"/>
+
+    <!-- User Name -->
+    <text x="452" y="224" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#FFFFFF" letter-spacing="-2">{{NAME}}</text>
+    <!-- Accent Block next to name -->
+    <rect x="708" y="198" width="24" height="24" fill="#CCFF00"/>
+
+    <!-- Group Name Banner -->
+    <g transform="translate(456, 250)">
+      <rect x="0" y="0" width="540" height="50" fill="#1D1D26"/>
+      <rect x="0" y="0" width="8" height="50" fill="#CCFF00"/>
+      <text x="24" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:570}}" font-weight="700" fill="#E6E4F0">{{GROUP}}</text>
+    </g>
+
+    <!-- Data Cards Row (Separate Distinct Fields) -->
+    <!-- Card 1: Ordinal -->
+    <g transform="translate(456, 322)">
+      <rect x="6" y="6" width="286" height="72" fill="#C8B6FF"/>
+      <rect x="0" y="0" width="286" height="72" fill="#181820" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#A09EB2" letter-spacing="1.8">NOMOR URUT GABUNG</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:275}}" font-weight="900" fill="#CCFF00">{{ORDINAL}}</text>
+    </g>
+
+    <!-- Card 2: Total Count -->
+    <g transform="translate(768, 322)">
+      <rect x="6" y="6" width="248" height="72" fill="#2D2C3C"/>
+      <rect x="0" y="0" width="248" height="72" fill="#CCFF00" stroke="#121217" stroke-width="2.5"/>
+      <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#232316" letter-spacing="1.8">POPULASI GRUP</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:275}}" font-weight="900" fill="#121217">{{COUNT}}</text>
+    </g>
+
+    <!-- Bottom Barcode & Swiss Footer -->
+    <g transform="translate(456, 434)" fill="#58576B">
+      <rect x="0" y="0" width="4" height="24"/>
+      <rect x="8" y="0" width="2" height="24"/>
+      <rect x="14" y="0" width="6" height="24"/>
+      <rect x="24" y="0" width="2" height="24"/>
+      <rect x="30" y="0" width="8" height="24"/>
+      <rect x="42" y="0" width="3" height="24"/>
+      <rect x="49" y="0" width="5" height="24"/>
+      <rect x="58" y="0" width="2" height="24"/>
+      <text x="76" y="17" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#7D7C94" letter-spacing="2">ENTRY PASS // GROUP MEMBER</text>
+    </g>
+
+    <!-- Divider Border between cards -->
+    <line x1="0" y1="479" x2="1200" y2="479" stroke="#363547" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== LEAVE CARD (480..960) ==================== -->
+  <g clip-path="url(#c1-card-leave)">
+    <!-- Soft Lavender & Warm Paper Editorial Inverted Brutalism -->
+    <rect x="0" y="480" width="1200" height="480" fill="#EAE4F7"/>
+    <rect x="0" y="480" width="1200" height="480" fill="url(#c1-stripes-lav)"/>
+
+    <!-- Right Dark Brutalist Wedge -->
+    <path d="M880,480 L1200,480 L1200,960 L960,960 Z" fill="#181721"/>
+    <rect x="960" y="870" width="240" height="90" fill="url(#c1-dots-lime)"/>
+
+    <!-- Swiss Grid Lines -->
+    <line x1="0" y1="554" x2="1200" y2="554" stroke="#181721" stroke-width="2.5"/>
+    <line x1="0" y1="896" x2="1200" y2="896" stroke="#181721" stroke-width="2.5"/>
+    <line x1="80" y1="480" x2="80" y2="960" stroke="#181721" stroke-width="2.5"/>
+    <line x1="770" y1="480" x2="770" y2="960" stroke="#181721" stroke-width="2.5"/>
+
+    <!-- Left Margin Geometric Marks -->
+    <circle cx="40" cy="720" r="16" fill="#C8B6FF" stroke="#181721" stroke-width="3.5"/>
+    <line x1="40" y1="590" x2="40" y2="685" stroke="#181721" stroke-width="2" stroke-dasharray="6 6"/>
+    <line x1="40" y1="755" x2="40" y2="850" stroke="#181721" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <!-- Top Bar Header -->
+    <rect x="110" y="498" width="176" height="38" rx="4" fill="#181721"/>
+    <text x="198" y="524" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="900" fill="#CCFF00" text-anchor="middle" letter-spacing="3">BASEBOT</text>
+
+    <g transform="translate(306, 506)">
+      <rect x="0" y="4" width="12" height="12" fill="#7B61FF"/>
+      <text x="24" y="16" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#2A273B" letter-spacing="2">WHATSAPP SYSTEM // SESSION CLOSED</text>
+    </g>
+
+    <!-- Main Typography Hierarchy (Left Side) -->
+    <!-- Kicker -->
+    <rect x="110" y="582" width="256" height="38" fill="#C8B6FF" stroke="#181721" stroke-width="3"/>
+    <text x="128" y="608" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="900" fill="#181721" letter-spacing="3.5">GOODBYE</text>
+    <path d="M342,601 L328,594 L328,608 Z" fill="#181721"/>
+
+    <!-- User Name -->
+    <text x="108" y="704" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:92:650}}" font-weight="900" fill="#181721" letter-spacing="-2">{{NAME}}</text>
+    <rect x="364" y="678" width="24" height="24" fill="#7B61FF" stroke="#181721" stroke-width="3"/>
+
+    <!-- Group Name Banner -->
+    <g transform="translate(110, 730)">
+      <rect x="0" y="0" width="540" height="50" fill="#FFFFFF" stroke="#181721" stroke-width="2.5"/>
+      <rect x="0" y="0" width="10" height="50" fill="#7B61FF"/>
+      <text x="26" y="33" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:25:570}}" font-weight="800" fill="#181721">{{GROUP}}</text>
+    </g>
+
+    <!-- Data Cards Row (Separate Distinct Fields) -->
+    <!-- Card 1: Original Membership Ordinal -->
+    <g transform="translate(110, 802)">
+      <rect x="6" y="6" width="290" height="72" fill="#181721"/>
+      <rect x="0" y="0" width="290" height="72" fill="#FFFFFF" stroke="#181721" stroke-width="3"/>
+      <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#5F5B78" letter-spacing="1.6">ARSIP URUTAN AWAL</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:26:275}}" font-weight="900" fill="#181721">{{ORDINAL}}</text>
+    </g>
+
+    <!-- Card 2: Remaining Group Count -->
+    <g transform="translate(426, 802)">
+      <rect x="6" y="6" width="260" height="72" fill="#181721"/>
+      <rect x="0" y="0" width="260" height="72" fill="#C8B6FF" stroke="#181721" stroke-width="3"/>
+      <text x="20" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#2A263D" letter-spacing="1.6">SISA ANGGOTA KINI</text>
+      <text x="20" y="55" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:26:275}}" font-weight="900" fill="#181721">{{COUNT}}</text>
+    </g>
+
+    <!-- Right Side Circular Photo Slot (cx=960, cy=720, r=125 -> 250px diameter) -->
+    <circle cx="974" cy="734" r="128" fill="#CCFF00" stroke="#181721" stroke-width="4"/>
+    <g clip-path="url(#c1-avatar-l)">
+      <rect x="835" y="595" width="250" height="250" fill="url(#c1-av-bg-l)"/>
+      <circle cx="960" cy="720" r="108" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="8 6" opacity="0.45"/>
+      <path d="M860,850 C860,780 1060,780 1060,850 Z" fill="#181721" opacity="0.22"/>
+      <text x="960" y="748" font-family="DejaVu Sans, Arial, sans-serif" font-size="86" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="-2">{{INITIAL}}</text>{{PHOTO:2:960:720:120}}
+    </g>
+    <circle cx="960" cy="720" r="125" fill="none" stroke="#181721" stroke-width="8"/>
+    <circle cx="960" cy="720" r="130" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+
+    <!-- Departure Stamp Badge -->
+    <g transform="translate(848, 616) rotate(-14)">
+      <rect x="-46" y="-20" width="92" height="40" rx="6" fill="#CCFF00" stroke="#181721" stroke-width="4"/>
+      <text x="0" y="7" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="900" fill="#181721" text-anchor="middle" letter-spacing="1.5">EXIT</text>
+    </g>
+
+    <!-- Bottom Barcode Footer -->
+    <g transform="translate(110, 914)" fill="#181721">
+      <rect x="0" y="0" width="5" height="22"/>
+      <rect x="9" y="0" width="2" height="22"/>
+      <rect x="15" y="0" width="4" height="22"/>
+      <rect x="23" y="0" width="7" height="22"/>
+      <rect x="34" y="0" width="2" height="22"/>
+      <rect x="40" y="0" width="6" height="22"/>
+      <rect x="50" y="0" width="3" height="22"/>
+      <text x="68" y="16" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="800" fill="#3C3754" letter-spacing="2">DEPARTURE LOG // GROUP MEMBER</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>Concept 3: Tactile Modular Synth Hardware Console</title>
+  <defs>
+    <clipPath id="c3-card-welcome">
+      <rect x="0" y="0" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c3-card-leave">
+      <rect x="0" y="480" width="1200" height="480"/>
+    </clipPath>
+    <clipPath id="c3-avatar-w">
+      <circle cx="256" cy="252" r="118"/>
+    </clipPath>
+    <clipPath id="c3-avatar-l">
+      <circle cx="256" cy="732" r="118"/>
+    </clipPath>
+
+    <!-- Tactile Anodized Chassis Gradients -->
+    <linearGradient id="c3-chassis-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2F0EA"/>
+      <stop offset="100%" stop-color="#DFDCD2"/>
+    </linearGradient>
+    <linearGradient id="c3-chassis-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282932"/>
+      <stop offset="100%" stop-color="#1B1C24"/>
+    </linearGradient>
+    <linearGradient id="c3-crt-screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#131619"/>
+      <stop offset="100%" stop-color="#1A1E24"/>
+    </linearGradient>
+
+    <pattern id="c3-led-grid" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="5" height="5" fill="#0E1013" fill-opacity="0.25"/>
+    </pattern>
+    <pattern id="c3-speaker-holes" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="3" fill="#B5B1A4"/>
+      <circle cx="7" cy="7" r="2.2" fill="#3A3935"/>
+    </pattern>
+    <pattern id="c3-speaker-holes-dark" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="3" fill="#111217"/>
+      <circle cx="7" cy="7" r="2.2" fill="#090A0D"/>
+    </pattern>
+  </defs>
+
+  <!-- ==================== WELCOME CARD (0..480) - DAYLIGHT IVORY SYNTH ==================== -->
+  <g clip-path="url(#c3-card-welcome)">
+    <!-- Outer Desk Mat -->
+    <rect x="0" y="0" width="1200" height="480" fill="#C9C5B9"/>
+
+    <!-- Anodized Aluminum Faceplate -->
+    <rect x="22" y="18" width="1156" height="444" rx="22" fill="#ABA79B"/>
+    <rect x="20" y="14" width="1156" height="444" rx="22" fill="url(#c3-chassis-light)" stroke="#FFFFFF" stroke-width="2"/>
+
+    <!-- Corner Hex Screws -->
+    <g fill="#C4C0B3" stroke="#7A776E" stroke-width="2">
+      <circle cx="48" cy="42" r="9"/><line x1="43" y1="42" x2="53" y2="42"/>
+      <circle cx="1148" cy="42" r="9"/><line x1="1143" y1="42" x2="1153" y2="42"/>
+      <circle cx="48" cy="430" r="9"/><line x1="43" y1="430" x2="53" y2="430"/>
+      <circle cx="1148" cy="430" r="9"/><line x1="1143" y1="430" x2="1153" y2="430"/>
+    </g>
+
+    <!-- Recessed Module Seam Lines -->
+    <line x1="458" y1="30" x2="458" y2="442" stroke="#C5C1B5" stroke-width="2"/>
+    <line x1="460" y1="30" x2="460" y2="442" stroke="#F8F7F3" stroke-width="1.5"/>
+    <line x1="1018" y1="30" x2="1018" y2="442" stroke="#C5C1B5" stroke-width="2"/>
+
+    <!-- Left Module: Turntable / Optical Lens Viewport for Circular Photo (cx=256, cy=252, r=118 -> 236px) -->
+    <!-- Top Label -->
+    <text x="82" y="64" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="900" fill="#3B3A36" letter-spacing="2.5">CH-01 // USER OPTIC</text>
+    <!-- Green LED Active Indicator -->
+    <circle cx="386" cy="58" r="7" fill="#9EE800" stroke="#222" stroke-width="2"/>
+    <text x="400" y="63" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#4A4944">ON</text>
+
+    <!-- Machined Bezel Ring & Degree Ticks -->
+    <circle cx="256" cy="252" r="148" fill="#D5D1C5" stroke="#B2AEA2" stroke-width="2"/>
+    <circle cx="256" cy="252" r="138" fill="#23252C" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="256" cy="252" r="130" fill="none" stroke="#CCFF00" stroke-width="2.5" stroke-dasharray="4 8"/>
+
+    <!-- Circular Avatar Slot (236px clear diameter) -->
+    <g clip-path="url(#c3-avatar-w)">
+      <rect x="138" y="134" width="236" height="236" fill="#232630"/>
+      <!-- Subtle Synth Grid inside placeholder -->
+      <line x1="138" y1="252" x2="374" y2="252" stroke="#363B4A" stroke-width="1.5"/>
+      <line x1="256" y1="134" x2="256" y2="370" stroke="#363B4A" stroke-width="1.5"/>
+      <circle cx="256" cy="252" r="78" fill="#C8B6FF" fill-opacity="0.16" stroke="#C8B6FF" stroke-width="2"/>
+      <text x="256" y="276" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="900" fill="#CCFF00" text-anchor="middle" letter-spacing="1">{{INITIAL}}</text>{{PHOTO:1:256:252:115}}
+    </g>
+    <circle cx="256" cy="252" r="118" fill="none" stroke="#141519" stroke-width="5"/>
+
+    <!-- Center Module: OLED Display & Keycap Readouts -->
+    <!-- Hardware Brand Silkscreen -->
+    <g transform="translate(490, 44)">
+      <rect x="0" y="0" width="146" height="32" rx="5" fill="#1E2026"/>
+      <text x="73" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="900" fill="#CCFF00" text-anchor="middle" letter-spacing="2.5">BASEBOT</text>
+      <text x="162" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="#6E6B62" letter-spacing="1.8">MODULAR COMM-UNIT // MK.III</text>
+    </g>
+
+    <!-- Recessed Dark OLED Screen -->
+    <rect x="488" y="92" width="500" height="218" rx="14" fill="#9E9A8E"/>
+    <rect x="490" y="94" width="496" height="214" rx="12" fill="url(#c3-crt-screen)" stroke="#2F3540" stroke-width="2"/>
+    <rect x="490" y="94" width="496" height="214" rx="12" fill="url(#c3-led-grid)"/>
+
+    <!-- Screen Content -->
+    <!-- Status Pill -->
+    <rect x="516" y="116" width="164" height="30" rx="6" fill="#CCFF00"/>
+    <text x="598" y="137" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="900" fill="#131619" text-anchor="middle" letter-spacing="2.5">WELCOME</text>
+
+    <!-- Audio Waveform Graphic on Screen -->
+    <g transform="translate(706, 131)" stroke="#C8B6FF" stroke-width="3" stroke-linecap="round">
+      <line x1="0" y1="-4" x2="0" y2="4"/>
+      <line x1="10" y1="-10" x2="10" y2="10"/>
+      <line x1="20" y1="-6" x2="20" y2="6"/>
+      <line x1="30" y1="-13" x2="30" y2="13" stroke="#CCFF00"/>
+      <line x1="40" y1="-8" x2="40" y2="8" stroke="#CCFF00"/>
+      <line x1="50" y1="-3" x2="50" y2="3"/>
+      <line x1="60" y1="-9" x2="60" y2="9"/>
+      <line x1="70" y1="-5" x2="70" y2="5"/>
+    </g>
+
+    <!-- User Name on OLED -->
+    <text x="516" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:575}}" font-weight="900" fill="#FFFFFF" letter-spacing="-1">{{NAME}}</text>
+
+    <!-- Group Name on OLED -->
+    <text x="518" y="278" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:570}}" font-weight="700" fill="#C8B6FF">{{GROUP}}</text>
+
+    <!-- Tactile Mechanical Keycap Counters Below Screen -->
+    <!-- Keycap 1: Ordinal -->
+    <g transform="translate(490, 330)">
+      <rect x="0" y="6" width="242" height="84" rx="12" fill="#9A88CC"/>
+      <rect x="0" y="0" width="242" height="82" rx="12" fill="#DCD0FF" stroke="#FFFFFF" stroke-width="2"/>
+      <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#524678" letter-spacing="1.5">SLOT REGISTER</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:240}}" font-weight="900" fill="#1B1926">{{ORDINAL}}</text>
+    </g>
+
+    <!-- Keycap 2: Total Count -->
+    <g transform="translate(748, 330)">
+      <rect x="0" y="6" width="238" height="84" rx="12" fill="#8FB300"/>
+      <rect x="0" y="0" width="238" height="82" rx="12" fill="#CCFF00" stroke="#F0FF99" stroke-width="2"/>
+      <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#3D4D00" letter-spacing="1.5">ACTIVE NODES</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:240}}" font-weight="900" fill="#151A00">{{COUNT}}</text>
+    </g>
+
+    <!-- Right Module: Physical Rotary Encoders & Speaker Grille -->
+    <!-- Rotary Knob 1 (Lime) -->
+    <g transform="translate(1096, 108)">
+      <circle cx="0" cy="4" r="34" fill="#9E9A8E"/>
+      <circle cx="0" cy="0" r="34" fill="#23252C" stroke="#111" stroke-width="2"/>
+      <circle cx="0" cy="0" r="24" fill="#CCFF00"/>
+      <line x1="0" y1="0" x2="14" y2="-14" stroke="#131619" stroke-width="4" stroke-linecap="round"/>
+      <text x="0" y="52" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#4A4944" text-anchor="middle" letter-spacing="1">GAIN</text>
+    </g>
+
+    <!-- Rotary Knob 2 (Lavender) -->
+    <g transform="translate(1096, 224)">
+      <circle cx="0" cy="4" r="34" fill="#9E9A8E"/>
+      <circle cx="0" cy="0" r="34" fill="#23252C" stroke="#111" stroke-width="2"/>
+      <circle cx="0" cy="0" r="24" fill="#C8B6FF"/>
+      <line x1="0" y1="0" x2="-14" y2="-14" stroke="#131619" stroke-width="4" stroke-linecap="round"/>
+      <text x="0" y="52" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#4A4944" text-anchor="middle" letter-spacing="1">TUNE</text>
+    </g>
+
+    <!-- Perforated Speaker Grille -->
+    <rect x="1044" y="304" width="104" height="108" rx="8" fill="url(#c3-speaker-holes)"/>
+  </g>
+
+  <!-- ==================== LEAVE CARD (480..960) - MIDNIGHT ANODIZED SYNTH ==================== -->
+  <g clip-path="url(#c3-card-leave)">
+    <!-- Outer Dark Desk Mat -->
+    <rect x="0" y="480" width="1200" height="480" fill="#101116"/>
+
+    <!-- Dark Slate Anodized Faceplate -->
+    <rect x="22" y="498" width="1156" height="444" rx="22" fill="#0B0C10"/>
+    <rect x="20" y="494" width="1156" height="444" rx="22" fill="url(#c3-chassis-dark)" stroke="#3B3D4A" stroke-width="2"/>
+
+    <!-- Corner Hex Screws -->
+    <g fill="#181920" stroke="#454757" stroke-width="2">
+      <circle cx="48" cy="522" r="9"/><line x1="43" y1="522" x2="53" y2="522"/>
+      <circle cx="1148" cy="522" r="9"/><line x1="1143" y1="522" x2="1153" y2="522"/>
+      <circle cx="48" cy="910" r="9"/><line x1="43" y1="910" x2="53" y2="910"/>
+      <circle cx="1148" cy="910" r="9"/><line x1="1143" y1="910" x2="1153" y2="910"/>
+    </g>
+
+    <!-- Recessed Module Seam Lines -->
+    <line x1="458" y1="510" x2="458" y2="922" stroke="#13141A" stroke-width="2"/>
+    <line x1="460" y1="510" x2="460" y2="922" stroke="#343644" stroke-width="1.5"/>
+    <line x1="1018" y1="510" x2="1018" y2="922" stroke="#13141A" stroke-width="2"/>
+
+    <!-- Left Module: Optical Lens Viewport (Standby Mode) -->
+    <text x="82" y="544" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="900" fill="#9E9FB2" letter-spacing="2.5">CH-01 // USER OPTIC</text>
+    <!-- Lavender Standby LED -->
+    <circle cx="372" cy="538" r="7" fill="#C8B6FF" stroke="#111" stroke-width="2"/>
+    <text x="386" y="543" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#C8B6FF">EJECT</text>
+
+    <!-- Machined Dark Bezel Ring -->
+    <circle cx="256" cy="732" r="148" fill="#171820" stroke="#363846" stroke-width="2"/>
+    <circle cx="256" cy="732" r="138" fill="#101117" stroke="#4D4F63" stroke-width="2"/>
+    <circle cx="256" cy="732" r="130" fill="none" stroke="#C8B6FF" stroke-width="2.5" stroke-dasharray="4 8"/>
+
+    <!-- Circular Avatar Slot (cx=256, cy=732, r=118 -> 236px) -->
+    <g clip-path="url(#c3-avatar-l)">
+      <rect x="138" y="614" width="236" height="236" fill="#181924"/>
+      <line x1="138" y1="732" x2="374" y2="732" stroke="#2B2D3D" stroke-width="1.5"/>
+      <line x1="256" y1="614" x2="256" y2="850" stroke="#2B2D3D" stroke-width="1.5"/>
+      <circle cx="256" cy="732" r="78" fill="#CCFF00" fill-opacity="0.10" stroke="#8C7AE6" stroke-width="2"/>
+      <text x="256" y="756" font-family="DejaVu Sans, Arial, sans-serif" font-size="72" font-weight="900" fill="#C8B6FF" text-anchor="middle" letter-spacing="1">{{INITIAL}}</text>{{PHOTO:2:256:732:115}}
+    </g>
+    <circle cx="256" cy="732" r="118" fill="none" stroke="#0B0C10" stroke-width="5"/>
+
+    <!-- Center Module: OLED Display & Keycap Readouts -->
+    <g transform="translate(490, 524)">
+      <rect x="0" y="0" width="146" height="32" rx="5" fill="#C8B6FF"/>
+      <text x="73" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="900" fill="#181922" text-anchor="middle" letter-spacing="2.5">BASEBOT</text>
+      <text x="162" y="22" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="800" fill="#8D8FA3" letter-spacing="1.8">MODULAR COMM-UNIT // MK.III</text>
+    </g>
+
+    <!-- Recessed Dark OLED Screen -->
+    <rect x="488" y="572" width="500" height="218" rx="14" fill="#0E0F14"/>
+    <rect x="490" y="574" width="496" height="214" rx="12" fill="#0B0D10" stroke="#363947" stroke-width="2"/>
+    <rect x="490" y="574" width="496" height="214" rx="12" fill="url(#c3-led-grid)"/>
+
+    <!-- Screen Content -->
+    <!-- Status Pill -->
+    <rect x="516" y="596" width="154" height="30" rx="6" fill="#C8B6FF"/>
+    <text x="593" y="617" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="900" fill="#14131D" text-anchor="middle" letter-spacing="3">LEAVE</text>
+
+    <!-- Flatline / Carrier Lost Graphic on Screen -->
+    <g transform="translate(696, 611)">
+      <path d="M0,0 L28,0 L36,-10 L44,10 L52,0 L120,0" fill="none" stroke="#8C7AE6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="124" cy="0" r="4" fill="#CCFF00"/>
+    </g>
+
+    <!-- User Name on OLED -->
+    <text x="516" y="706" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:NAME:76:575}}" font-weight="900" fill="#F2F0FA" letter-spacing="-1">{{NAME}}</text>
+
+    <!-- Group Name on OLED -->
+    <text x="518" y="758" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:GROUP:24:570}}" font-weight="700" fill="#CCFF00">{{GROUP}}</text>
+
+    <!-- Tactile Mechanical Keycap Counters Below Screen -->
+    <!-- Keycap 1: Original Ordinal -->
+    <g transform="translate(490, 810)">
+      <rect x="0" y="6" width="242" height="84" rx="12" fill="#12131A"/>
+      <rect x="0" y="0" width="242" height="82" rx="12" fill="#323444" stroke="#52556B" stroke-width="2"/>
+      <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#B2B4C9" letter-spacing="1.5">FORMER SLOT ID</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:ORDINAL:24:240}}" font-weight="900" fill="#FFFFFF">{{ORDINAL}}</text>
+    </g>
+
+    <!-- Keycap 2: Remaining Count -->
+    <g transform="translate(748, 810)">
+      <rect x="0" y="6" width="238" height="84" rx="12" fill="#6F5B9E"/>
+      <rect x="0" y="0" width="238" height="82" rx="12" fill="#C8B6FF" stroke="#E5DCFF" stroke-width="2"/>
+      <text x="20" y="28" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="800" fill="#382E54" letter-spacing="1.5">REMAINING NODES</text>
+      <text x="20" y="61" font-family="DejaVu Sans, Arial, sans-serif" font-size="{{FIT:COUNT:24:240}}" font-weight="900" fill="#171424">{{COUNT}}</text>
+    </g>
+
+    <!-- Right Module: Physical Rotary Encoders & Speaker Grille -->
+    <!-- Rotary Knob 1 (Powered Down Position) -->
+    <g transform="translate(1096, 588)">
+      <circle cx="0" cy="4" r="34" fill="#111218"/>
+      <circle cx="0" cy="0" r="34" fill="#323442" stroke="#4B4E61" stroke-width="2"/>
+      <circle cx="0" cy="0" r="24" fill="#C8B6FF"/>
+      <line x1="0" y1="0" x2="-16" y2="12" stroke="#181922" stroke-width="4" stroke-linecap="round"/>
+      <text x="0" y="52" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#8D8FA3" text-anchor="middle" letter-spacing="1">GAIN</text>
+    </g>
+
+    <!-- Rotary Knob 2 -->
+    <g transform="translate(1096, 704)">
+      <circle cx="0" cy="4" r="34" fill="#111218"/>
+      <circle cx="0" cy="0" r="34" fill="#323442" stroke="#4B4E61" stroke-width="2"/>
+      <circle cx="0" cy="0" r="24" fill="#CCFF00"/>
+      <line x1="0" y1="0" x2="-18" y2="0" stroke="#181922" stroke-width="4" stroke-linecap="round"/>
+      <text x="0" y="52" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="800" fill="#8D8FA3" text-anchor="middle" letter-spacing="1">TUNE</text>
+    </g>
+
+    <!-- Dark Perforated Speaker Grille -->
+    <rect x="1044" y="784" width="104" height="108" rx="8" fill="url(#c3-speaker-holes-dark)"/>
+  </g>
+</svg>

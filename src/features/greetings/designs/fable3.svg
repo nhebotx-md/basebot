@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+<title>Ticket Grid—BASEBOT Welcome and Leave</title>
+<defs>
+<pattern id="c3GridDark" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#12130F" stroke-width="1.2" opacity="0.14"/>
+</pattern>
+<pattern id="c3GridLight" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#F2F0EA" stroke-width="1.2" opacity="0.16"/>
+</pattern>
+<clipPath id="c3wClip"><rect x="0" y="0" width="1200" height="480"/></clipPath>
+<clipPath id="c3lClip"><rect x="0" y="480" width="1200" height="480"/></clipPath>
+</defs>
+
+<g clip-path="url(#c3wClip)">
+<rect x="0" y="0" width="1200" height="480" fill="#F2F0EA"/>
+<rect x="0" y="0" width="400" height="480" fill="#C6F24E"/>
+<rect x="0" y="0" width="400" height="480" fill="url(#c3GridDark)"/>
+<rect x="1160" y="0" width="40" height="480" fill="#B9A7F0"/>
+<rect x="1152" y="0" width="8" height="480" fill="#12130F"/>
+
+<line x1="400" y1="44" x2="400" y2="436" stroke="#12130F" stroke-width="3" stroke-dasharray="2 11" opacity="0.4"/>
+<circle cx="400" cy="0" r="30" fill="#F2F0EA"/>
+<circle cx="400" cy="480" r="30" fill="#F2F0EA"/>
+
+<circle cx="200" cy="240" r="118" fill="#F2F0EA" stroke="#12130F" stroke-width="10"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<text x="200" y="272" font-size="80" fill="#12130F">{{INITIAL}}</text>{{PHOTO:1:200:240:111}}
+</g>
+
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="450" y="52" width="212" height="46" fill="#12130F"/>
+<text x="556" y="84" font-size="24" font-weight="700" letter-spacing="7" text-anchor="middle" fill="#C6F24E">BASEBOT</text>
+<text x="446" y="210" font-size="100" font-weight="700" letter-spacing="2" fill="#12130F">WELCOME</text>
+<text x="450" y="262" font-size="{{FIT:GREETING:32:650}}" fill="#4A4B40">{{GREETING}}</text>
+<line x1="450" y1="292" x2="1128" y2="292" stroke="#12130F" stroke-width="3"/>
+
+<rect x="450" y="322" width="20" height="20" fill="#B9A7F0"/>
+<text x="488" y="344" font-size="{{FIT:GROUP:34:630}}" font-weight="700" fill="#12130F">{{GROUP}}</text>
+
+<rect x="450" y="372" width="210" height="56" fill="none" stroke="#12130F" stroke-width="3"/>
+<text x="555" y="409" font-size="{{FIT:COUNT:26:190}}" font-weight="700" text-anchor="middle" fill="#12130F">{{COUNT}}</text>
+<rect x="676" y="372" width="252" height="56" fill="#B9A7F0"/>
+<text x="802" y="409" font-size="{{FIT:ORDINAL:26:240}}" font-weight="700" text-anchor="middle" fill="#12130F">{{ORDINAL}}</text>
+<circle cx="980" cy="400" r="8" fill="#C6F24E" stroke="#12130F" stroke-width="2"/>
+<circle cx="1012" cy="400" r="8" fill="#12130F"/>
+</g>
+<path d="M 1130 60 L 1146 60 M 1138 52 L 1138 68" stroke="#12130F" stroke-width="3"/>
+</g>
+
+<g clip-path="url(#c3lClip)">
+<rect x="0" y="480" width="1200" height="480" fill="#12130F"/>
+<rect x="0" y="480" width="400" height="480" fill="#B9A7F0"/>
+<rect x="0" y="480" width="400" height="480" fill="url(#c3GridLight)"/>
+<rect x="1160" y="480" width="40" height="480" fill="#C6F24E"/>
+<rect x="1152" y="480" width="8" height="480" fill="#F2F0EA"/>
+
+<line x1="400" y1="524" x2="400" y2="916" stroke="#12130F" stroke-width="3" stroke-dasharray="2 11" opacity="0.4"/>
+<circle cx="400" cy="480" r="30" fill="#12130F"/>
+<circle cx="400" cy="960" r="30" fill="#12130F"/>
+
+<circle cx="200" cy="720" r="118" fill="#12130F" stroke="#F2F0EA" stroke-width="10"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" text-anchor="middle">
+<text x="200" y="752" font-size="80" fill="#C6F24E">{{INITIAL}}</text>{{PHOTO:2:200:720:111}}
+</g>
+
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="450" y="532" width="212" height="46" fill="#C6F24E"/>
+<text x="556" y="564" font-size="24" font-weight="700" letter-spacing="7" text-anchor="middle" fill="#12130F">BASEBOT</text>
+<text x="446" y="690" font-size="100" font-weight="700" letter-spacing="2" fill="#F2F0EA">GOODBYE</text>
+<text x="450" y="742" font-size="{{FIT:GREETING:32:650}}" fill="#C9B6F2">{{GREETING}}</text>
+<line x1="450" y1="772" x2="1128" y2="772" stroke="#F2F0EA" stroke-width="3"/>
+
+<rect x="450" y="802" width="20" height="20" fill="#C6F24E"/>
+<text x="488" y="824" font-size="{{FIT:GROUP:34:630}}" font-weight="700" fill="#F2F0EA">{{GROUP}}</text>
+
+<rect x="450" y="852" width="210" height="56" fill="none" stroke="#C6F24E" stroke-width="3"/>
+<text x="555" y="889" font-size="{{FIT:COUNT:26:190}}" font-weight="700" text-anchor="middle" fill="#C6F24E">{{COUNT}}</text>
+<rect x="676" y="852" width="252" height="56" fill="#C9B6F2"/>
+<text x="802" y="889" font-size="{{FIT:ORDINAL:26:240}}" font-weight="700" text-anchor="middle" fill="#12130F">{{ORDINAL}}</text>
+<circle cx="980" cy="880" r="8" fill="#C6F24E"/>
+<circle cx="1012" cy="880" r="8" fill="#C9B6F2"/>
+</g>
+<path d="M 1130 540 L 1146 540 M 1138 532 L 1138 548" stroke="#C6F24E" stroke-width="3"/>
+</g>
+</svg>

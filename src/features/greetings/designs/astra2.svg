@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 {{Y}} 1200 480" font-family="DejaVu Sans, Arial, sans-serif">
+<title>BASEBOT — The Quiet Archipelago</title>
+<defs>
+<clipPath id="aDay"><rect width="1200" height="480"/></clipPath>
+<clipPath id="aNight"><rect y="480" width="1200" height="480"/></clipPath>
+<clipPath id="aWindow"><path d="M64 450V203A164 164 0 0 1 392 203V450Z"/></clipPath>
+<linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6e7cf"/><stop offset=".6" stop-color="#fff5dc"/><stop offset="1" stop-color="#e5e6bc"/></linearGradient>
+<linearGradient id="aSea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a1d4c1"/><stop offset="1" stop-color="#327c77"/></linearGradient>
+<linearGradient id="aDusk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#282846"/><stop offset=".65" stop-color="#423b63"/><stop offset="1" stop-color="#665678"/></linearGradient>
+<linearGradient id="aNightSea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b2a0cc"/><stop offset="1" stop-color="#4d527d"/></linearGradient>
+<pattern id="aPaper" width="71" height="59" patternUnits="userSpaceOnUse"><path d="M3 13l9-1M31 22l5 1M15 47l12-1M46 4l7 1M50 38l15-1M1 31h4M38 53h4" fill="none" stroke="#735934" stroke-width="1" opacity=".18"/><circle cx="24" cy="6" r="1" fill="#735934" opacity=".2"/><circle cx="61" cy="25" r=".8" fill="#735934" opacity=".25"/></pattern>
+<pattern id="aWaves" width="57" height="28" patternUnits="userSpaceOnUse"><path d="M0 28Q14 5 28.5 28Q43 5 57 28M-14 14Q0-9 14 14Q28-9 42 14Q57-9 71 14" fill="none" stroke="#fff1d1" stroke-width="1.7" opacity=".45"/></pattern>
+</defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<g clip-path="url(#aDay)">
+<path d="M0 0H1200V480H0Z" fill="url(#aSky)"/>
+<circle cx="1140" cy="37" r="155" fill="#f3cc98" opacity=".36"/>
+<circle cx="1140" cy="37" r="127" fill="none" stroke="#e5b37d" stroke-width="1.7" opacity=".65"/>
+<path d="M999 84H1200M1028 95H1181M1100 106H1200" stroke="#fbefd9" stroke-width="5" stroke-linecap="round"/>
+<path d="M0 0H1200V480H0Z" fill="url(#aPaper)"/>
+<g fill="none" stroke="#aa8354" stroke-width="2.5" stroke-linecap="round">
+<path d="M950 53Q965 41 981 57Q993 39 1010 42"/>
+<path d="M1000 74Q1012 65 1024 77Q1034 63 1049 66"/>
+<path d="M1062 42Q1071 34 1081 44Q1089 33 1100 34"/>
+</g>
+<path d="M0 322Q92 284 169 321T336 316Q399 286 454 323Q494 349 552 349L602 480H0Z" fill="#bdd0ac"/>
+<path d="M0 368Q67 308 151 354T319 348Q368 323 412 345Q465 381 547 372L638 480H0Z" fill="#6ea295"/>
+<path d="M0 399Q64 357 140 389Q264 440 371 390Q427 369 471 405L531 480H0Z" fill="#27665f"/>
+<path d="M0 425Q74 388 140 417Q229 452 301 418Q386 380 460 432Q518 476 622 467L681 480H0Z" fill="#174b47"/>
+<path d="M0 425Q74 388 140 417Q229 452 301 418Q386 380 460 432Q518 476 622 467L681 480H0Z" fill="url(#aWaves)" opacity=".7"/>
+<path d="M995 480Q1058 417 1105 412Q1158 407 1200 363V480Z" fill="#aac5a7"/>
+<path d="M1043 480Q1106 442 1140 445Q1174 444 1200 419V480Z" fill="#497e72"/>
+<path d="M1100 480Q1161 449 1200 449V480Z" fill="#245c55"/>
+<path d="M51 430V201A177 177 0 0 1 405 201V430" fill="#f9efd6" stroke="#24534b" stroke-width="3"/>
+<g clip-path="url(#aWindow)">
+<path d="M64 22H392V450H64Z" fill="url(#aSea)"/>
+<circle cx="228" cy="192" r="154" fill="#ffcd82"/>
+<path d="M62 111H145M70 122H117M288 85H366M310 96H394" stroke="#fbecbd" stroke-width="4" stroke-linecap="round"/>
+<path d="M58 287L106 236L171 294L259 248L329 284L397 211V450H58Z" fill="#5e9990"/>
+<path d="M58 322Q126 289 189 324T303 316Q360 280 397 315V450H58Z" fill="#327a74"/>
+<path d="M58 350Q120 318 180 345T296 352Q350 315 399 338V450H58Z" fill="#195a56"/>
+<path d="M58 340H402V450H58Z" fill="url(#aWaves)"/>
+</g>
+<path d="M64 423V203A164 164 0 0 1 392 203V423" fill="none" stroke="#20564f" stroke-width="3"/>
+<circle cx="228" cy="209" r="134" fill="#fff3d7" stroke="#25594f" stroke-width="3"/>
+<circle cx="228" cy="209" r="125" fill="#20635b"/>
+<circle cx="228" cy="209" r="118" fill="#2c7167"/>
+<text x="228" y="242" text-anchor="middle" font-size="98" font-weight="700" letter-spacing="-5" fill="#fff0cf">{{INITIAL}}</text>{{PHOTO:1:228:209:118}}
+<path d="M0 404Q57 376 112 402Q184 438 250 410Q338 371 408 403Q457 426 503 455L562 480H0Z" fill="#1e544f"/>
+<path d="M0 404Q57 376 112 402Q184 438 250 410Q338 371 408 403Q457 426 503 455L562 480H0Z" fill="url(#aWaves)" opacity=".7"/>
+<g fill="none" stroke="#e9d7a8" stroke-width="3" stroke-linecap="round">
+<path d="M8 391Q54 372 97 390M274 390Q336 365 390 385M297 379Q332 367 363 372"/>
+</g>
+<g transform="translate(464 39)">
+<path d="M0 19Q13-10 27 19Q41-10 54 19Q41 46 27 19Q13 46 0 19Z" fill="#d87950"/>
+<circle cx="27" cy="19" r="5" fill="#f8e7c9"/>
+<text x="70" y="31" font-size="35" font-weight="700" letter-spacing="6" fill="#25584e">BASEBOT</text>
+</g>
+<text x="460" y="156" font-size="69" font-weight="400" letter-spacing="-3.2" fill="#38665b">Selamat datang</text>
+<text x="451" y="276" font-size="{{FIT:NAME:140:690}}" font-weight="700" letter-spacing="-8" fill="#153f3b">{{NAME}}</text>
+<path d="M814 222Q850 193 879 222Q906 245 935 222Q963 200 990 222" fill="none" stroke="#d77a51" stroke-width="4" stroke-linecap="round"/>
+<path d="M833 239Q857 223 878 239Q905 259 932 239Q955 223 978 239" fill="none" stroke="#d77a51" stroke-width="2" stroke-linecap="round"/>
+<path d="M464 304H1117" stroke="#9dac91" stroke-width="2"/>
+<path d="M1106 304L1117 293L1128 304L1117 315Z" fill="#cf7650"/>
+<text x="462" y="359" font-size="{{FIT:GROUP:43:685}}" font-weight="700" letter-spacing="-1.5" fill="#1f5048">{{GROUP}}</text>
+<g fill="#305f55" font-size="32" font-weight="400">
+<text x="466" y="417" font-size="{{FIT:COUNT:26:260}}">{{COUNT}}</text>
+<text x="759" y="417" font-size="{{FIT:ORDINAL:26:330}}">{{ORDINAL}}</text>
+</g>
+<path d="M714 397L724 407L714 417L704 407Z" fill="#d77a51"/>
+<path d="M462 443H960" stroke="#b1b898" stroke-width="1.7"/>
+<circle cx="975" cy="443" r="3" fill="#d77a51"/>
+</g>
+<g clip-path="url(#aNight)">
+<g transform="translate(0 480)">
+<path d="M0 0H1200V480H0Z" fill="url(#aDusk)"/>
+<path d="M0 0H1200V480H0Z" fill="url(#aPaper)" opacity=".4"/>
+<circle cx="1139" cy="31" r="148" fill="#594b74" opacity=".5"/>
+<circle cx="1139" cy="31" r="122" fill="none" stroke="#a690bc" stroke-width="1.5" opacity=".5"/>
+<path d="M1128 19A42 42 0 1 0 1172 76A37 37 0 0 1 1128 19Z" fill="#f5d49e"/>
+<g fill="#e6c6ae">
+<path d="M1003 34L1007 46L1019 50L1007 54L1003 66L999 54L987 50L999 46Z"/>
+<path d="M1063 84L1066 93L1075 96L1066 99L1063 108L1060 99L1051 96L1060 93Z"/>
+<circle cx="952" cy="28" r="2.5"/><circle cx="926" cy="68" r="3"/><circle cx="1088" cy="31" r="2.5"/><circle cx="1184" cy="115" r="2.5"/><circle cx="883" cy="45" r="2"/>
+</g>
+<path d="M0 322Q92 284 169 321T336 316Q399 286 454 323Q494 349 552 349L602 480H0Z" fill="#8679a1"/>
+<path d="M0 368Q67 308 151 354T319 348Q368 323 412 345Q465 381 547 372L638 480H0Z" fill="#655f8a"/>
+<path d="M0 399Q64 357 140 389Q264 440 371 390Q427 369 471 405L531 480H0Z" fill="#41486e"/>
+<path d="M0 425Q74 388 140 417Q229 452 301 418Q386 380 460 432Q518 476 622 467L681 480H0Z" fill="#272f53"/>
+<path d="M0 425Q74 388 140 417Q229 452 301 418Q386 380 460 432Q518 476 622 467L681 480H0Z" fill="url(#aWaves)" opacity=".5"/>
+<path d="M995 480Q1058 417 1105 412Q1158 407 1200 363V480Z" fill="#7d7099"/>
+<path d="M1043 480Q1106 442 1140 445Q1174 444 1200 419V480Z" fill="#4f507d"/>
+<path d="M1100 480Q1161 449 1200 449V480Z" fill="#2c355b"/>
+<path d="M51 430V201A177 177 0 0 1 405 201V430" fill="#393658" stroke="#dbc6aa" stroke-width="3"/>
+<g clip-path="url(#aWindow)">
+<path d="M64 22H392V450H64Z" fill="url(#aNightSea)"/>
+<circle cx="228" cy="192" r="154" fill="#e2b69c"/>
+<path d="M62 111H145M70 122H117M288 85H366M310 96H394" stroke="#efcfb8" stroke-width="4" stroke-linecap="round"/>
+<path d="M58 287L106 236L171 294L259 248L329 284L397 211V450H58Z" fill="#8177a4"/>
+<path d="M58 322Q126 289 189 324T303 316Q360 280 397 315V450H58Z" fill="#565986"/>
+<path d="M58 350Q120 318 180 345T296 352Q350 315 399 338V450H58Z" fill="#3a436e"/>
+<path d="M58 340H402V450H58Z" fill="url(#aWaves)" opacity=".8"/>
+</g>
+<path d="M64 423V203A164 164 0 0 1 392 203V423" fill="none" stroke="#dfc7b4" stroke-width="3"/>
+<circle cx="228" cy="209" r="134" fill="#f0d5ba" stroke="#342f52" stroke-width="3"/>
+<circle cx="228" cy="209" r="125" fill="#39385f"/>
+<circle cx="228" cy="209" r="118" fill="#4b4773"/>
+<text x="228" y="242" text-anchor="middle" font-size="98" font-weight="700" letter-spacing="-5" fill="#ffe5c9">{{INITIAL}}</text>{{PHOTO:2:228:209:118}}
+<path d="M0 404Q57 376 112 402Q184 438 250 410Q338 371 408 403Q457 426 503 455L562 480H0Z" fill="#282f53"/>
+<path d="M0 404Q57 376 112 402Q184 438 250 410Q338 371 408 403Q457 426 503 455L562 480H0Z" fill="url(#aWaves)" opacity=".5"/>
+<g fill="none" stroke="#c7aec9" stroke-width="3" stroke-linecap="round">
+<path d="M8 391Q54 372 97 390M274 390Q336 365 390 385M297 379Q332 367 363 372"/>
+</g>
+<g transform="translate(464 39)">
+<path d="M0 19Q13-10 27 19Q41-10 54 19Q41 46 27 19Q13 46 0 19Z" fill="#e9b396"/>
+<circle cx="27" cy="19" r="5" fill="#453b62"/>
+<text x="70" y="31" font-size="35" font-weight="700" letter-spacing="6" fill="#f5d9bc">BASEBOT</text>
+</g>
+<text x="460" y="156" font-size="69" font-weight="400" letter-spacing="-3.2" fill="#dac8ec">Sampai jumpa</text>
+<text x="451" y="276" font-size="{{FIT:NAME:140:690}}" font-weight="700" letter-spacing="-8" fill="#fff0df">{{NAME}}</text>
+<path d="M814 222Q850 193 879 222Q906 245 935 222Q963 200 990 222" fill="none" stroke="#e7ac95" stroke-width="4" stroke-linecap="round"/>
+<path d="M833 239Q857 223 878 239Q905 259 932 239Q955 223 978 239" fill="none" stroke="#e7ac95" stroke-width="2" stroke-linecap="round"/>
+<path d="M464 304H1117" stroke="#8c7ea1" stroke-width="2"/>
+<path d="M1106 304L1117 293L1128 304L1117 315Z" fill="#e7ac95"/>
+<text x="462" y="359" font-size="{{FIT:GROUP:43:685}}" font-weight="700" letter-spacing="-1.5" fill="#f9e7d6">{{GROUP}}</text>
+<g fill="#efdaea" font-size="32" font-weight="400">
+<text x="466" y="417" font-size="{{FIT:COUNT:26:260}}">{{COUNT}}</text>
+<text x="759" y="417" font-size="{{FIT:ORDINAL:26:330}}">{{ORDINAL}}</text>
+</g>
+<path d="M714 397L724 407L714 417L704 407Z" fill="#e7ac95"/>
+<path d="M462 443H960" stroke="#8c7ea1" stroke-width="1.7"/>
+<circle cx="975" cy="443" r="3" fill="#e7ac95"/>
+</g>
+</g>
+</g>
+</svg>

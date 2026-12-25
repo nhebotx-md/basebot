@@ -1,6 +1,7 @@
 'use strict';
 
-const THEMES = Object.freeze(['orbit', 'senja', 'tiket']);
+const { DESIGNS, renderDesign } = require('./designs');
+const THEMES = Object.freeze(['orbit', 'senja', 'tiket', ...Object.keys(DESIGNS)]);
 
 function clean(value, limit) {
   const chars = Array.from(
@@ -133,7 +134,7 @@ function tiket(data) {
     ${barcode}`;
 }
 
-function renderMemberSvg({ kind, theme, name, subject, count, photo }) {
+function renderMemberSvg({ kind, theme, name, subject, count, photo, ordinal }) {
   const join = kind === 'welcome';
   const data = {
     join,
@@ -144,6 +145,7 @@ function renderMemberSvg({ kind, theme, name, subject, count, photo }) {
     members: Number.isInteger(count) && count >= 0 ? count + ' anggota' : 'Komunitas WhatsApp'
   };
   data.display = data.name || (join ? 'Anggota baru' : 'Terima kasih!');
+  if (Object.hasOwn(DESIGNS, theme)) return renderDesign(theme, data, count, ordinal);
   const body = theme === 'senja' ? senja(data) : theme === 'tiket' ? tiket(data) : orbit(data);
   // @napi-rs/image 1.16 renders the intrinsic dimensions at 4x.
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="120" viewBox="0 0 1200 480" font-family="DejaVu Sans, Arial, sans-serif">${body}</svg>`;

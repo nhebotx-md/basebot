@@ -7,7 +7,7 @@ module.exports = {
   commands: ['welcome'],
   category: 'group',
   description: 'Atur dan coba kartu sambutan anggota grup.',
-  usage: '.welcome [on|off|status|model|preview] [orbit|senja|tiket]',
+  usage: '.welcome [on|off|status|model|preview] [model]',
   permissions: { groupOnly: true, adminOnly: true },
   events: ['group-participants.update'],
   async execute(ctx) {
