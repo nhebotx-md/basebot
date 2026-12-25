@@ -190,3 +190,56 @@ test('ping is a standalone main command with PNG and readable text fallback', as
   assert.match(result, /Disk sistem/);
   assert.match(result, /8\/9/);
 });
+
+test('Fable status card scales live metrics and marks missing measurements', () => {
+  const fixture = {
+    name: '<BOT>',
+    state: 'close',
+    ping: 2300,
+    isp: 'Provider & Network with a very long name',
+    asn: 'AS12345',
+    time: '09:30:00',
+    uptime: '12 hari 23j 59m 59dtk',
+    cpu: 287.5,
+    cores: 128,
+    rss: 3219,
+    heap: 1024,
+    heapTotal: 4096,
+    loop: 104.6,
+    plugins: { enabled: 700, total: 800, commands: 903 },
+    jobs: { queued: 200, active: 20 },
+    database: 'Gangguan',
+    retries: 3,
+    ram: { used: 98, total: 100, available: 2, percent: 98 },
+    disk: { used: 100, total: 100, available: 0, percent: 100 },
+    folderText: '408 MiB',
+    providers: [{ name: 'Provider <test>', active: 1 }],
+    adapter: 'Shonhe Baileys 0.1.0',
+    platform: 'linux / x64',
+    node: 'v24.24.0'
+  };
+  const svg = renderPingSvg(fixture);
+  assert.match(svg, /2400 ms/);
+  assert.match(svg, /300%/);
+  assert.match(svg, /125 ms/);
+  assert.match(svg, /700\/800/);
+  assert.match(svg, /AS12345/);
+  assert.match(svg, /98%/);
+  assert.match(svg, /Gangguan/);
+  assert.match(svg, /Terputus/);
+  assert.doesNotMatch(svg, /NaN|undefined|<BOT>|<test>/);
+  const missing = renderPingSvg({
+    ...fixture,
+    ping: null,
+    cpu: null,
+    loop: null,
+    ram: null,
+    disk: null,
+    plugins: {},
+    jobs: {},
+    state: 'unknown'
+  });
+  assert.match(missing, /Tanpa data/);
+  assert.match(missing, /Tidak tersedia/);
+  assert.doesNotMatch(missing, /NaN|undefined|width="-/);
+});
